@@ -34,7 +34,7 @@ Common challenges include tracking daily expenses across multiple sources (e.g.,
 
 **5. Collaboration & Sharing**
 
-- Collaborative bookkeeping with shared ledgers for close contacts (亲密记账)
+- Collaborative bookkeeping with shared ledgers for close contacts
 
 **6. Flexibility & Customization**
 
