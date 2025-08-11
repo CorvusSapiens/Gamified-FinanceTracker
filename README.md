@@ -68,12 +68,47 @@ The project team consists of five key roles, each with defined responsibilities 
 6. **DevOps Manager**: Jiale Zheng
 
 #### Description of Each Person's Responsibilities
-- **Project Manager**: Oversees the entire project lifecycle, including planning timelines, allocating resources, and managing budgets. They facilitate team meetings, track progress against milestones, resolve conflicts, and communicate with stakeholders. Additionally, they ensure the project stays on scope, handles risk management, and coordinates deliverables like the final deployment.
-  
-- **Frontend Developer**: Responsible for building the user-facing components of the application, such as the dashboard, charts, and interactive elements using technologies like React or HTML/CSS/JavaScript. They implement responsive designs for mobile and desktop, integrate visualizations (e.g., via libraries like Chart.js), and ensure smooth user interactions, while collaborating with the designer to translate wireframes into code.
 
-- **Backend Developer**: Handles the server-side logic, including data aggregation from external APIs (e.g., financial institutions), database management (e.g., using MongoDB or SQL), and secure storage of user data. They develop features for goal tracking algorithms, handle authentication and encryption, and ensure scalability by optimizing API endpoints for performance.
+**1. SCRUM MASTER**
 
-- **UI/UX Designer**: Focuses on creating intuitive and visually appealing interfaces, starting with user research and wireframing. They design mockups for features like expense categorization and goal trackers, conduct usability testing, and iterate based on feedback to enhance user experience. They also ensure accessibility standards (e.g., color contrast for visualizations) and provide assets for developers.
+- Organize daily stand-ups, sprint planning, and review meetings
+- Help the team remove obstacles to keep work moving
+- Promote good communication and teamwork
+- Monitor progress and ensure timely delivery of quality results
 
-- **Quality Assurance Tester**: Tests the application for bugs, usability issues, and security vulnerabilities across different devices and browsers. They create test cases for core features (e.g., expense import accuracy, chart rendering), perform manual and automated testing, report defects, and verify fixes. Post-launch, they monitor user feedback for improvements.
+**2. Fullstack Developers**
+
+- Build frontend and backend features
+- Work closely with UI/UX designer to follow design
+- Write clean and maintainable code
+- Fix bugs and improve performance
+- Join code reviews and support continuous integration
+
+**3. UI/UX Designer**
+
+- Design user interfaces and experiences
+- Create high-fidelity prototypes and design drafts
+- Work with developers to make sure designs are implemented correctly
+- Improve designs based on user feedback and testing
+- Keep visual style consistent and user-friendly
+
+**4. Quality Assurance Engineer**
+
+- Plan and run manual and automated tests
+- Find and report bugs quickly
+- Make sure software meets quality standards
+- Help maintain test environments
+
+**5. Technical Lead**
+
+- Design and decide on overall technical architecture
+- Guide developers and share best practices
+- Check code quality and enforce standards
+- Identify technical risks and find solutions
+
+**6. DevOps Manager**
+
+- Set up and manage CI/CD pipelines
+- Maintain deployment environments for stability
+- Monitor system performance and security
+- Improve automation tools to speed up delivery
