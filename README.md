@@ -55,10 +55,10 @@ Common challenges include tracking daily expenses across multiple sources (e.g.,
 - Empower users to gain control over their finances by reducing manual tracking efforts and providing actionable insights. 
 - Foster better financial habits through data-driven visualisations and goal-oriented features, aiming to help users save an average of 10-20% more per month. 
 - Build a scalable, user-friendly application that can expand to include advanced features like investment tracking or AI-based financial advice in future iterations. 
-- Achieve high user adoption by ensuring accessibility (e.g., mobile and web versions) and focusing on security to build trust.
+- Achieve high user adoption by ensuring accessibility and focusing on security to build trust.
 
 ### Team Roles and Responsibilities
-The project team consists of five key roles, each with defined responsibilities to ensure efficient collaboration and successful delivery. Below is a list of roles, followed by a detailed description of each person's responsibilities.
+The project team consists of six key roles, each with defined responsibilities to ensure efficient collaboration and successful delivery. Below is a list of roles, followed by a detailed description of each person's responsibilities.
 
 1. **SCRUM MASTER**: Jiale Zheng
 2. **UI/UX Designer**: Haoming Wei
