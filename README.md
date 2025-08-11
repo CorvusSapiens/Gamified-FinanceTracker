@@ -5,11 +5,51 @@ In today's fast-paced world, many individuals struggle with managing their perso
 
 Common challenges include tracking daily expenses across multiple sources (e.g., bank accounts, credit cards, and cash), understanding spending patterns without clear visualisations, and maintaining motivation to achieve savings goals. Without a centralised tool, people often overspend, accumulate debt, or fail to save for emergencies and long-term objectives like retirement or vacations. This project addresses these issues by providing an intuitive, all-in-one platform that simplifies expense aggregation, offers insightful data visualisations, and helps users set and track realistic savings goals, ultimately promoting financial literacy and stability. 
 
-#### The Main Features
-- **Expense Aggregation**: Import and categorise transactions from various financial sources (e.g., via API integrations with banks or manual uploads), allowing users to view all expenses in one dashboard.
-- **Spending Habit Visualisation**: Interactive charts, graphs, and reports (e.g., pie charts for category breakdowns, line graphs for monthly trends) to help users identify patterns, such as overspending on dining or subscriptions.
-- **Savings Goal Setting and Tracking**: Tools to create customisable goals (e.g., "Save $5,000 for a trip in 6 months"), with progress trackers, automated reminders, and projections based on current spending habits.
-- **Additional Supporting Features**: Budget alerts via notifications, secure data encryption for privacy, multi-device synchronisation, and export options for reports in PDF or CSV formats.
+### The Main Features
+
+**1. Expense Aggregation & Transaction Management**
+
+- Import and categorise transactions from various financial sources (e.g., API integrations with banks or manual uploads)
+- Track transactions by multiple accounts
+- Import/export ledgers in CSV format
+
+**2. Spending Visualization & Habit Analysis**
+
+- Interactive charts, graphs, and reports (e.g., pie charts for category breakdowns, line graphs for monthly trends)
+- Visualize spending habits and patterns
+- Spending heatmap (GitHub-style activity view)
+- Categorize expenses with tags
+- Add images and notes to expenses
+
+**3. Savings Goal Setting & Tracking**
+
+- Create customizable savings goals (e.g., "Save \$5,000 for a trip in 6 months")
+- Set category-specific savings goals
+- Progress trackers and automated reminders
+
+**4. Budgeting & Alerts**
+
+- Budget tracking with real-time comparison between planned and actual spending
+- Budget alerts via notifications and email reminders
+
+**5. Collaboration & Sharing**
+
+- Collaborative bookkeeping with shared ledgers for close contacts (亲密记账)
+
+**6. Flexibility & Customization**
+
+- Modular feature customization (disable unwanted features)
+- Currency conversion
+- Secure data encryption and multi-device synchronization
+
+**7. Email Features & Knowledge Sharing**
+
+- Scheduled email reminders
+- Periodic financial tips pushed via email
+
+**8. Gamification & Engagement**
+
+- Achievement system (optional: virtual pet cat companion)
 
 #### The High-Level Goals
 - Empower users to gain control over their finances by reducing manual tracking efforts and providing actionable insights. 
