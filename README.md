@@ -60,11 +60,12 @@ Common challenges include tracking daily expenses across multiple sources (e.g.,
 ### Team Roles and Responsibilities
 The project team consists of five key roles, each with defined responsibilities to ensure efficient collaboration and successful delivery. Below is a list of roles, followed by a detailed description of each person's responsibilities.
 
-1. **Project Manager**
-2. **Frontend Developer**
-3. **Backend Developer**
-4. **UI/UX Designer**
-5. **Quality Assurance Tester**
+1. **SCRUM MASTER**: Jiale Zheng
+2. **UI/UX Designer**: Haoming Wei
+3. **Technical Lead**: Xuyan Yin
+4. **Fullstack Developer**: Xuyan Yin, Leo Zhang, Jiale Zheng, Ruoyu Zhai, Haoming Wei
+5. **Quality Assurance Engineer**: Ruoyu Zhai
+6. **DevOps Manager**: Jiale Zheng
 
 #### Description of Each Person's Responsibilities
 - **Project Manager**: Oversees the entire project lifecycle, including planning timelines, allocating resources, and managing budgets. They facilitate team meetings, track progress against milestones, resolve conflicts, and communicate with stakeholders. Additionally, they ensure the project stays on scope, handles risk management, and coordinates deliverables like the final deployment.
