@@ -62,7 +62,7 @@ The project team consists of six key roles, each with defined responsibilities t
 
 1. **SCRUM MASTER**: Jiale Zheng
 2. **UI/UX Designer**: Haoming Wei
-3. **Technical Lead**: Xuyan Yin
+3. **Technical Lead**: Xuyan Yin, Leo Zhang
 4. **Fullstack Developer**: Xuyan Yin, Leo Zhang, Jiale Zheng, Ruoyu Zhai, Haoming Wei
 5. **Quality Assurance Engineer**: Ruoyu Zhai
 6. **DevOps Manager**: Jiale Zheng
