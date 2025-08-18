@@ -1,9 +1,9 @@
 services:
-  backend:
+  5619-backend:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: backend-test
+    container_name: 5619-backend-dev
     ports:
       - "8080:8080"
     environment:
@@ -23,7 +23,7 @@ services:
 
   postgres:
     image: postgres:15-alpine
-    container_name: backend-postgres
+    container_name: 5619-backend-postgres
     environment:
       POSTGRES_DB: finance_tracker
       POSTGRES_USER: elec5619p5g1
@@ -41,7 +41,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: backend-redis
+    container_name: 5619-backend-redis
     ports:
       - "6379:6379"
     volumes:
