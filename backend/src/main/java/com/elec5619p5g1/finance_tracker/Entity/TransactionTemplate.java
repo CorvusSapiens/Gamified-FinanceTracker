@@ -17,22 +17,32 @@ public class TransactionTemplate {
     @Enumerated(EnumType.STRING)
     private TransactionType type;
 
+    @Column(nullable = false)
     private String name;
+
+    @Column(nullable = false)
     private double amount;
 
     @Enumerated(EnumType.STRING)
     private CurrencyType currencyType;
 
     private String category;
+
+    @Column(nullable = false)
     private LocalDate startDate;
+
     private LocalDate endDate;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private RecurrenceType recurrenceType;
 
     private int recurrenceInterval;
+
+    @Column(nullable = false)
     private LocalDate nextExecutionDate;
 
+    @Column(nullable = false)
     private boolean isActive = false;
 
     @ManyToOne

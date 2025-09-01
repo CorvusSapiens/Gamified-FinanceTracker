@@ -16,13 +16,19 @@ public class Transaction {
     @Enumerated(EnumType.STRING)
     private TransactionType type;
 
+    @Column(nullable = false)
     private String name;
+
+    @Column(nullable = false)
     private double amount;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private CurrencyType currencyType;
 
     private String category;
+
+    @Column(nullable = false)
     private LocalDate transactionDate;
 
     @ManyToOne
