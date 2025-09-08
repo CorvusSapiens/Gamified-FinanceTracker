@@ -68,7 +68,7 @@ services:
     ports:
       - "${MYSQL_PORT:-5621}:3306"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - 5619_mysql_data:/var/lib/mysql
     command: --default-authentication-plugin=mysql_native_password
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "elec5619p5g1", "-pfinancetrackeristhebestprojectforelec5619"]
@@ -84,7 +84,7 @@ services:
     ports:
       - "${REDIS_PORT:-5622}:6379"
     volumes:
-      - redis_data:/data
+      - 5619_redis_data:/data
     healthcheck:
       test: 
         - CMD
@@ -98,8 +98,8 @@ services:
     restart: unless-stopped
 
 volumes:
-  mysql_data:
-  redis_data:
+  5619_mysql_data:
+  5619_redis_data:
 
 networks:
   default:
