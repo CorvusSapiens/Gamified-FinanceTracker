@@ -1,7 +1,11 @@
 {
-  "files": [],
+  "include": ["src", "vite.config.ts", ".storybook"],
   "references": [
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" }
-  ]
+  ],
+  "compilerOptions": {
+    "moduleResolution": "node",
+    "types": ["node"]
+  }
 }
