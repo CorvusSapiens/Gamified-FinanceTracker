@@ -15,7 +15,7 @@ services:
       SPRING_DATA_REDIS_PORT: 6379
       JWT_SECRET: financetrackerTestJWTSecret2024
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
       redis:
         condition: service_started
