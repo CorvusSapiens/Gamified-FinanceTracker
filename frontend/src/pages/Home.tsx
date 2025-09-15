@@ -1,7 +1,7 @@
 import { Flex, Box } from "@chakra-ui/react";
-import HomeSubpage from "../components/HomeSubpage/homeSubpage";
+// import HomeSubpage from "../components/homeSubpage/homeSubpage";
 import TransactionTable, { type Transaction } from "@/components/transactionLog/transactionLog";
-
+import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 const ITEMS: Transaction[] = [
   { id: 1, type: "Grocery",  note: "Should not spend ...", date: "13 Dec 2020", amount: 75.67 },
   { id: 2, type: "Delivery", note: "Spent too much",      date: "14 Dec 2020", amount: 250 },
@@ -22,8 +22,12 @@ const Home = () => (
     </Box>
     {/* Right Sidebar - 30% width */}
     <Box w="30%" bg="gray.100" p={0}>
-      <HomeSubpage />
+        {/* <HomeSubpage /> */}
+        <Box h= "280px" mx="auto">
+            <SpendingTrend />
+        </Box>
     </Box>
+
   </Flex>
 );
 
