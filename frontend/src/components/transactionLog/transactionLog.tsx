@@ -1,93 +1,124 @@
-import React, { type ReactNode } from "react";
-import {
-  Stack,
-  Table as CTable, // 给 alias，避免和我们自己的类型名冲突
-} from "@chakra-ui/react";
+// TransactionTable.tsx
+import type { ReactNode } from "react";
+import { Table, Card, Flex, Heading, Button, Popover, CheckboxGroup, Fieldset, Checkbox, For, HStack } from "@chakra-ui/react";
+import { useEffect, useState } from "react";
 
-// 列配置类型（泛型 T 是行数据类型）
-export type Column<T> = {
-  id: string;
-  header: ReactNode;
-  align?: "start" | "center" | "end";
-  show?: boolean;                       // false 则隐藏
-  render: (item: T) => ReactNode;       // 单元格渲染
-  width?: string | number;              // 可选：列宽
+export type Transaction = {
+  id: string | number;
+  type: string;
+  icon?: ReactNode;
+  note?: string;
+  date: string;
+  amount: number;
 };
 
-// 组件 props
-export type SlotTableProps<T> = {
-  items: T[];
-  columns?: Column<T>[];                // 使用列配置渲染（最常用）
-  size?: "sm" | "md" | "lg";
-  Empty?: ReactNode;
-  Toolbar?: ReactNode;
-
-  // “插槽式”完全自定义（可选；传了就覆盖 columns 的默认渲染）
-  HeaderSlot?: ReactNode;               // 自己输出 <Table.Header> ... </Table.Header>
-  RowSlot?: (item: T) => ReactNode;     // 自己输出 <Table.Row> ... </Table.Row>
+export type TransactionTableProps = {
+  title?: string;
+  items: Transaction[];
+  showNote?: boolean;
 };
 
-export function SlotTable<T>({
+export default function TransactionTable({
+  title = "Transactions",
   items,
-  columns = [],
-  size = "md",
-  Empty,
-  Toolbar,
-  HeaderSlot,
-  RowSlot,
-}: SlotTableProps<T>) {
-  const visibleCols = columns.filter((c) => c.show !== false);
+  showNote = true,
+}: TransactionTableProps) {
+  const allTypes = Array.from(new Set(items.map((i) => i.type)));
+  const [selectedTypes, setSelectedTypes] = useState<string[]>(allTypes);
+
+  // items 变化时与最新类型求交，防止用户选择被清空；若为空则回到全选
+  useEffect(() => {
+    setSelectedTypes((prev) => {
+      if (prev.length === 0) return allTypes;
+      const s = new Set(allTypes);
+      const inter = prev.filter((t) => s.has(t));
+      return inter.length ? inter : allTypes;
+    });
+  }, [items]);
+
+  const selectedSet = new Set(selectedTypes);
+  const filteredItems = items.filter((it) => selectedSet.has(it.type));
 
   return (
-    <Stack gap="4">
-      {/* 头部工具栏（不是 Table.Header，纯装饰区域） */}
-      {Toolbar ? <div style={{ display: "flex", justifyContent: "flex-end" }}>{Toolbar}</div> : null}
+    <Card.Root w="100%" maxW="640px" boxShadow="md" borderRadius="2xl" p={4}>
+      <Flex align="center" justify="space-between" mb={3}>
+        <Heading size="sm">{title}</Heading>
 
-      <CTable.Root size={size}>
-        {/* 表头：要么用 HeaderSlot 要么根据 columns 生成 */}
-        {HeaderSlot ?? (
-          <CTable.Header>
-            <CTable.Row>
-              {visibleCols.map((col) => (
-                <CTable.ColumnHeader
-                  key={col.id}
-                  textAlign={col.align === "end" ? "end" : col.align === "center" ? "center" : "start"}
-                  width={col.width}
+        <Popover.Root positioning={{ placement: "bottom-end" }}>
+          <Popover.Trigger asChild>
+            <Button size="xs" variant="outline">Category</Button>
+          </Popover.Trigger>
+
+          <Popover.Positioner>
+            <Popover.Content w="260px">
+              <Popover.Arrow />
+              <Popover.Header fontWeight="semibold">Filter by Type</Popover.Header>
+              <Popover.Body>
+
+                <CheckboxGroup
+                  value={selectedTypes}
+                  onValueChange={(values: string[]) => setSelectedTypes(values)}
+                  name="types"
                 >
-                  {col.header}
-                </CTable.ColumnHeader>
-              ))}
-            </CTable.Row>
-          </CTable.Header>
-        )}
+                  <Fieldset.Root>
+                    <Fieldset.Legend srOnly>Types</Fieldset.Legend>
+                    <Fieldset.Content display="grid" gap="2">
+                      <For each={allTypes}>
+                        {(t) => (
+                          <Checkbox.Root key={t} value={t}>
+                            <Checkbox.HiddenInput />
+                            <Checkbox.Control />
+                            <Checkbox.Label>{t}</Checkbox.Label>
+                          </Checkbox.Root>
+                        )}
+                      </For>
+                    </Fieldset.Content>
+                  </Fieldset.Root>
+                </CheckboxGroup>
 
-        <CTable.Body>
-          {items.length === 0 ? (
-            <CTable.Row>
-              <CTable.Cell colSpan={visibleCols.length} textAlign="center">
-                {Empty ?? "No data"}
-              </CTable.Cell>
-            </CTable.Row>
-          ) : RowSlot ? (
-            // 完全自定义行（插槽）
-            items.map((item, idx) => <React.Fragment key={idx}>{RowSlot(item)}</React.Fragment>)
-          ) : (
-            // 根据列配置渲染行/单元格
-            items.map((item, rIdx) => (
-              <CTable.Row key={rIdx}>
-                {visibleCols.map((col) => (
-                  <CTable.Cell
-                    key={col.id}
-                    textAlign={col.align === "end" ? "end" : col.align === "center" ? "center" : "start"}
+                <HStack mt={3} justify="space-between">
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    onClick={() => setSelectedTypes(allTypes)}
                   >
-                    {col.render(item)}
-                  </CTable.Cell>
-                ))}
-              </CTable.Row>
-            ))
-          )}
-        </CTable.Body>
-      </CTable.Root>
-    </Stack>
+                    Select all
+                  </Button>
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    onClick={() => setSelectedTypes([])}
+                  >
+                    Clear
+                  </Button>
+                </HStack>
+              </Popover.Body>
+            </Popover.Content>
+          </Popover.Positioner>
+        </Popover.Root>
+      </Flex>
+
+      <Table.Root size="sm">
+        <Table.Header>
+          <Table.Row>
+            <Table.ColumnHeader>Type</Table.ColumnHeader>
+            {showNote && <Table.ColumnHeader>Note</Table.ColumnHeader>}
+            <Table.ColumnHeader>Date</Table.ColumnHeader>
+            <Table.ColumnHeader textAlign="end">Amount</Table.ColumnHeader>
+          </Table.Row>
+        </Table.Header>
+
+        <Table.Body>
+          {filteredItems.map((item) => (
+            <Table.Row key={item.id}>
+              <Table.Cell>{item.type}</Table.Cell>
+              {showNote && <Table.Cell>{item.note ?? ""}</Table.Cell>}
+              <Table.Cell>{item.date}</Table.Cell>
+              <Table.Cell textAlign="end">{item.amount}</Table.Cell>
+            </Table.Row>
+          ))}
+        </Table.Body>
+      </Table.Root>
+    </Card.Root>
   );
 }
