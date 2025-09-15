@@ -1,25 +1,30 @@
 {
   "compilerOptions": {
+    /* Build info */
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
-    "target": "ES2023",
-    "lib": ["ES2023"],
-    "module": "ESNext",
-    "skipLibCheck": true,
 
-    /* Bundler mode */
-    "moduleResolution": "bundler",
+    /* Target & Module */
+    "target": "ESNext",              // Output target
+    "module": "ESNext",                // Module system
+    "moduleResolution": "bundler",     // Bundler-friendly module resolution
+    "moduleDetection": "force",        // Force module detection
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
-    "moduleDetection": "force",
-    "noEmit": true,
 
-    /* Linting */
+    /* Type checking */
     "strict": true,
+    "forceConsistentCasingInFileNames": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    "noUncheckedSideEffectImports": true,
+    "skipLibCheck": true,
+
+    /* Project references */
+    "composite": true,                 // Required for project references
+    "emitDeclarationOnly": true,       // Only generate .d.ts files
+    "noEmit": false                    // Allow emit for composite
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "scripts", "build"]
 }
