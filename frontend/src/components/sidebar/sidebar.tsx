@@ -5,6 +5,9 @@ import { BsGear } from 'react-icons/bs';
 import type React from 'react';
 
 import MenuItem from './menuitem';
+import Cat from '../../assets/sidebar/cat.svg'
+import Pencil from '../../assets/sidebar/pencil.svg'
+import { useState } from 'react';
 
 const MainItems = [
     {
@@ -37,9 +40,6 @@ const MainItems = [
         icon: BiSolidMedal,
         link: '/achievements'
     },
-]
-
-const MiscItems = [
     {
         title: 'Settings',
         icon: BsGear,
@@ -47,26 +47,32 @@ const MiscItems = [
     }
 ]
 
-const SideBar = ({ className, testMode, ...props }: { className?: string, testMode?:boolean, props?: React.ReactNode }) => {
+const MiscItems = [
+    
+]
+
+const SideBar = ({ className, testMode, catEvent, ...props }: { className?: string, testMode?:boolean, catEvent?: void, props?: React.ReactNode }) => {
+    const [currentPath, setCurrentPath] = useState('/');
+
     return (
         <div className={`${className} h-full flex flex-col justify-between`}>
             <div id='top' className='w-full h-fit flex flex-col gap-2 p-2'>
                 {
                     MainItems.map((item, index) => (
-                        <MenuItem key={index} item={{ text: item.title, icon: item.icon, link: item.link }} testMode={testMode}/>
+                        <MenuItem key={index} item={{ text: item.title, icon: item.icon, link: item.link }} testMode={testMode} onNavigate={testMode ? ()=>setCurrentPath(item.link) : undefined} currentPath={testMode ? currentPath : undefined}/>
                     ))
                 }
             </div>
 
             <div id='bottom' className='w-full h-fit flex flex-col gap-2 p-2'>
-                <div id='cat' className='mb-4 rounded-2xl relative overflow-clip h-40 flex flex-col justify-center'>
-                    <div className='absolute -z-10 h-full w-full bg-conic from-blue-200 via-indigo-300 to-blue-200 blur-2xl' />
-                    <h1 className='text-center text-2xl font-bold'>Cat Placeholder</h1>
+                <div id='cat' className='mb-4 relative overflow-clip h-25 flex justify-center cursor-pointer' onClick={()=>catEvent}>
+                    <img className='w-20 h-20' src={Cat}/>
+                    <img className='-z-10 absolute bottom-0 w-full' src={Pencil} />
                 </div>
                 {
-                    MiscItems.map((item, index) => (
-                        <MenuItem key={index} item={{ text: item.title, icon: item.icon, link: item.link }} testMode={testMode}/>
-                    ))
+                    // MiscItems.map((item, index) => (
+                    //     <MenuItem key={index} item={{ text: item.title, icon: item.icon, link: item.link }} testMode={testMode}/>
+                    // ))
                 }
             </div>
         </div>
