@@ -55,8 +55,8 @@ const SideBar = ({ className, testMode, catEvent, ...props }: { className?: stri
     const [currentPath, setCurrentPath] = useState('/');
 
     return (
-        <div className={`${className} h-full flex flex-col justify-between`}>
-            <div id='top' className='w-full h-fit flex flex-col gap-2 p-2'>
+        <div className={`${className? className : ''} h-full flex flex-col justify-between`}>
+            <div id='top' className='w-full h-fit flex flex-col gap-4'>
                 {
                     MainItems.map((item, index) => (
                         <MenuItem key={index} item={{ text: item.title, icon: item.icon, link: item.link }} testMode={testMode} onNavigate={testMode ? ()=>setCurrentPath(item.link) : undefined} currentPath={testMode ? currentPath : undefined}/>
@@ -64,10 +64,10 @@ const SideBar = ({ className, testMode, catEvent, ...props }: { className?: stri
                 }
             </div>
 
-            <div id='bottom' className='w-full h-fit flex flex-col gap-2 p-2'>
-                <div id='cat' className='mb-4 relative overflow-clip h-25 flex justify-center cursor-pointer' onClick={()=>catEvent}>
-                    <img className='w-20 h-20' src={Cat}/>
-                    <img className='-z-10 absolute bottom-0 w-full' src={Pencil} />
+            <div id='bottom' className='w-full h-fit flex flex-col gap-4'>
+                <div id='cat' className='mb-4 relative overflow-clip h-30 flex justify-center cursor-pointer' onClick={()=>catEvent}>
+                    <img className='z-10 w-20 h-20' src={Cat}/>
+                    <img className='absolute bottom-0 w-full' src={Pencil} />
                 </div>
                 {
                     // MiscItems.map((item, index) => (
