@@ -7,7 +7,9 @@ import type React from 'react';
 import MenuItem from './menuitem';
 import Cat from '../../assets/sidebar/cat.svg'
 import Pencil from '../../assets/sidebar/pencil.svg'
+import CreateTransactionForm from '@/pages/modal/CreateTransaction';
 import { useState } from 'react';
+import { Dialog, Portal } from '@chakra-ui/react';
 
 const MainItems = [
     {
@@ -65,10 +67,30 @@ const SideBar = ({ className, testMode, catEvent, ...props }: { className?: stri
             </div>
 
             <div id='bottom' className='w-full h-fit flex flex-col gap-4'>
-                <div id='cat' className='mb-4 relative overflow-clip h-30 flex justify-center cursor-pointer' onClick={()=>catEvent}>
-                    <img className='z-10 w-20 h-20' src={Cat}/>
-                    <img className='absolute bottom-0 w-full' src={Pencil} />
-                </div>
+                <Dialog.Root placement={"center"} >
+                    <Dialog.Trigger asChild>
+                        <div id='cat' className='mb-4 relative overflow-clip h-30 flex justify-center cursor-pointer' onClick={()=>catEvent}>
+                            <img className='z-10 w-20 h-20' src={Cat}/>
+                            <img className='absolute bottom-0 w-full' src={Pencil} />
+                        </div>
+                    </Dialog.Trigger>
+                    <Portal>
+                        <Dialog.Backdrop />
+                        <Dialog.Positioner>
+                            <Dialog.Content>
+                                <Dialog.Header>
+                                     <Dialog.Title>
+                                        Record New Transaction
+                                    </Dialog.Title>
+                                </Dialog.Header>
+                                <Dialog.Body>
+                                    <CreateTransactionForm />
+                                </Dialog.Body>
+                            </Dialog.Content>
+                        </Dialog.Positioner>
+                    </Portal>
+                </Dialog.Root>
+                
                 {
                     // MiscItems.map((item, index) => (
                     //     <MenuItem key={index} item={{ text: item.title, icon: item.icon, link: item.link }} testMode={testMode}/>
