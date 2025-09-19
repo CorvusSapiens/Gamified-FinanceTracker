@@ -1,4 +1,3 @@
-// components/layout/HomeSubpageGrid.tsx
 import React from "react";
 import { Box } from "@chakra-ui/react";
 
