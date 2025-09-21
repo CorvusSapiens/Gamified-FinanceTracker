@@ -3,6 +3,7 @@ import Home from './pages/Home.js'
 import Budget from './pages/Budget.js'
 import { Box, Flex } from '@chakra-ui/react';
 import SideBar from './components/sidebar/sidebar.js';
+import Achievement from './pages/Achievement/achievementPage.js';
 
 function App() {
 
@@ -16,6 +17,7 @@ function App() {
                     <Routes>
                         <Route path="/" element={<Home />} />
                         <Route path="/budgets" element={<Budget />} />
+                        <Route path="/achievements" element={<Achievement />} />
                     </Routes>
                 </Box>
 
