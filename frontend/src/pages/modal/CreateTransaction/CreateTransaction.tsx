@@ -1,4 +1,4 @@
-import { Box, Checkbox, createListCollection, Field, Fieldset, HStack, Input, Flex, SegmentGroup, SegmentGroupIndicator, Select, Switch, type ListCollection } from "@chakra-ui/react"
+import { ProgressCircle, Checkbox, createListCollection, Field, Fieldset, HStack, Input, Flex, SegmentGroup, SegmentGroupIndicator, Select, Switch, type ListCollection } from "@chakra-ui/react"
 import { useEffect, useState } from "react";
 import { Controller, useFormContext, type ControllerRenderProps } from "react-hook-form";
 import { HiMiniArrowRightEndOnRectangle, HiMiniArrowRightStartOnRectangle } from 'react-icons/hi2';
@@ -194,7 +194,7 @@ const RecurrentInterval = ({ unit }: { unit: ControllerRenderProps }) => {
     );
 }
 
-const CreateTransactionForm = ({ MockData }: { MockData?: any }) => {
+const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDataReady?: (isReady: boolean) => void }) => {
     const { register, control, formState: { errors }, watch } = useFormContext();
 
     const [expenseCategoryOptions, setExpenseCategoryOptions] = useState<ListCollection>(createListCollection({ items: [{}] }));
@@ -206,6 +206,7 @@ const CreateTransactionForm = ({ MockData }: { MockData?: any }) => {
     const [defaultAccount, setDefaultAccount] = useState<string>();
     const [defaultCurrency, setDefaultCurrency] = useState<string>();
     const [defaultCategory, setDefaultCategory] = useState<string>();
+    const [isDataReady, setIsDataReady] = useState(false);
 
     useEffect(() => {
         if (MockData) {
@@ -214,10 +215,35 @@ const CreateTransactionForm = ({ MockData }: { MockData?: any }) => {
             setLedgerOptions(createListCollection({ items: MockData.ledgers }));
             setAccountOptions(createListCollection({ items: MockData.accounts }));
             setCurrencyOptions(createListCollection({ items: MockData.currencies }));
+            setDefaultLedger("0");
+            setDefaultCurrency("0");
+            setDefaultAccount("0");
+            setDefaultCategory("0");
+
+            setIsDataReady(true);
         } else {
-            
+
         }
     }, [MockData]);
+
+    useEffect(() => {
+        onDataReady?.(isDataReady);
+    }, [isDataReady, onDataReady]);
+
+
+    if (!isDataReady) {
+        return (
+            <div className="flex flex-col p-20 gap-2 items-center">
+                <ProgressCircle.Root value={null} size="lg">
+                    <ProgressCircle.Circle>
+                        <ProgressCircle.Track />
+                        <ProgressCircle.Range />
+                    </ProgressCircle.Circle>
+                </ProgressCircle.Root>
+                <h1>Preparing for you. Please hold. </h1>
+            </div>
+        )
+    }
 
     return (
         <div id="New Transaction Form" className="w-full h-full ">
@@ -296,19 +322,21 @@ const CreateTransactionForm = ({ MockData }: { MockData?: any }) => {
                     </Field.Root>
 
                     {/* Date */}
-                    <Field.Root required w={'full'}>
-                        <Field.Label>
-                            Date
-                            <Field.RequiredIndicator />
-                        </Field.Label>
-                        <Controller name={'transactionDate'} control={control} render={({ field }) => (
-                            <DatePicker selected={field.value} onChange={(e) => { field.onChange(e) }} customInput={<Input w={'full'}
-                                value={field.value} />} />
-                        )}
-                            defaultValue={new Date()} />
-                        <Field.ErrorText>Valid date of transaction is required. </Field.ErrorText>
-                        <Field.HelperText>Enter the date of transaction here. </Field.HelperText>
-                    </Field.Root>
+                    {watch('isRecurrent') === false ?  
+                        (<Field.Root required w={'full'}>
+                            <Field.Label>
+                                Date
+                                <Field.RequiredIndicator />
+                            </Field.Label>
+                            <Controller name={'transactionDate'} control={control} render={({ field }) => (
+                                <DatePicker selected={field.value} onChange={(e) => { field.onChange(e) }} customInput={<Input w={'full'}
+                                    value={field.value} />} />
+                            )}
+                                defaultValue={new Date()} />
+                            <Field.ErrorText>Valid date of transaction is required. </Field.ErrorText>
+                            <Field.HelperText>Enter the date of transaction here. </Field.HelperText>
+                        </Field.Root>) : (<></>)
+                    }
 
                     {/* isRecursive */}
                     <Controller name='isRecurrent' control={control} defaultValue={false} render={({ field }) => (

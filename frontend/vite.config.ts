@@ -4,6 +4,7 @@ import tsconfigPaths from "vite-tsconfig-paths"
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+
 // https://vite.dev/config/
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -12,6 +13,12 @@ const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(file
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
+  resolve: {
+    alias: {
+      react: path.resolve(__dirname, 'node_modules/react'),
+      'react-dom': path.resolve(__dirname, 'node_modules/react-dom'),
+    },
+  },
   plugins: [react(), tailwindcss(), tsconfigPaths()],
   test: {
     projects: [{

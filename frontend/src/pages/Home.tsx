@@ -1,8 +1,9 @@
 import { Flex, Box } from "@chakra-ui/react";
-// import HomeSubpage from "../components/homeSubpage/homeSubpage";
+import HomeSubpage from "../components/homeSubpage/homeSubpage";
 import TransactionTable, { type Transaction } from "@/components/transactionLog/transactionLog";
 import SpendingTrend from "@/components/SpendingTrend/spendTrend"
-import SideBar from "@/components/sidebar/sidebar";
+import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
+import SpendingCategory from "@/components/spendingPieChart/spendingCategory";
 const ITEMS: Transaction[] = [
   { id: 1, type: "Grocery",  note: "Should not spend ...", date: "13 Dec 2020", amount: 75.67 },
   { id: 2, type: "Delivery", note: "Spent too much",      date: "14 Dec 2020", amount: 250 },
@@ -13,17 +14,20 @@ const ITEMS: Transaction[] = [
 
 const Home = () => (
   <Flex minH="100vh">
-    {/* Center Area - 40% width */}
-    <Box w="50%" bg="gray.50" p={8}>
+    <Box w="100%" bg="gray.50" p={8}>
       <TransactionTable items={ITEMS} showNote />
     </Box>
-    {/* Right Area - 30% width */}
-    <Box w="50%" bg="gray.100" p={0}>
-        {/* <HomeSubpage /> */}
-        <Box h= "280px" mx="auto">
-            <SpendingTrend />
-        </Box>
-    </Box>
+    <HomeSubpage 
+    top={<SpendingTrend />} 
+    bottom={
+      <>
+      <SpendingPieChart />
+      <SpendingCategory />
+      </>
+    }>
+       
+    </HomeSubpage>
+     
 
   </Flex>
 );
