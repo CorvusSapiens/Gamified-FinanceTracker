@@ -40,7 +40,7 @@ export default function TransactionTable({
   const filteredItems = items.filter((it) => selectedSet.has(it.type));
 
   return (
-    <Card.Root w="100%" maxW="640px" boxShadow="md" borderRadius="2xl" p={4}>
+    <Card.Root w="100%" border="none" borderRadius="2xl" p={4}>
       <Flex align="center" justify="space-between" mb={3}>
         <Heading size="sm">{title}</Heading>
 
