@@ -22,22 +22,11 @@ const HomeSubpage: React.FC<HomeSubpage> = ({ top, bottom }) => {
         {top}
       </Box>
       <Box p={6} h="100%">
-        <Box
-          bg="gray.50"
-          p={4}
-          rounded="xl"
-          shadow="sm"
-          border="1px solid"
-          maxW="600px"
-          w="100%"
-          h="100%"
-          borderColor="gray.100"
-          display="flex"
-          flexDirection="column"
-        >
+        
+        
           {bottom}
         </Box>
-      </Box>
+  
     </div>
   );
 };

@@ -1,3 +1,5 @@
+import { Box, Card } from '@chakra-ui/react';
+
 import React from 'react';
 
 type AchievementCardProps = {
@@ -7,29 +9,28 @@ type AchievementCardProps = {
 };
 
 const AchievementCard: React.FC<AchievementCardProps> = ({ icon, title, description }) => (
-  <div style={{
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    padding: '16px',
-    borderRadius: '8px',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-    background: '#fff',
-    width: '160px',
-    minHeight: '180px',
-  }}>
-    <div style={{ fontSize: '48px', marginBottom: '12px' }}>
-      {icon}
-    </div>
-    <div style={{ fontWeight: 'bold', fontSize: '18px', marginBottom: '8px', textAlign: 'center' }}>
-      {title}
-    </div>
-    {description && (
-      <div style={{ fontSize: '14px', color: '#666', textAlign: 'center' }}>
-        {description}
-      </div>
-    )}
-  </div>
+  <Card.Root flexDirection="row" 
+  size="sm" 
+  borderRadius="xl" 
+  boxShadow="md"  
+  bg="white" 
+  p={4}
+  width="100%"
+  >
+  <Box objectFit="cover" >
+    {icon}
+  </Box>
+    <Box>
+      <Card.Body>
+        <Card.Title mb="2">{title}</Card.Title>
+        <Card.Description>
+          {description}
+        </Card.Description>
+      </Card.Body>
+      <Card.Footer>
+      </Card.Footer>
+    </Box>
+  </Card.Root>
 );
 
 export default AchievementCard;

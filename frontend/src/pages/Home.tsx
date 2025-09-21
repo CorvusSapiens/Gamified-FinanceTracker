@@ -1,5 +1,5 @@
 import { Flex, Box } from "@chakra-ui/react";
-import HomeSubpage from "../components/homeSubpage/homeSubpage";
+import HomeSubpage from "../components/homeSubpage/HomeSubpage";
 import TransactionTable, { type Transaction } from "@/components/transactionLog/transactionLog";
 import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
@@ -20,10 +20,22 @@ const Home = () => (
     <HomeSubpage 
     top={<SpendingTrend />} 
     bottom={
-      <>
-      <SpendingPieChart />
-      <SpendingCategory />
-      </>
+      <Box
+        bg="gray.50"
+        p={4}
+        rounded="xl"
+        shadow="sm"
+        border="1px solid"
+        maxW="600px"
+        w="100%"
+        h="100%"
+        borderColor="gray.100"
+        display="flex"
+        flexDirection="column"
+      >
+        <SpendingPieChart />
+        <SpendingCategory />
+      </Box>
     }>
        
     </HomeSubpage>

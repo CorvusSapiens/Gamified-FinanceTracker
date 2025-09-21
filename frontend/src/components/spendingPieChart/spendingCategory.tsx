@@ -23,9 +23,9 @@ const defaultData: CategoryDatum[] = [
 const spendingCategory: React.FC<Props> = ({ data = defaultData, valueSuffix = "" }) => (
   <Box w="100%" aria-label="Spending category list">
     {data.map((d) => {
-      const actual = Number.isFinite(d.actual) ? d.actual : 0;
-      const budget = Number.isFinite(d.budget) && d.budget > 0 ? d.budget : 0;
-      const pct = budget > 0 ? Math.min(100, (actual / budget) * 100) : 0;
+      const actual = d.actual ;
+      const budget = d.budget ;
+      const pct = (actual / budget) * 100;
 
       return (
         <Box key={d.title} mb={4}>
