@@ -133,12 +133,12 @@ export default function DateSelector({
   return (
     <Box>
       <HStack
-        bg="gray.100"
+        bg="white"
         _dark={{ bg: "whiteAlpha.100", borderColor: "whiteAlpha.300"}}
         border="1px"
         borderColor="gray.200"
         borderRadius="md"
-        // px="3"
+        pr="3"
         // py="1.5"
         justify="space-between"
       >
@@ -197,8 +197,8 @@ export default function DateSelector({
                   </HStack>
 
                   <Tabs.Content value="week" p="0">
-                    <Box px="1" pb="1" color="gray.500">
-                      <Grid templateColumns="repeat(7, 1fr)" gap="1" px="1">
+                    <Box pb="1" color="gray.500">
+                      <Grid templateColumns="repeat(7, 1fr)" gap="1">
                         {dayNames.map((n) => (
                           <GridItem key={n}>
                             <Text textAlign="center" fontSize="sm" fontWeight="medium">
