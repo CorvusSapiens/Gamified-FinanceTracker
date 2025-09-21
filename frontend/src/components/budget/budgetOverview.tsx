@@ -1,5 +1,6 @@
 import { PieChart, Pie, Cell } from "recharts";
 import { BudgetSummary } from "./BudgetSummary";
+import { useState } from "react";
 
 const data = [
   { name: "spent", value: 2000 },
@@ -11,7 +12,9 @@ const COLORS = ["#FF5F00", "#EBEBEB"];
 export default function OverviewCard() {
   const spent = data.find((d) => d.name === "spent")?.value ?? 0;
   const left = data.find((d) => d.name === "left")?.value ?? 0;
-  const monthly = 3000;
+  // const monthly = 3000;
+  const [monthly, setMonthly] = useState(3000);
+  const [daily, setDaily] = useState(Math.round(3000 / 30));
 
   return (
     <div className="bg-white rounded-lg shadow p-6 flex items-center gap-4">
@@ -54,10 +57,14 @@ export default function OverviewCard() {
       <div className="flex-2 h-[100px] flex flex-col justify-center">
         <BudgetSummary
           monthly={monthly}
-          daily={100}
+          daily={daily}
           percentUsed={80}
           note="Consider reviewing your upcoming expenses and see where you can save."
-          categories={["Entertainment", "Dining", "Transportation"]}
+          categories={["Food", "Delivery", "Gym"]}
+          onSave={(newMonthly, newDaily) => {
+          setMonthly(newMonthly);
+          setDaily(newDaily);
+          }}
         />
       </div>
     </div>
