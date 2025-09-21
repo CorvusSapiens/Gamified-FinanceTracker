@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -39,11 +40,23 @@ public class User {
     @Column(nullable = false)
     private Boolean isActive = false;
 
-    @OneToMany(mappedBy="user", cascade=CascadeType.ALL)
-    private List<Transaction> transactions;
+    @OneToMany(mappedBy="user", cascade=CascadeType.ALL, fetch=FetchType.LAZY)
+    private List<Transaction> transactions = new ArrayList<>();
 
-    @OneToMany(mappedBy="user", cascade=CascadeType.ALL)
-    private List<TransactionTemplate> transactionTemplates;
+    @OneToMany(mappedBy="user", cascade=CascadeType.ALL, fetch=FetchType.LAZY)
+    private List<TransactionTemplate> transactionTemplates = new ArrayList<>();
+
+    @OneToMany(mappedBy="owner", cascade=CascadeType.ALL, fetch=FetchType.LAZY)
+    private List<Ledger> ownedLedgers = new ArrayList<>();
+
+    @OneToMany(mappedBy="user", cascade=CascadeType.ALL, fetch=FetchType.LAZY)
+    private List<UserLedgerPermission> userLedgerPermissions = new ArrayList<>();
+
+    @OneToMany(mappedBy="owner", cascade=CascadeType.ALL, fetch=FetchType.LAZY)
+    private List<Account> accounts = new ArrayList<>();
+
+    @OneToMany(mappedBy="user", cascade=CascadeType.ALL, fetch=FetchType.LAZY)
+    private List<UserCategoryAvailability> categoryAvailabilities = new ArrayList<>();
 
     public User() {}
 
