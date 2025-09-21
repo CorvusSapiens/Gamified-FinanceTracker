@@ -14,6 +14,7 @@ function App() {
                 <Box w="100%" bg="gray.50">
                     <Routes>
                         <Route path="/" element={<Home />} />
+                        
                     </Routes>
                 </Box>
             </Flex>
