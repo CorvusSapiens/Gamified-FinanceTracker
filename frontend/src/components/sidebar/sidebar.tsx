@@ -1,13 +1,12 @@
-import { link } from 'fs';
-import { FaChartLine, FaListUl } from 'react-icons/fa6';
 import { BiLineChart, BiListUl, BiSolidBookBookmark, BiSolidMedal, BiSolidPieChartAlt, BiCreditCard } from 'react-icons/bi';
 import { BsGear } from 'react-icons/bs';
 import type React from 'react';
 
 import MenuItem from './menuitem';
-import Cat from '../../assets/sidebar/cat.svg'
-import Pencil from '../../assets/sidebar/pencil.svg'
+
 import { useState } from 'react';
+
+import NewTransactionButton from './NewTransactionButton';
 
 const MainItems = [
     {
@@ -65,10 +64,8 @@ const SideBar = ({ className, testMode, catEvent, ...props }: { className?: stri
             </div>
 
             <div id='bottom' className='w-full h-fit flex flex-col gap-4'>
-                <div id='cat' className='mb-4 relative overflow-clip h-30 flex justify-center cursor-pointer' onClick={()=>catEvent}>
-                    <img className='z-10 w-20 h-20' src={Cat}/>
-                    <img className='absolute bottom-0 w-full' src={Pencil} />
-                </div>
+                <NewTransactionButton />
+                
                 {
                     // MiscItems.map((item, index) => (
                     //     <MenuItem key={index} item={{ text: item.title, icon: item.icon, link: item.link }} testMode={testMode}/>

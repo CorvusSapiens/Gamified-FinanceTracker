@@ -11,7 +11,7 @@ const ITEMS: Transaction[] = [
 ];
 
 const meta = {
-  title: "Components/TransactionTable",
+  title: "Components/TransactionLog/TransactionTable",
   component: TransactionTable,
 //   args: {
 //     title: "Transactions",
