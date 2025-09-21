@@ -14,7 +14,7 @@ const spendingPiechart = () => {
   })
 
   return (
-    <Chart.Root boxSize="320px" mx="auto" chart={chart}>
+    <Chart.Root boxSize="250px" mx="auto" chart={chart}>
       <PieChart>
         <Tooltip
           cursor={false}
@@ -27,7 +27,7 @@ const spendingPiechart = () => {
           dataKey={chart.key("value")}
           labelLine={{ stroke: chart.color("border.emphasized") }}
           label={({ name, value }) => `${name}: ${value}`}
-          innerRadius={70}
+          innerRadius={50}
         >
           {chart.data.map((item) => (
             <Cell key={item.name} fill={chart.color(item.color)} />

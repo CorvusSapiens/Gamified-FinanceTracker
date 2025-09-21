@@ -38,7 +38,7 @@ const SpendTrend = () => {
             border="1px solid"
             maxW="600px"
             w="100%"
-            h="250px"
+            h="100%"
             borderColor="gray.100"
         >
             <Flex justify="space-between" align="center" mb={2}>
