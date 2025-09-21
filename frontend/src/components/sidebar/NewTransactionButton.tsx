@@ -19,6 +19,8 @@ const NewTransactionButton = () => {
         console.log('📊 Current form values:', methods.getValues());
     }
 
+    const [showSubmitButton, setShowSubmitButton] = useState(false);
+
     return (
         <FormProvider {...methods} >
             <Dialog.Root open={isOpen} onOpenChange={(open) => setIsOpen(open.open)} onExitComplete={()=>methods.reset()} scrollBehavior={"inside"} size={"md"}>
@@ -39,14 +41,14 @@ const NewTransactionButton = () => {
                             </Dialog.Header>
                             <form id="new-transaction" onSubmit={methods.handleSubmit(handleSubmit, handleErrors)} className='overflow-scroll' noValidate>
                                 <Dialog.Body>
-                                    <CreateTransactionForm />
+                                    <CreateTransactionForm onDataReady={setShowSubmitButton}/>
                                 </Dialog.Body>
                             </form>
                             <Dialog.Footer>
                                 <Dialog.ActionTrigger asChild>
                                     <Button>Cancel</Button>
                                 </Dialog.ActionTrigger>
-                                <Button type={"submit"} form='new-transaction'>Save</Button>
+                                {showSubmitButton && (<Button type={"submit"} form='new-transaction'>Record</Button>)}
                             </Dialog.Footer>
                             <Dialog.CloseTrigger>
                                 <CloseButton />
