@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom'
 import Home from './pages/Home.js'
+import Budget from './pages/Budget.js'
 import { Box, Flex } from '@chakra-ui/react';
 import SideBar from './components/sidebar/sidebar.js';
 
@@ -14,8 +15,10 @@ function App() {
                 <Box w="100%" bg="gray.50">
                     <Routes>
                         <Route path="/" element={<Home />} />
+                        <Route path="/budgets" element={<Budget />} />
                     </Routes>
                 </Box>
+
             </Flex>
         </div>
     )
