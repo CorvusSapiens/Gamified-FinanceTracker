@@ -2,7 +2,7 @@ import {
   Card, 
   Flex, 
   Heading, 
-  Box, 
+  Box,
   Grid, 
   GridItem 
 } from "@chakra-ui/react";
@@ -75,7 +75,7 @@ const BarChartCard = ({ report }: BarChartCardProps) => {
   });
 
   return (
-    <Card.Root w="100%" boxShadow="none" borderRadius="2xl" p={4} marginBottom={6}>
+    <Card.Root w="100%" boxShadow="none" borderRadius="2xl" p={2} marginBottom={6}>
       <Card.Header>
         <Flex direction="column"> 
           {/* First Row */}
@@ -94,24 +94,24 @@ const BarChartCard = ({ report }: BarChartCardProps) => {
           <Heading color="gray" size="md">{formattedDate}</Heading>
         </Flex>
       </Card.Header>
-      <Card.Body>
-        <ResponsiveContainer width="100%" height={300}>
+      <Card.Body py={0} px={6}>
+        <ResponsiveContainer width="100%" height={200}>
           <BarChart 
           data={dailyDataWithFallback} 
           barCategoryGap="20%"
-          margin={{ top: 20, bottom: 20 }}
-          barGap={-40} 
+          margin={{ top: 10, bottom: 20 }}
+          barGap={-25} 
           >
             <Bar
               dataKey={() => report.dailyBudget}
               shape={<RoundedBar />}
               fill="#e5e5e5"
-              barSize={40}
+              barSize={25}
             />
             <Bar
               dataKey="spent"
               shape={<RoundedBar />}
-              barSize={40}
+              barSize={25}
             >
               {report.daily.map((entry, index) => (
               <Cell
@@ -122,7 +122,7 @@ const BarChartCard = ({ report }: BarChartCardProps) => {
             </Bar>
           </BarChart>
         </ResponsiveContainer>
-        <Grid templateColumns="repeat(7, 1fr)" gap={12} px="6">
+        <Grid templateColumns="repeat(7, 1fr)" gap={14} px="6" pb={4}>
           {weekDays.map((day) => (
             <GridItem key={day} fontSize="sm" color="gray.500">{day}</GridItem>
           ))}
