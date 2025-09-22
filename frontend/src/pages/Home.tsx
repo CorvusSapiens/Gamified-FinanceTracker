@@ -1,18 +1,12 @@
-import { Flex, Box, Text } from "@chakra-ui/react";
+import { Flex, Box, Card } from "@chakra-ui/react";
 import HomeSubpage from "../components/homeSubpage/HomeSubpage";
 import HomeMainpage from "../components/homeMainpage/homeMainpage";
-import TransactionTable, { type Transaction } from "@/components/transactionLog/transactionLog";
-import SpendingTrend from "@/components/SpendingTrend/spendTrend"
+import TransactionTable from "@/components/transactionLog/transactionLog";
+import SpendTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
 import SpendingCategory from "@/components/spendingPieChart/spendingCategory";
 import BarChartCard from "@/components/barChartCard";
-const ITEMS: Transaction[] = [
-  { id: 1, type: "Grocery",  note: "Should not spend ...", date: "13 Dec 2020", amount: 75.67 },
-  { id: 2, type: "Delivery", note: "Spent too much",      date: "14 Dec 2020", amount: 250 },
-  { id: 3, type: "Food",     note: "Delicious",           date: "07 Dec 2020", amount: 19.5 },
-  { id: 4, type: "Gym",                                     date: "06 Dec 2020", amount: 5.5 },
-  { id: 5, type: "Pet",     note: "Poor thing",           date: "31 Nov 2020", amount: 430 },
-];
+
 
 const mockReport = {
   reportDate: "2025-08-30",
@@ -31,28 +25,38 @@ const mockReport = {
 
 const Home = () => (
   <Flex minH="100vh">
-    <HomeMainpage>
-      
-      <Box w="100%" bg="gray.50" p={8}>
-      <Text fontSize="3xl" fontWeight="bold" color="black" >Dashboard </Text>
-
-      <BarChartCard report={mockReport} />
-      <TransactionTable items={ITEMS} showNote />
-    </Box>
+    <HomeMainpage 
+      title="Week Expense"
+      subtitle="Get a summary of your weekly online transactions here."
+    >
+      <Box>
+        <BarChartCard report={mockReport} />
+      </Box>
+      <Card.Root w="100%" border="none" borderRadius="2xl" p={4}>
+        <TransactionTable showNote/>
+      </Card.Root>
     </HomeMainpage>
     
-    <HomeSubpage 
-    top={<SpendingTrend />} 
-    bottom={
+    <HomeSubpage>
       <Box
         bg="gray.50"
         p={4}
         rounded="xl"
-        shadow="sm"
+        border="1px solid"
+        w="100%"
+        maxH="250px"
+        borderColor="gray.100"
+        marginBottom={8}
+      >
+        <SpendTrend />
+      </Box>
+      <Box
+        bg="gray.50"
+        p={4}
+        rounded="xl"
         border="1px solid"
         maxW="600px"
         w="100%"
-        h="100%"
         borderColor="gray.100"
         display="flex"
         flexDirection="column"
@@ -60,8 +64,6 @@ const Home = () => (
         <SpendingPieChart />
         <SpendingCategory />
       </Box>
-    }>
-       
     </HomeSubpage>
      
 

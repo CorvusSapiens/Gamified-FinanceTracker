@@ -91,10 +91,6 @@ export default function OverviewCard() {
 
   return (
     <Flex
-      bg="white"
-      rounded="lg"
-      shadow="md"
-      p={6}
       gap={6}
       wrap="wrap"
       align="center"

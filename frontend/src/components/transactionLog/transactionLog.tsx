@@ -1,6 +1,6 @@
 // TransactionTable.tsx
 import type { ReactNode } from "react";
-import { Table, Card, Flex, Heading, Button, Popover, CheckboxGroup, Fieldset, Checkbox, For, HStack } from "@chakra-ui/react";
+import { Table, Box, Flex, Heading, Button, Popover, CheckboxGroup, Fieldset, Checkbox, For, HStack } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 
 export type Transaction = {
@@ -14,19 +14,26 @@ export type Transaction = {
 
 export type TransactionTableProps = {
   title?: string;
-  items: Transaction[];
+  items?: Transaction[];
   showNote?: boolean;
 };
 
+const ITEMS: Transaction[] = [
+  { id: 1, type: "Grocery",  note: "Should not spend ...", date: "13 Dec 2020", amount: 75.67 },
+  { id: 2, type: "Delivery", note: "Spent too much",      date: "14 Dec 2020", amount: 250 },
+  { id: 3, type: "Food",     note: "Delicious",           date: "07 Dec 2020", amount: 19.5 },
+  { id: 4, type: "Gym",                                     date: "06 Dec 2020", amount: 5.5 },
+  { id: 5, type: "Pet",     note: "Poor thing",           date: "31 Nov 2020", amount: 430 },
+];
+
 export default function TransactionTable({
   title = "Transactions",
-  items,
+  items = ITEMS,
   showNote = true,
 }: TransactionTableProps) {
   const allTypes = Array.from(new Set(items.map((i) => i.type)));
   const [selectedTypes, setSelectedTypes] = useState<string[]>(allTypes);
 
-  // items 变化时与最新类型求交，防止用户选择被清空；若为空则回到全选
   useEffect(() => {
     setSelectedTypes((prev) => {
       if (prev.length === 0) return allTypes;
@@ -40,7 +47,7 @@ export default function TransactionTable({
   const filteredItems = items.filter((it) => selectedSet.has(it.type));
 
   return (
-    <Card.Root w="100%" border="none" borderRadius="2xl" p={4}>
+    <Box>
       <Flex align="center" justify="space-between" mb={3}>
         <Heading size="sm">{title}</Heading>
 
@@ -98,9 +105,16 @@ export default function TransactionTable({
         </Popover.Root>
       </Flex>
 
-      <Table.Root size="sm">
+      <Table.Root size="sm"
+        variant="line"
+        css={{
+          "[data-table-column-header], & [data-table-cell]": {
+            backgroundColor: "inherit !important",
+          }
+        }}
+      >
         <Table.Header>
-          <Table.Row>
+          <Table.Row bg="inherit">
             <Table.ColumnHeader>Type</Table.ColumnHeader>
             {showNote && <Table.ColumnHeader>Note</Table.ColumnHeader>}
             <Table.ColumnHeader>Date</Table.ColumnHeader>
@@ -110,7 +124,7 @@ export default function TransactionTable({
 
         <Table.Body>
           {filteredItems.map((item) => (
-            <Table.Row key={item.id}>
+            <Table.Row key={item.id} bg="inherit">
               <Table.Cell>{item.type}</Table.Cell>
               {showNote && <Table.Cell>{item.note ?? ""}</Table.Cell>}
               <Table.Cell>{item.date}</Table.Cell>
@@ -119,6 +133,7 @@ export default function TransactionTable({
           ))}
         </Table.Body>
       </Table.Root>
-    </Card.Root>
+    
+    </Box>
   );
 }

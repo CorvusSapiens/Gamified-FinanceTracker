@@ -156,8 +156,8 @@ function BudgetItem({ item, index, onSave }: {
       bg="white"
       p={5}
       rounded="xl"
-      shadow="sm"
-      borderWidth="1px"
+      // shadow="sm"
+      // borderWidth="1px"
       mb="5"
     >
       <Flex justify="space-between" align="center">
