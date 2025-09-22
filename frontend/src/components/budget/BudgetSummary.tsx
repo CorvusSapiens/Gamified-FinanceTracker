@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { BiPencil } from "react-icons/bi";
 import {
-  Popover, Portal, Input, Button, Stack, Box, Text,
+  Popover, Portal, Input, Button, Stack, Box, Text,Flex
 } from "@chakra-ui/react";
 
 interface BudgetSummaryProps {
@@ -71,18 +71,25 @@ export const BudgetSummary: React.FC<BudgetSummaryProps> = ({
         </Popover.Root>
       </div>
 
-      <div className="flex items-baseline gap-2 !mb-2 !mt-1">
-        <p className="!text-2xl !font-bold text-blue-500">${monthly}</p>
-        {daily && <p className="text-gray-400">~ ${daily} each day</p>}
-      </div>
 
-      <p className="text-gray-600 text-sm mb-2 !font-medium !mx-1">
-        You’ve used {percentUsed}% of your budget. {note}
-      </p>
+      <Flex direction="column" gap={2} mb={2} mt={1}>
+        <Flex align="baseline" gap={2}>
+          <Text fontSize="2xl" fontWeight="bold" color="blue.500">
+            ${monthly}
+          </Text>
+          {daily && (
+            <Text color="gray.400">~ ${daily} each day</Text>
+          )}
+        </Flex>
 
-      <p className="text-gray-400 !text-xs">
-        Top spending categories: {categories.join(", ")}
-      </p>
+        <Text color="gray.600" fontSize="sm" fontWeight="medium" mx={1}>
+          You’ve used {percentUsed}% of your budget. {note}
+        </Text>
+
+        <Text color="gray.400" fontSize="xs">
+          Top spending categories: {categories.join(", ")}
+        </Text>
+      </Flex>
     </div>
   );
 };
