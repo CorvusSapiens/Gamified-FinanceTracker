@@ -34,7 +34,7 @@ const SpendTrend = () => {
             bg="gray.50"
             p={4}
             rounded="xl"
-            shadow="sm"
+            // shadow="sm"
             border="1px solid"
             maxW="600px"
             w="100%"
