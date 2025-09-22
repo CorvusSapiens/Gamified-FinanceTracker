@@ -2,6 +2,8 @@ package com.elec5619p5g1.finance_tracker.Entity;
 
 import com.elec5619p5g1.finance_tracker.Enum.LedgerType;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -9,6 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Getter
+@Setter
 public class Ledger {
     @Id
     @GeneratedValue
@@ -64,112 +68,13 @@ public class Ledger {
 
     public Ledger() {}
 
-    public Ledger(String name, LedgerType ledgerType) {
+    public Ledger(String name, LedgerType ledgerType, User owner) {
         this.name = name;
         this.ledgerType = ledgerType;
-    }
-
-    public long getId() {
-        return id;
-    }
-
-    public void setId(long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public BigDecimal getBalance() {
-        return balance;
-    }
-
-    public void setBalance(BigDecimal balance) {
-        this.balance = balance;
-    }
-
-    public BigDecimal getBudget() {
-        return budget;
-    }
-
-    public void setBudget(BigDecimal budget) {
-        this.budget = budget;
-    }
-
-    public boolean isActive() {
-        return isActive;
-    }
-
-    public void setActive(boolean active) {
-        isActive = active;
-    }
-
-    public boolean isArchived() {
-        return isArchived;
-    }
-
-    public void setArchived(boolean archived) {
-        isArchived = archived;
-    }
-
-    public LedgerType getLedgerType() {
-        return ledgerType;
-    }
-
-    public void setLedgerType(LedgerType ledgerType) {
-        this.ledgerType = ledgerType;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public User getOwner() {
-        return owner;
-    }
-
-    public void setOwner(User owner) {
         this.owner = owner;
-    }
-
-    public List<Transaction> getTransactions() {
-        return transactions;
-    }
-
-    public void setTransactions(List<Transaction> transactions) {
-        this.transactions = transactions;
-    }
-
-    public List<Account> getAccounts() {
-        return accounts;
-    }
-
-    public void setAccounts(List<Account> accounts) {
-        this.accounts = accounts;
-    }
-
-    public List<UserLedgerPermission> getUserPermissions() {
-        return userPermissions;
-    }
-
-    public void setUserPermissions(List<UserLedgerPermission> userPermissions) {
-        this.userPermissions = userPermissions;
+        this.balance = BigDecimal.ZERO;
+        this.budget = BigDecimal.ZERO;
+        this.isArchived = false;
+        this.isActive = true;
     }
 }

@@ -3,10 +3,14 @@ package com.elec5619p5g1.finance_tracker.Entity;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerInvitationStatus;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerPermissionType;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 @Entity
+@Getter
+@Setter
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "ledger_id"}))
 public class UserLedgerPermission {
     @Id

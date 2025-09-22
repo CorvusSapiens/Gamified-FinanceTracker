@@ -1,8 +1,12 @@
 package com.elec5619p5g1.finance_tracker.Entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
+@Getter
+@Setter
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "category_id"}))
 public class UserCategoryAvailability {
     @Id

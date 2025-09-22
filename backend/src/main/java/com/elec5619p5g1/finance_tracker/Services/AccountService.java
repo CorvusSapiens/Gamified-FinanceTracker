@@ -5,6 +5,7 @@ import com.elec5619p5g1.finance_tracker.Repository.AccountRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -17,4 +18,6 @@ public class AccountService {
     }
 
     //TODO: Create account
+
+//    public List<Account>
 }
