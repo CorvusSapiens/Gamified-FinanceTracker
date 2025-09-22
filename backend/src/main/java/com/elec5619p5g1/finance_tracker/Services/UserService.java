@@ -7,7 +7,6 @@ import com.elec5619p5g1.finance_tracker.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.security.Permission;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -52,7 +51,7 @@ public class UserService {
         return categories;
     }
 
-    public List<Ledger> getUserAccessibleLedgers(long id) {
+    public List<Ledger> getUserEditableLedgers(long id) {
         User user = userRepository.findById(id).orElseThrow();
 
         List<UserLedgerPermission> permissions = user.getUserLedgerPermissions();
