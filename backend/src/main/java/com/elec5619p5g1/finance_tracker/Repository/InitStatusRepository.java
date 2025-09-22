@@ -8,5 +8,4 @@ import java.util.Optional;
 
 @Repository
 public interface InitStatusRepository extends JpaRepository<InitStatus, Long> {
-    Optional<InitStatus> findByName(String name);
 }
