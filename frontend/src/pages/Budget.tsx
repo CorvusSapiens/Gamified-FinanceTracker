@@ -43,7 +43,7 @@ const Budget = () => (
       <BudgetCard />
     </HomeMainpage>
     <HomeSubpage>
-      <Box>
+      <Box bg="gray.50" boxShadow="none" borderRadius="2xl" p={2} marginBottom={6} >
         <BarChartCard report={mockReport} />
       </Box>
        <Box
