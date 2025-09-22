@@ -1,4 +1,4 @@
-import apiClient from './axios';
+import { apiClient } from './axios';
 
 export const userAPI = {
   login: async (credentials: { username: string; password: string }) => {
