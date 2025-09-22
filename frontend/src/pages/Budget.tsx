@@ -5,10 +5,12 @@ import HomeSubpage from "@/components/homeSubpage/HomeSubpage";
 import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
 import SpendingCategory from "@/components/spendingPieChart/spendingCategory";
+import HomeMainpage from "@/components/homeMainpage/homeMainpage";
 
 
 const Budget = () => (
   <Flex minH="100vh">
+    <HomeMainpage>
     {/* Center Area - 40% width */}
     <Box w="50%" bg="gray.100" p={8}>
         <Flex direction="column" gap={8}>
@@ -16,6 +18,7 @@ const Budget = () => (
             <BudgetCard />
         </Flex>
     </Box>
+      </HomeMainpage>
     <Box w="50%" bg="gray.50" p={8}>
       {/* Right Area - 60% width */}
           <HomeSubpage 

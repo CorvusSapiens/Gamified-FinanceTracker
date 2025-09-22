@@ -2,10 +2,12 @@ import { Flex, Box, Text } from "@chakra-ui/react";
 import HomeSubpage from "../../components/homeSubpage/HomeSubpage";
 import AchievementOverview from "@/components/achievement/achievemetnOverview";
 import AchievementCard from "@/components/achievement/achivementCard";
-
+import HomeMainpage from "../../components/homeMainpage/homeMainpage";
 
 const achievementPage = () => (
   <Flex minH="100vh">
+     <HomeMainpage>
+
     <Box w="100%" bg="gray.50" p={6}>
       <Text fontSize="3xl" fontWeight="bold" color="black">Achievements</Text>
         <AchievementOverview />
@@ -28,16 +30,13 @@ const achievementPage = () => (
       />
       </Flex>
     </Box>
+    </HomeMainpage>
+
     <HomeSubpage
       top={<></>}
-      bottom={
-        <>
-
-      </>
-    }>
+      bottom={<></>}>
        
     </HomeSubpage>
-     
 
   </Flex>
 );

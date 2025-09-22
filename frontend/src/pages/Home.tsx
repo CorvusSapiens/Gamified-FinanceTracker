@@ -1,5 +1,6 @@
-import { Flex, Box } from "@chakra-ui/react";
+import { Flex, Box, Text } from "@chakra-ui/react";
 import HomeSubpage from "../components/homeSubpage/HomeSubpage";
+import HomeMainpage from "../components/homeMainpage/homeMainpage";
 import TransactionTable, { type Transaction } from "@/components/transactionLog/transactionLog";
 import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
@@ -30,10 +31,16 @@ const mockReport = {
 
 const Home = () => (
   <Flex minH="100vh">
-    <Box w="100%" bg="gray.50" p={8}>
+    <HomeMainpage>
+      
+      <Box w="100%" bg="gray.50" p={8}>
+      <Text fontSize="3xl" fontWeight="bold" color="black" >Dashboard </Text>
+
       <BarChartCard report={mockReport} />
       <TransactionTable items={ITEMS} showNote />
     </Box>
+    </HomeMainpage>
+    
     <HomeSubpage 
     top={<SpendingTrend />} 
     bottom={
