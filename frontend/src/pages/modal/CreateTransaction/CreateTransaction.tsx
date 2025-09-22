@@ -322,7 +322,7 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
                     </Field.Root>
 
                     {/* Date */}
-                    {watch('isRecurrent') === false ?  
+                    {(watch('isRecurrent') === false || watch('isRecurrent') === undefined) ?  
                         (<Field.Root required w={'full'}>
                             <Field.Label>
                                 Date

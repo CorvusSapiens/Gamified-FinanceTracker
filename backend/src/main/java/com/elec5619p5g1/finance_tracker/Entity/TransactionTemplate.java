@@ -1,13 +1,19 @@
 package com.elec5619p5g1.finance_tracker.Entity;
 
 import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
-import com.elec5619p5g1.finance_tracker.Enum.RecurrenceType;
+import com.elec5619p5g1.finance_tracker.Enum.RecurrenceIntervalUnit;
 import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
+@Getter
+@Setter
 @Table(name="Transaction_Templates")
 public class TransactionTemplate {
     @Id
@@ -21,21 +27,21 @@ public class TransactionTemplate {
     private String name;
 
     @Column(nullable = false)
-    private double amount;
+    private BigDecimal amount;
 
     @Enumerated(EnumType.STRING)
     private CurrencyType currencyType;
 
-    private String category;
-
     @Column(nullable = false)
     private LocalDate startDate;
+
+    private boolean hasEndDate = false;
 
     private LocalDate endDate;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private RecurrenceType recurrenceType;
+    private RecurrenceIntervalUnit intervalUnit;
 
     private int recurrenceInterval;
 
@@ -45,124 +51,71 @@ public class TransactionTemplate {
     @Column(nullable = false)
     private boolean isActive = false;
 
-    @ManyToOne
+    @Column(nullable = false)
+    private LocalDateTime createdAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="user_id")
     private User user;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="template_id")
+    private TransactionTemplate template;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="ledger_id")
+    private Ledger ledger;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="account_id")
+    private Account account;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="category_id")
+    private Category category;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+    }
+
     public TransactionTemplate() {}
 
-    public TransactionTemplate(User user, String name, double amount, String category,
-                               LocalDate startDate, LocalDate endDate,
-                               RecurrenceType recurrenceType, int recurrenceInterval) {
+    public TransactionTemplate(User user, String name, BigDecimal amount, Category category,
+                               LocalDate startDate, LocalDate nextExecutionDate,
+                               RecurrenceIntervalUnit intervalUnit, int recurrenceInterval, Account account,
+                               Ledger ledger, CurrencyType currencyType) {
         this.user = user;
         this.name = name;
         this.amount = amount;
-        this.category = category;
         this.startDate = startDate;
-        this.endDate = endDate;
-        this.recurrenceType = recurrenceType;
-        this.recurrenceInterval = recurrenceInterval;
-
-        this.isActive = true;
-    }
-
-    public long getId(){
-        return id;
-    }
-
-    public TransactionType getType() {
-        return type;
-    }
-
-    public void setType(TransactionType type) {
-        this.type = type;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public double getAmount() {
-        return amount;
-    }
-
-    public void setAmount(double amount) {
-        this.amount = amount;
-    }
-
-    public String getCategory() {
-        return category;
-    }
-
-    public void setCategory(String category) {
         this.category = category;
-    }
-
-    public LocalDate getStartDate() {
-        return startDate;
-    }
-
-    public void setStartDate(LocalDate startDate) {
-        this.startDate = startDate;
-    }
-
-    public LocalDate getEndDate() {
-        return endDate;
-    }
-
-    public void setEndDate(LocalDate endDate) {
-        this.endDate = endDate;
-    }
-
-    public RecurrenceType getRecurrenceType() {
-        return recurrenceType;
-    }
-
-    public void setRecurrenceType(RecurrenceType recurrenceType) {
-        this.recurrenceType = recurrenceType;
-    }
-
-    public int getRecurrenceInterval() {
-        return recurrenceInterval;
-    }
-
-    public void setRecurrenceInterval(int recurrenceInterval) {
+        this.intervalUnit = intervalUnit;
         this.recurrenceInterval = recurrenceInterval;
-    }
-
-    public LocalDate getNextExecutionDate() {
-        return nextExecutionDate;
-    }
-
-    public void setNextExecutionDate(LocalDate nextExecutionDate) {
         this.nextExecutionDate = nextExecutionDate;
-    }
-
-    public boolean isActive() {
-        return isActive;
-    }
-
-    public void setActive(boolean active) {
-        isActive = active;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
-
-    public CurrencyType getCurrencyType() {
-        return currencyType;
-    }
-
-    public void setCurrencyType(CurrencyType currencyType) {
+        this.isActive = true;
+        this.ledger = ledger;
         this.currencyType = currencyType;
+        this.account = account;
+    }
+
+    public TransactionTemplate(User user, String name, BigDecimal amount, Category category,
+                               LocalDate startDate, LocalDate endDate, LocalDate nextExecutionDate,
+                               RecurrenceIntervalUnit intervalUnit, int recurrenceInterval, Account account,
+                               Ledger ledger, CurrencyType currencyType) {
+        this.user = user;
+        this.name = name;
+        this.amount = amount;
+        this.startDate = startDate;
+        this.category = category;
+        this.endDate = endDate;
+        this.hasEndDate = true;
+        this.nextExecutionDate = nextExecutionDate;
+        this.intervalUnit = intervalUnit;
+        this.recurrenceInterval = recurrenceInterval;
+        this.isActive = true;
+        this.ledger = ledger;
+        this.currencyType = currencyType;
+        this.account = account;
     }
 }

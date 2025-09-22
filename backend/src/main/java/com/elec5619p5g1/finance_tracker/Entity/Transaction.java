@@ -3,118 +3,68 @@ package com.elec5619p5g1.finance_tracker.Entity;
 import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
+@Getter
+@Setter
 @Table(name="Transactions")
 public class Transaction {
     @Id
     @GeneratedValue
     private long id;
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.ORDINAL)
     private TransactionType type;
 
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false)
-    private double amount;
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal amount;
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.ORDINAL)
     @Column(nullable = false)
     private CurrencyType currencyType;
-
-    private String category;
 
     @Column(nullable = false)
     private LocalDate transactionDate;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="user_id")
     private User user;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="template_id")
     private TransactionTemplate template;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="ledger_id")
+    private Ledger ledger;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="account_id")
+    private Account account;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="category_id")
+    private Category category;
+
     public Transaction() {}
 
-    public Transaction(User user, TransactionType type, String name, double amount, String category, LocalDate transactionDate) {
-        this.user = user;
+    public Transaction(TransactionType type, String name, BigDecimal amount, CurrencyType currencyType, LocalDate transactionDate, User user, Ledger ledger, Category category, Account account) {
         this.type = type;
         this.name = name;
         this.amount = amount;
-        this.category = category;
-        this.transactionDate = transactionDate;
-    }
-
-    public long getId() {
-        return id;
-    }
-
-    public TransactionType getType() {
-        return type;
-    }
-
-    public void setType(TransactionType type) {
-        this.type = type;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public double getAmount() {
-        return amount;
-    }
-
-    public void setAmount(double amount) {
-        this.amount = amount;
-    }
-
-    public String getCategory() {
-        return category;
-    }
-
-    public void setCategory(String category) {
-        this.category = category;
-    }
-
-    public LocalDate getTransactionDate() {
-        return transactionDate;
-    }
-
-    public void setTransactionDate(LocalDate transactionDate) {
-        this.transactionDate = transactionDate;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
-
-    public TransactionTemplate getTemplate() {
-        return template;
-    }
-
-    public void setTemplate(TransactionTemplate template) {
-        this.template = template;
-    }
-
-    public CurrencyType getCurrencyType() {
-        return currencyType;
-    }
-
-    public void setCurrencyType(CurrencyType currencyType) {
         this.currencyType = currencyType;
+        this.transactionDate = transactionDate;
+        this.user = user;
+        this.ledger = ledger;
+        this.category = category;
+        this.account = account;
     }
 }

@@ -1,15 +1,15 @@
 package com.elec5619p5g1.finance_tracker.Enum;
 
-public enum RecurrenceType {
+public enum RecurrenceIntervalUnit {
     DAILY("Daily"),
     WEEKLY("Weekly"),
-    MONTLY("Monthly"),
+    MONTHLY("Monthly"),
     YEARLY("Yearly"),
-    CUSTOM("Custom");
+    DECADELY("Decadely");
 
     private String description;
 
-    RecurrenceType(String description) {
+    RecurrenceIntervalUnit(String description) {
         this.description = description;
     }
 

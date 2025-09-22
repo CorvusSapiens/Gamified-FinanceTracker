@@ -50,9 +50,9 @@ const NewTransactionButton = () => {
                                 </Dialog.ActionTrigger>
                                 {showSubmitButton && (<Button type={"submit"} form='new-transaction'>Record</Button>)}
                             </Dialog.Footer>
-                            <Dialog.CloseTrigger>
+                            {/* <Dialog.CloseTrigger>
                                 <CloseButton />
-                            </Dialog.CloseTrigger>
+                            </Dialog.CloseTrigger> */}
                         </Dialog.Content>
                     </Dialog.Positioner>
                 </Portal>
