@@ -7,6 +7,8 @@ import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
 import SpendingCategory from "@/components/spendingPieChart/spendingCategory";
 import HomeMainpage from "@/components/homeMainpage/homeMainpage";
 
+import DateSelector from "@/components/dateSelector/dateSelector";
+
 
 const Budget = () => (
   <Flex minH="100vh">
@@ -14,6 +16,7 @@ const Budget = () => (
     {/* Center Area - 40% width */}
     <Box w="50%" bg="gray.100" p={8}>
         <Flex direction="column" gap={8}>
+            <DateSelector />
             <OverviewCard />
             <BudgetCard />
         </Flex>
@@ -22,7 +25,7 @@ const Budget = () => (
     <Box w="50%" bg="gray.50" p={8}>
       {/* Right Area - 60% width */}
           <HomeSubpage 
-    top={<SpendingTrend />} 
+    top={ <SpendingTrend />} 
     bottom={
       <Box
         bg="gray.50"
@@ -37,9 +40,11 @@ const Budget = () => (
         display="flex"
         flexDirection="column"
       >
+        
         <SpendingPieChart />
         <SpendingCategory />
-      </Box>
+       </Box>
+
     }>
        
     </HomeSubpage>
