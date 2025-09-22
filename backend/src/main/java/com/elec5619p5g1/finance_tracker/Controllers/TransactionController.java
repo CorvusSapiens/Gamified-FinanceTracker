@@ -14,9 +14,7 @@ import com.elec5619p5g1.finance_tracker.Services.TransactionService;
 import com.elec5619p5g1.finance_tracker.Services.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -79,7 +77,7 @@ public class TransactionController {
                 dto.addOptions(CreateTransactionOptionsDTO.OptionsType.Account, String.valueOf(a.getId()), a.getName());
             }
 
-            List<Ledger> userLedgers = userService.getUserAccessibleLedgers(userId);
+            List<Ledger> userLedgers = userService.getUserEditableLedgers(userId);
             for (Ledger l : userLedgers) {
                 dto.addOptions(CreateTransactionOptionsDTO.OptionsType.Ledger, String.valueOf(l.getId()), l.getName());
             }
