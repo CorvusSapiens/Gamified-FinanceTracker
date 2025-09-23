@@ -106,4 +106,10 @@ public class UserService {
 
         return ledgers;
     }
+
+    public List<Ledger> getUserOwnedLedgers(long id) {
+        User user = userRepository.findById(id).orElseThrow();
+
+        return user.getOwnedLedgers();
+    }
 }

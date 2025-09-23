@@ -73,4 +73,8 @@ public class DataUtils {
             throw new IllegalArgumentException("Invalid amount");
         }
     }
+
+    public boolean isValidNumber(String number) {
+        return number.matches("^-?\\d*\\.?\\d*$");
+    }
 }
