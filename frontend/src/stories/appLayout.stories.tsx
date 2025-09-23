@@ -35,6 +35,9 @@ const generateContent = (label: string, count = 30) => (
 
 export const Default: Story = {
     args: {
+        middleTitle: "Transactions",
+        middleSubtitle: "Your latest spending records",
+        onAddClick: () => alert("Add button clicked!"),
         middle: generateContent("Middle", 40),
         right: generateContent("Right", 40),
     },
