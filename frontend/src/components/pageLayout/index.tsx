@@ -12,7 +12,9 @@ import { IoMdAddCircle } from "react-icons/io";
 import { RiMenuUnfold3Line } from "react-icons/ri";
 import { IoMenu } from "react-icons/io5";
 import SideBar from "../sidebar/sidebar";
+import NewTransactionButton from "../sidebar/NewTransactionButton";
 import { useIsMobile } from "@/hook/useIsMobile"
+import Draggable from 'react-draggable'
 import "./style.css";
 
 interface AppLayoutProps {
@@ -30,7 +32,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     middleSubtitle,
     onAddClick, 
 }) => {
-    const isMobile = useIsMobile(768);
+    const isMobile = useIsMobile(900);
 
     if (isMobile) {
         return (
@@ -54,14 +56,15 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                                 p={2}
                             >
                                 <IoMenu />
+                                Menu
                             </IconButton> 
                         </Drawer.Trigger>
                         <Portal>
                             <Drawer.Backdrop />
                             <Drawer.Positioner>
-                            <Drawer.Content>
+                            <Drawer.Content w="45vw" maxWidth={250}>
                                 <Drawer.Body pt="10" spaceY="3">
-                                    <SideBar/>
+                                    <SideBar showCat={false}/>
                                 </Drawer.Body>
                                 <Drawer.CloseTrigger asChild>
                                 <CloseButton 
@@ -91,7 +94,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                         <Portal>
                             <Drawer.Backdrop />
                             <Drawer.Positioner>
-                            <Drawer.Content>
+                            <Drawer.Content maxW="500px">
                                 <Drawer.Body pt="10" >
                                     {right}
                                 </Drawer.Body>
@@ -111,56 +114,63 @@ const AppLayout: React.FC<AppLayoutProps> = ({
 
                 {/* Middle */}
                 <Box flex="1" bg="#F2F2F2" p={4} overflowY="auto" className="hide-scrollbar">
-                {/* Header */}
-                <Flex 
-                    align="center" 
-                    justify="space-between" 
-                    position="sticky"
-                    top="0" 
-                    zIndex={10}
-                    pb={4}
-                    mb={0}
-                >
-                    <Box>
-                        {middleTitle && (
-                            <Heading 
-                                mb={1}
-                                fontSize="44px"
-                                fontFamily='"Abril Fatface", serif'
-                                color="var(--text-primary, #404040)"
-                            >
-                            {middleTitle}
-                            </Heading>
-                        )}
-                        {middleSubtitle && (
-                            <Text 
-                                ml={1}
-                                fontFamily='"Readex Pro", sans-serif'
-                                fontSize="16px"
-                                fontWeight="400"
-                                fontStyle="normal"
-                                color="#AEAEAE"
-                            >
-                            {middleSubtitle}
-                            </Text>
-                        )}
-                    </Box>
+                    {/* Header */}
+                    <Flex 
+                        align="center" 
+                        justify="space-between" 
+                        position="sticky"
+                        top="0" 
+                        zIndex={10}
+                        pb={4}
+                        mb={0}
+                    >
+                        <Box>
+                            {middleTitle && (
+                                <Heading 
+                                    mb={1}
+                                    fontSize="44px"
+                                    fontFamily='"Abril Fatface", serif'
+                                    color="var(--text-primary, #404040)"
+                                >
+                                {middleTitle}
+                                </Heading>
+                            )}
+                            {middleSubtitle && (
+                                <Text 
+                                    ml={1}
+                                    fontFamily='"Readex Pro", sans-serif'
+                                    fontSize="16px"
+                                    fontWeight="400"
+                                    fontStyle="normal"
+                                    color="#AEAEAE"
+                                >
+                                {middleSubtitle}
+                                </Text>
+                            )}
+                        </Box>
 
-                {/* Add button */}
-                    {onAddClick && (
-                        <IconButton
-                            aria-label="add action"
-                            variant="ghost"
-                            onClick={onAddClick}
-                            rounded="full"
-                            size="2xl"
-                            _hover={{ bg: "transparent" }}
-                        >
-                            <IoMdAddCircle />
-                        </IconButton>  
-                    )}
-                </Flex>
-                {middle}
+                    {/* Add button */}
+                        {onAddClick && (
+                            <IconButton
+                                aria-label="add action"
+                                variant="ghost"
+                                onClick={onAddClick}
+                                rounded="full"
+                                size="2xl"
+                                _hover={{ bg: "transparent" }}
+                            >
+                                <IoMdAddCircle />
+                            </IconButton>  
+                        )}
+                    </Flex>
+                    {middle}
+                    <div>
+                        <NewTransactionButton 
+                            classNameAll="fixed bottom-0 right-4/11 w-[200px] h-[200px]"
+                            classNameCat="bottom-[6vh] left-11/17 -translate-x-11/17"
+                            classNamePen="bottom-[4vh] left-10/17 -translate-x-10/17"
+                        />
+                    </div>
                 </Box>
             </Flex>
         );

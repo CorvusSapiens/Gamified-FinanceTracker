@@ -50,7 +50,21 @@ const MiscItems = [
     
 ]
 
-const SideBar = ({ className, testMode, catEvent, ...props }: { className?: string, testMode?:boolean, catEvent?: void, props?: React.ReactNode }) => {
+interface SideBarProps {
+    className?: string;
+    testMode?: boolean;
+    catEvent?: void;
+    props?: React.ReactNode;
+    showCat?: boolean; 
+}
+
+const SideBar = ({
+    className,
+    testMode,
+    catEvent,
+    showCat = true,
+    ...props
+}: SideBarProps) => {
     const [currentPath, setCurrentPath] = useState('/');
 
     return (
@@ -64,8 +78,7 @@ const SideBar = ({ className, testMode, catEvent, ...props }: { className?: stri
             </div>
 
             <div id='bottom' className='w-full h-fit flex flex-col gap-4'>
-                <NewTransactionButton />
-                
+                {showCat && <NewTransactionButton />}  
                 {
                     // MiscItems.map((item, index) => (
                     //     <MenuItem key={index} item={{ text: item.title, icon: item.icon, link: item.link }} testMode={testMode}/>
