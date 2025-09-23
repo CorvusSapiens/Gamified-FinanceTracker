@@ -1,4 +1,4 @@
-package com.elec5619p5g1.finance_tracker.DTO;
+package com.elec5619p5g1.finance_tracker.DTO.Authenticate;
 
 public class LoginResponse {
     private String accessToken;

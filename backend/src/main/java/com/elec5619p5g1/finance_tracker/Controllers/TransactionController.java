@@ -1,9 +1,9 @@
 package com.elec5619p5g1.finance_tracker.Controllers;
 
-import com.elec5619p5g1.finance_tracker.DTO.CreateRecurrentTransactionDTO;
-import com.elec5619p5g1.finance_tracker.DTO.CreateTransactionDTO;
-import com.elec5619p5g1.finance_tracker.DTO.CreateTransactionOptionsDTO;
-import com.elec5619p5g1.finance_tracker.DTO.CreateTransactionRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateRecurrentTransactionDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionOptionsDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionRequest;
 import com.elec5619p5g1.finance_tracker.Entity.Account;
 import com.elec5619p5g1.finance_tracker.Entity.Category;
 import com.elec5619p5g1.finance_tracker.Entity.Ledger;

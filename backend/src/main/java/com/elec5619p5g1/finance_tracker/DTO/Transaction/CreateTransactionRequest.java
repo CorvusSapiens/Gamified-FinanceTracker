@@ -1,6 +1,4 @@
-package com.elec5619p5g1.finance_tracker.DTO;
-
-import java.util.Date;
+package com.elec5619p5g1.finance_tracker.DTO.Transaction;
 
 public class CreateTransactionRequest {
     String name;

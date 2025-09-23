@@ -1,10 +1,7 @@
-package com.elec5619p5g1.finance_tracker.DTO;
+package com.elec5619p5g1.finance_tracker.DTO.Authenticate;
 
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-
-import java.time.LocalDateTime;
 
 public class RegisterRequest {
     @NotBlank

@@ -25,6 +25,10 @@ public class UserLedgerPermission {
     @JoinColumn(name = "ledger_id")
     private Ledger ledger;
 
+    @ManyToOne
+    @JoinColumn(name = "invited_by", nullable = true)
+    private User invitedBy;
+
     @Enumerated(EnumType.ORDINAL)
     private LedgerPermissionType permissionType;
 

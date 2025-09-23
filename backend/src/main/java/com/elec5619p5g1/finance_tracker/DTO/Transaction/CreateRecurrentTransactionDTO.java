@@ -1,4 +1,4 @@
-package com.elec5619p5g1.finance_tracker.DTO;
+package com.elec5619p5g1.finance_tracker.DTO.Transaction;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

@@ -1,12 +1,10 @@
 package com.elec5619p5g1.finance_tracker.Controllers;
 
-import com.elec5619p5g1.finance_tracker.DTO.LoginRequest;
-import com.elec5619p5g1.finance_tracker.DTO.LoginResponse;
-import com.elec5619p5g1.finance_tracker.DTO.RegisterRequest;
-import com.elec5619p5g1.finance_tracker.DTO.RegisterResponse;
+import com.elec5619p5g1.finance_tracker.DTO.Authenticate.LoginRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Authenticate.LoginResponse;
+import com.elec5619p5g1.finance_tracker.DTO.Authenticate.RegisterRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Authenticate.RegisterResponse;
 import com.elec5619p5g1.finance_tracker.Entity.User;
-import com.elec5619p5g1.finance_tracker.Enum.Role;
-import com.elec5619p5g1.finance_tracker.Repository.UserRepository;
 import com.elec5619p5g1.finance_tracker.Security.JwtUtil;
 import com.elec5619p5g1.finance_tracker.Services.CategoryService;
 import com.elec5619p5g1.finance_tracker.Services.UserService;
@@ -16,8 +14,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;

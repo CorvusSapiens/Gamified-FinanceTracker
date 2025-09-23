@@ -1,8 +1,7 @@
 package com.elec5619p5g1.finance_tracker.Services;
 
-import com.elec5619p5g1.finance_tracker.DTO.CreateRecurrentTransactionDTO;
-import com.elec5619p5g1.finance_tracker.DTO.CreateTransactionDTO;
-import com.elec5619p5g1.finance_tracker.DTO.CreateTransactionRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateRecurrentTransactionDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionRequest;
 import com.elec5619p5g1.finance_tracker.Entity.*;
 import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import com.elec5619p5g1.finance_tracker.Enum.RecurrenceIntervalUnit;
