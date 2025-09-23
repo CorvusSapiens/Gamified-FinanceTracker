@@ -1,6 +1,5 @@
-import { Flex, Box, Text } from "@chakra-ui/react";
-import HomeSubpage from "../components/homeSubpage/HomeSubpage";
-import HomeMainpage from "../components/homeMainpage/homeMainpage";
+import { Stack } from "@chakra-ui/react";
+import AppLayout from "../components/pageLayout";
 import TransactionTable, { type Transaction } from "@/components/transactionLog/transactionLog";
 import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
@@ -29,43 +28,24 @@ const mockReport = {
   ],
 };
 
-const Home = () => (
-  <Flex minH="100vh">
-    <HomeMainpage>
-      
-      <Box w="100%" bg="gray.50" p={8}>
-      <Text fontSize="3xl" fontWeight="bold" color="black" >Dashboard </Text>
-
-      <BarChartCard report={mockReport} />
-      <TransactionTable items={ITEMS} showNote />
-    </Box>
-    </HomeMainpage>
-    
-    <HomeSubpage 
-    top={<SpendingTrend />} 
-    bottom={
-      <Box
-        bg="gray.50"
-        p={4}
-        rounded="xl"
-        shadow="sm"
-        border="1px solid"
-        maxW="600px"
-        w="100%"
-        h="100%"
-        borderColor="gray.100"
-        display="flex"
-        flexDirection="column"
-      >
+const Home = () => {
+  return (
+    <AppLayout 
+      middle={
+        <Stack spaceY={4}>
+          <BarChartCard report={mockReport} />
+          <TransactionTable items={ITEMS} showNote />
+        </Stack>
+      }
+      right={
+        <Stack spaceY={4}>
+        <SpendingTrend />
         <SpendingPieChart />
         <SpendingCategory />
-      </Box>
-    }>
-       
-    </HomeSubpage>
-     
-
-  </Flex>
-);
+        </Stack>
+      }
+    />
+  );
+};
 
 export default Home;
