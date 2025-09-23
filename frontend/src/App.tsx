@@ -9,6 +9,7 @@ import Accounts from './pages/Accounts'
 import Ledgers from './pages/Ledgers'
 import Budget from './pages/Budget'
 import Achievements from './pages/Achievements';
+import Settings from './pages/Settings.js';
 
 function App() {
     return (
@@ -32,6 +33,9 @@ function App() {
                 } />
                 <Route path="/achievements" element={
                     <ProtectedRoute><Achievements /></ProtectedRoute>
+                } />
+                <Route path="/settings" element={
+                    <ProtectedRoute><Settings /></ProtectedRoute>
                 } />
             
                 {/* Default: go to /login if no token, else home */}
