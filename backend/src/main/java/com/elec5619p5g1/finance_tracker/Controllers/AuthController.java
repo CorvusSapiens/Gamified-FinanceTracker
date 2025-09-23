@@ -6,7 +6,9 @@ import com.elec5619p5g1.finance_tracker.DTO.Authenticate.RegisterRequest;
 import com.elec5619p5g1.finance_tracker.DTO.Authenticate.RegisterResponse;
 import com.elec5619p5g1.finance_tracker.Entity.User;
 import com.elec5619p5g1.finance_tracker.Security.JwtUtil;
+import com.elec5619p5g1.finance_tracker.Services.AccountService;
 import com.elec5619p5g1.finance_tracker.Services.CategoryService;
+import com.elec5619p5g1.finance_tracker.Services.LedgerService;
 import com.elec5619p5g1.finance_tracker.Services.UserService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -16,6 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -28,11 +31,14 @@ public class AuthController {
 
     @Autowired
     private UserService userService;
-
     @Autowired
     private JwtUtil jwtUtil;
     @Autowired
     private CategoryService categoryService;
+    @Autowired
+    private AccountService accountService;
+    @Autowired
+    private LedgerService ledgerService;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest loginRequest) {
@@ -85,6 +91,8 @@ public class AuthController {
             } else {
                 newUser = userService.createUser(registerRequest.getUsername(), registerRequest.getEmail(), registerRequest.getPassword());
                 categoryService.impartUserDefaultCategories(newUser);
+                accountService.create(newUser.getId(), "Default", BigDecimal.ZERO, newUser.getDefaultCurrencyType(), true);
+                ledgerService.createNewLedger(newUser.getId(), "General", "personal");
             }
 
             logger.info("New {} registered: {}", newUser.getRole().name(), newUser.getUsername());

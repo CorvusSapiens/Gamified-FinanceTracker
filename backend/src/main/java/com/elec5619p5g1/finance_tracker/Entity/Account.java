@@ -1,5 +1,6 @@
 package com.elec5619p5g1.finance_tracker.Entity;
 
+import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,24 +28,35 @@ public class Account {
 
     private boolean isActive = true;
 
+    private CurrencyType currency = CurrencyType.AUD;
+
     @Column(nullable = false)
     private LocalDateTime createdAt;
+
+    @Column(nullable = false)
+    private LocalDateTime updatedAt;
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User owner;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ledger_id", nullable = false)
-    private Ledger ledger;
 
     @OneToMany(mappedBy="account", fetch=FetchType.LAZY)
     private List<Transaction> transactions = new ArrayList<>();
 
     public Account() {}
 
-    public Account(User owner, Ledger ledger) {
+    public Account(User owner) {
         this.owner = owner;
-        this.ledger = ledger;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

@@ -53,9 +53,6 @@ public class Ledger {
     private List<Transaction> transactions = new ArrayList<>();
 
     @OneToMany(mappedBy="ledger", cascade=CascadeType.ALL, fetch=FetchType.LAZY)
-    private List<Account> accounts = new ArrayList<>();
-
-    @OneToMany(mappedBy="ledger", cascade=CascadeType.ALL, fetch=FetchType.LAZY)
     private List<UserLedgerPermission> userPermissions = new ArrayList<>();
 
     @PrePersist

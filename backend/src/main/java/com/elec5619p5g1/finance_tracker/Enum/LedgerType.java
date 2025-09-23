@@ -1,8 +1,16 @@
 package com.elec5619p5g1.finance_tracker.Enum;
 
-public enum LedgerType {
-    PERSONAL,
-    COLLAB;
+import lombok.Getter;
+import lombok.Setter;
 
-    LedgerType() {}
+@Getter
+public enum LedgerType {
+    PERSONAL("personal"),
+    COLLAB("colab");
+
+    String code;
+
+    LedgerType(String code) {
+        this.code = code;
+    }
 }

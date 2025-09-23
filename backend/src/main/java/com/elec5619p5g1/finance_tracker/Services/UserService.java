@@ -99,10 +99,12 @@ public class UserService {
         List<UserLedgerPermission> permissions = user.getUserLedgerPermissions();
         List<Ledger> ledgers = new ArrayList<>();
         for(UserLedgerPermission permission : permissions) {
-            if((permission.getLedger().getOwner().getId() == id) || (permission.getPermissionType() == LedgerPermissionType.EDITABLE && permission.getInvitationStatus() == LedgerInvitationStatus.ACTIVE)) {
+            if(permission.getPermissionType() == LedgerPermissionType.EDITABLE && permission.getInvitationStatus() == LedgerInvitationStatus.ACTIVE) {
                 ledgers.add(permission.getLedger());
             }
         }
+
+        ledgers.addAll(getUserOwnedLedgers(id));
 
         return ledgers;
     }

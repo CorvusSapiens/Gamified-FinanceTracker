@@ -81,7 +81,7 @@ public class TransactionController {
 
             List<Ledger> userLedgers = userService.getUserEditableLedgers(userId);
             for (Ledger l : userLedgers) {
-                dto.addOptions(CreateTransactionOptionsDTO.OptionsType.Ledger, String.valueOf(l.getId()), l.getName());
+                dto.addOptions(CreateTransactionOptionsDTO.OptionsType.Ledger, String.valueOf(l.getId()), l.getName(), l.getLedgerType().getCode());
             }
 
             return ResponseEntity.ok(dto);
