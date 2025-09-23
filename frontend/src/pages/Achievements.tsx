@@ -6,6 +6,9 @@ import AchievementCard from "@/components/achievement/achivementCard";
 const Achievements = () => {
     return (
         <AppLayout 
+        middleTitle="Achievements"
+        middleSubtitle="Get an overview of your achievements and rewards here."
+        onAddClick={() => alert("Add button clicked!")}
         middle={
             <Stack spaceY={4}>
                 <AchievementOverview />

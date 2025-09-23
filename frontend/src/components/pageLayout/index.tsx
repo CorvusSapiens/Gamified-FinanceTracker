@@ -85,10 +85,10 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                         {onAddClick && (
                             <IconButton
                                 aria-label="add action"
-                                size="2xl"
                                 variant="ghost"
                                 onClick={onAddClick}
                                 rounded="full"
+                                size="2xl"
                             >
                                 <IoMdAddCircle />
                             </IconButton>  

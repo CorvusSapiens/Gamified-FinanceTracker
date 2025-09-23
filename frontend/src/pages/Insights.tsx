@@ -9,6 +9,8 @@ import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
 const Insights = () => {
   return (
     <AppLayout 
+      middleTitle="Insghts"
+      middleSubtitle="Get a summary of your overall financial activities here."
       middle={
         <Stack spaceY={4}>
             <DateSelector />

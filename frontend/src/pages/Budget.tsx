@@ -13,6 +13,9 @@ import DateSelector from "@/components/dateSelector/dateSelector";
 const Budget = () => {
   return (
     <AppLayout 
+      middleTitle="Budgets"
+      middleSubtitle="Get an overview of your budgets and spending goals here."
+      onAddClick={() => alert("Add button clicked!")}
       middle={
         <Stack spaceY={4}>
             <DateSelector />

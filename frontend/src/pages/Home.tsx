@@ -31,6 +31,8 @@ const mockReport = {
 const Home = () => {
   return (
     <AppLayout 
+      middleTitle="Week Expense"
+      middleSubtitle="Get summary of your weekly online transactions here."
       middle={
         <Stack spaceY={4}>
           <BarChartCard report={mockReport} />
