@@ -1,8 +1,14 @@
 package com.elec5619p5g1.finance_tracker.DTO;
 
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Getter
+@Setter
 public class CreateTransactionOptionsDTO {
     List<GeneralInfoDTO> AccountOptions;
     List<GeneralInfoDTO> CurrencyOptions;
@@ -11,6 +17,11 @@ public class CreateTransactionOptionsDTO {
     List<LedgerInfoDTO> LedgerOptions;
 
     public CreateTransactionOptionsDTO() {
+        AccountOptions = new ArrayList<>();
+        CurrencyOptions = new ArrayList<>();
+        ExpenseCategoryOptions = new ArrayList<>();
+        IncomeCategoryOptions = new ArrayList<>();
+        LedgerOptions = new ArrayList<>();
     }
 
     public void addOptions(OptionsType type, String idValue, String displayLabel){
@@ -55,6 +66,8 @@ public class CreateTransactionOptionsDTO {
         Ledger
     }
 
+    @Getter
+    @Setter
     class LedgerInfoDTO {
         String value; // Id
         String label; // Name
@@ -67,6 +80,8 @@ public class CreateTransactionOptionsDTO {
         }
     }
 
+    @Getter
+    @Setter
     class GeneralInfoDTO {
         String value;
         String label;
