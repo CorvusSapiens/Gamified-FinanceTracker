@@ -1,5 +1,6 @@
 package com.elec5619p5g1.finance_tracker.Entity;
 
+import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -41,6 +42,8 @@ public class Ledger {
 
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    private CurrencyType defaultCurrency = CurrencyType.AUD;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="owner_id", nullable = false)
