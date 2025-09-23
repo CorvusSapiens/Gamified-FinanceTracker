@@ -3,7 +3,6 @@ import AppLayout from "../components/pageLayout";
 import TransactionTable from "@/components/transactionLog/transactionLog";
 import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
-import SpendingCategory from "@/components/spendingPieChart/spendingCategory";
 import BarChartCard from "@/components/barChartCard";
 
 
@@ -36,8 +35,7 @@ const Home = () => {
       right={
         <Stack spaceY={4}>
         <SpendingTrend  color="grey"/>
-        <SpendingPieChart />
-        <SpendingCategory />
+        <SpendingPieChart color="grey"/>
         </Stack>
       }
     />

@@ -84,7 +84,7 @@ const BarChartCard = ({ report, color = "white" }: BarChartCardProps) => {
       border="none" 
       borderRadius="2xl" 
       p={4} 
-      marginBottom={6}
+      marginBottom={0}
       style={{ backgroundColor: bgColor }}
     >
       <Card.Header>
