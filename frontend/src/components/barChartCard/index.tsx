@@ -3,14 +3,13 @@ import {
   Flex, 
   Heading, 
   Box,
-  Grid, 
-  GridItem 
 } from "@chakra-ui/react";
 import {
   BarChart,
   Bar,
   ResponsiveContainer,
   Cell,
+  XAxis
 } from "recharts";
 import type { RectangleProps } from "recharts";
 import { BsArrowUpSquareFill, BsArrowDownSquareFill } from "react-icons/bs";
@@ -32,6 +31,7 @@ type ReportResponse = {
 
 type BarChartCardProps = {
   report: ReportResponse;
+  color?: "white" | "grey"; 
 };
 
 // ================== Custom Bar ==================
@@ -57,7 +57,9 @@ const RoundedBar = (props: RectangleProps) => {
 // ================== Component ==================
 const weekDays = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 
-const BarChartCard = ({ report }: BarChartCardProps) => {
+const BarChartCard = ({ report, color = "white" }: BarChartCardProps) => {
+  const bgColor = color === "grey" ? "#F2F2F2" : "#FFF";
+  
   const formattedDate = report.reportDate 
     ? new Date(report.reportDate).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) 
     : ""
@@ -75,7 +77,15 @@ const BarChartCard = ({ report }: BarChartCardProps) => {
   });
 
   return (
-    <Card.Root w="100%" bg="inherit" border="none">
+    <Card.Root 
+      w="100%" 
+      boxShadow="none" 
+      border="none" 
+      borderRadius="2xl" 
+      p={4} 
+      marginBottom={6}
+      style={{ backgroundColor: bgColor }}
+    >
       <Card.Header>
         <Flex direction="column"> 
           {/* First Row */}
@@ -108,6 +118,18 @@ const BarChartCard = ({ report }: BarChartCardProps) => {
               fill="#e5e5e5"
               barSize={25}
             />
+            <XAxis 
+              dataKey="day" 
+              tick={{
+                fill: "var(--Grey, #979797)",
+                fontFamily: "Readex Pro",
+                fontSize: 12,
+                fontStyle: "normal",
+                fontWeight: 400,
+              }}
+              axisLine={false}
+              tickLine={false}
+            /> 
             <Bar
               dataKey="spent"
               shape={<RoundedBar />}
@@ -122,11 +144,6 @@ const BarChartCard = ({ report }: BarChartCardProps) => {
             </Bar>
           </BarChart>
         </ResponsiveContainer>
-        <Grid templateColumns="repeat(7, 1fr)" gap={14} px="6">
-          {weekDays.map((day) => (
-            <GridItem key={day} fontSize="sm" color="gray.500">{day}</GridItem>
-          ))}
-        </Grid>
       </Card.Body>
     </Card.Root>
   );

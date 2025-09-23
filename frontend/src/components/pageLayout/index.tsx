@@ -36,7 +36,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
             {/* Middle */}
             <Box 
                 flex="1" 
-                bg="gray.50" 
+                bg="#F2F2F2" 
                 px={6} 
                 pt={0}
                 h="100vh" 
@@ -49,7 +49,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                         justify="space-between" 
                         position="sticky"
                         top="0"
-                        bg="gray.50" 
+                        bg="#F2F2F2" 
                         zIndex={10}
                         pt={37}
                         pb={4}
