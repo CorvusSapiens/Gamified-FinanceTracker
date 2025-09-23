@@ -40,7 +40,7 @@ const CreateLedgerDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen: 
                         <Dialog.Content>
                             <Dialog.Header>
                                 <Dialog.Title>
-                                    Record New Transaction
+                                    New Ledger
                                 </Dialog.Title>
                             </Dialog.Header>
                             <form id="new-ledger" onSubmit={methods.handleSubmit(handleSubmit, handleErrors)} className='overflow-scroll' noValidate>
