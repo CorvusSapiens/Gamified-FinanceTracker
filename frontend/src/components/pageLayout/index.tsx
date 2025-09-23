@@ -47,7 +47,6 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                     <Flex 
                         align="center" 
                         justify="space-between" 
-                        mb={4}
                         position="sticky"
                         top="0"
                         bg="gray.50" 

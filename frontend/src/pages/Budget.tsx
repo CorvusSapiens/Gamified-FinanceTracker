@@ -31,7 +31,6 @@ const Budget = () => {
       onAddClick={() => alert("Add button clicked!")}
       middle={
         <Stack spaceY={4}>
-            <DateSelector />
             <OverviewCard />
             <BudgetCard />
         </Stack>

@@ -1,4 +1,4 @@
-import { Stack, Flex, Box } from "@chakra-ui/react";
+import { Stack, Flex} from "@chakra-ui/react";
 import AppLayout from "../components/pageLayout";
 import AchievementOverview from "@/components/achievement/achievemetnOverview";
 import AchievementCard from "@/components/achievement/achivementCard";

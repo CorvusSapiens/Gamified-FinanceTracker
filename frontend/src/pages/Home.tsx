@@ -1,6 +1,6 @@
 import { Stack } from "@chakra-ui/react";
 import AppLayout from "../components/pageLayout";
-import TransactionTable, { type Transaction } from "@/components/transactionLog/transactionLog";
+import TransactionTable from "@/components/transactionLog/transactionLog";
 import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
 import SpendingCategory from "@/components/spendingPieChart/spendingCategory";
@@ -30,7 +30,7 @@ const Home = () => {
       middle={
         <Stack spaceY={4}>
           <BarChartCard report={mockReport} />
-          <TransactionTable items={ITEMS} showNote />
+          <TransactionTable showNote/>
         </Stack>
       }
       right={
