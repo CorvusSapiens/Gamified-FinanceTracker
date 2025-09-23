@@ -5,7 +5,17 @@ import CreateTransactionForm from '../../pages/modal/CreateTransaction/CreateTra
 import { Button, CloseButton, Dialog, Portal } from '@chakra-ui/react';
 import { useState } from 'react';
 
-const NewTransactionButton = () => {
+interface FloatingButtonProps {
+    classNameAll?: string;
+    classNameCat?: string;
+    classNamePen?: string;
+}
+
+const NewTransactionButton = ({ 
+    classNameAll="mb-4 relative justify-center flex", 
+    classNameCat="bottom-[12vh] left-11/17 -translate-x-11/17",
+    classNamePen="bottom-[10vh] left-10/17 -translate-x-10/17"
+}:FloatingButtonProps) => {
     const methods = useForm({mode: "all"});
     const [isOpen, setIsOpen] = useState(false);
 
@@ -25,9 +35,9 @@ const NewTransactionButton = () => {
         <FormProvider {...methods} >
             <Dialog.Root open={isOpen} onOpenChange={(open) => setIsOpen(open.open)} onExitComplete={()=>methods.reset()} scrollBehavior={"inside"} size={"md"}>
                 <Dialog.Trigger asChild>
-                    <div id='cat' className='mb-4 relative flex justify-center cursor-pointer'>
-                        <img className='absolute z-10 left-11/17 -translate-x-11/17 bottom-[12vh] w-[102px] h-[80px]' src={Cat} />
-                        <img className='absolute bottom-[10vh] w-[170px] h-[35.5px]' src={Pencil} />
+                    <div id='cat' className={`cursor-pointer ${classNameAll ?? ""}`}>
+                        <img className={`absolute z-51 w-[102px] h-[80px] ${classNameCat ?? ""}`} src={Cat} />
+                        <img className={`absolute z-50 w-[170px] h-[35.5px] ${classNamePen ?? ""}`} src={Pencil} />
                     </div>
                 </Dialog.Trigger>
                 <Portal>
