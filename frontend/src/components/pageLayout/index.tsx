@@ -88,6 +88,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                                 onClick={onAddClick}
                                 rounded="full"
                                 size="2xl"
+                                _hover={{ bg: "transparent" }}
                             >
                                 <IoMdAddCircle />
                             </IconButton>  

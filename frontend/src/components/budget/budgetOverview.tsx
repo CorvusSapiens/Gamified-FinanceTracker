@@ -94,6 +94,10 @@ export default function OverviewCard() {
       gap={6}
       wrap="wrap"
       align="center"
+      boxShadow="none"
+      borderRadius="2xl"
+      p={4}
+      bg="#FFF"
     >
       
       <Flex direction="column" flex="1" minW="260px" maxW="320px">
