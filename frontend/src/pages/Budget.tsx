@@ -37,7 +37,7 @@ const Budget = () => {
       }
       right={
         <Stack spaceY={4}>
-          <BarChartCard report={mockReport} />
+          <BarChartCard report={mockReport} color="grey"/>
           <SpendingTrend />
           <SpendingPieChart />
           <SpendingCategory />
