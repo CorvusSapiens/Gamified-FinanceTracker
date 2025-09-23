@@ -75,7 +75,7 @@ const BarChartCard = ({ report }: BarChartCardProps) => {
   });
 
   return (
-    <Card.Root w="100%"bg="inherit" border="none">
+    <Card.Root w="100%" bg="inherit" border="none">
       <Card.Header>
         <Flex direction="column"> 
           {/* First Row */}
@@ -122,7 +122,7 @@ const BarChartCard = ({ report }: BarChartCardProps) => {
             </Bar>
           </BarChart>
         </ResponsiveContainer>
-        <Grid templateColumns="repeat(7, 1fr)" gap={14} px="6" pb={4}>
+        <Grid templateColumns="repeat(7, 1fr)" gap={14} px="6">
           {weekDays.map((day) => (
             <GridItem key={day} fontSize="sm" color="gray.500">{day}</GridItem>
           ))}

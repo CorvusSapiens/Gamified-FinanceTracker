@@ -1,11 +1,11 @@
-import { Flex, Box } from "@chakra-ui/react";
+import { Stack } from "@chakra-ui/react";
+import AppLayout from "../components/pageLayout";
+
 import OverviewCard from "@/components/budget/budgetOverview";
 import BudgetCard from "@/components/budget/budgetCard";
-import HomeSubpage from "@/components/homeSubpage/HomeSubpage";
-import SpendTrend from "@/components/SpendingTrend/spendTrend"
+import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
 import SpendingCategory from "@/components/spendingPieChart/spendingCategory";
-import HomeMainpage from "@/components/homeMainpage/homeMainpage";
 import BarChartCard from "@/components/barChartCard";
 
 const mockReport = {
@@ -23,57 +23,29 @@ const mockReport = {
   ],
 };
 
-const Budget = () => (
-  <Flex minH="100vh">
-    <HomeMainpage
-      title="Budgets"
-      subtitle="Get a summary of your overall financial activities here."
-      dateSelect
-    > 
-      <Box
-        bg="white"
-        p={4}
-        rounded="xl"
-        w="100%"
-        maxH="250px"
-        marginBottom={8}
-      >
-        <OverviewCard />
-      </Box>
-      <BudgetCard />
-    </HomeMainpage>
-    <HomeSubpage>
-      <Box bg="gray.50" boxShadow="none" borderRadius="2xl" p={2} marginBottom={6} >
-        <BarChartCard report={mockReport} />
-      </Box>
-       <Box
-        bg="gray.50"
-        p={4}
-        rounded="xl"
-        border="1px solid"
-        w="100%"
-        maxH="250px"
-        borderColor="gray.100"
-        marginBottom={8}
-      >
-        <SpendTrend />
-      </Box>
-      <Box
-        bg="gray.50"
-        p={4}
-        rounded="xl"
-        border="1px solid"
-        maxW="600px"
-        w="100%"
-        borderColor="gray.100"
-        display="flex"
-        flexDirection="column"
-      >
-        <SpendingPieChart />
-        <SpendingCategory />
-      </Box>
-    </HomeSubpage>
-  </Flex>
-);
+const Budget = () => {
+  return (
+    <AppLayout 
+      middleTitle="Budgets"
+      middleSubtitle="Get an overview of your budgets and spending goals here."
+      onAddClick={() => alert("Add button clicked!")}
+      middle={
+        <Stack spaceY={4}>
+            <DateSelector />
+            <OverviewCard />
+            <BudgetCard />
+        </Stack>
+      }
+      right={
+        <Stack spaceY={4}>
+          <BarChartCard report={mockReport} />
+          <SpendingTrend />
+          <SpendingPieChart />
+          <SpendingCategory />
+        </Stack>
+      }
+    />
+  )
+};
 
 export default Budget;

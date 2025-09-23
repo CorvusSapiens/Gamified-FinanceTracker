@@ -1,8 +1,7 @@
-import { Flex, Box, Card } from "@chakra-ui/react";
-import HomeSubpage from "../components/homeSubpage/HomeSubpage";
-import HomeMainpage from "../components/homeMainpage/homeMainpage";
-import TransactionTable from "@/components/transactionLog/transactionLog";
-import SpendTrend from "@/components/SpendingTrend/spendTrend"
+import { Stack } from "@chakra-ui/react";
+import AppLayout from "../components/pageLayout";
+import TransactionTable, { type Transaction } from "@/components/transactionLog/transactionLog";
+import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
 import SpendingCategory from "@/components/spendingPieChart/spendingCategory";
 import BarChartCard from "@/components/barChartCard";
@@ -23,51 +22,26 @@ const mockReport = {
   ],
 };
 
-const Home = () => (
-  <Flex minH="100vh">
-    <HomeMainpage 
-      title="Week Expense"
-      subtitle="Get a summary of your weekly online transactions here."
-    >
-      <Box>
-        <BarChartCard report={mockReport} />
-      </Box>
-      <Card.Root w="100%" border="none" borderRadius="2xl" p={4}>
-        <TransactionTable showNote/>
-      </Card.Root>
-    </HomeMainpage>
-    
-    <HomeSubpage>
-      <Box
-        bg="gray.50"
-        p={4}
-        rounded="xl"
-        border="1px solid"
-        w="100%"
-        maxH="250px"
-        borderColor="gray.100"
-        marginBottom={8}
-      >
-        <SpendTrend />
-      </Box>
-      <Box
-        bg="gray.50"
-        p={4}
-        rounded="xl"
-        border="1px solid"
-        maxW="600px"
-        w="100%"
-        borderColor="gray.100"
-        display="flex"
-        flexDirection="column"
-      >
+const Home = () => {
+  return (
+    <AppLayout 
+      middleTitle="Week Expense"
+      middleSubtitle="Get summary of your weekly online transactions here."
+      middle={
+        <Stack spaceY={4}>
+          <BarChartCard report={mockReport} />
+          <TransactionTable items={ITEMS} showNote />
+        </Stack>
+      }
+      right={
+        <Stack spaceY={4}>
+        <SpendingTrend />
         <SpendingPieChart />
         <SpendingCategory />
-      </Box>
-    </HomeSubpage>
-     
-
-  </Flex>
-);
+        </Stack>
+      }
+    />
+  );
+};
 
 export default Home;
