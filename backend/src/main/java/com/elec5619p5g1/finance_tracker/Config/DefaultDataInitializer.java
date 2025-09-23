@@ -25,12 +25,13 @@ public class DefaultDataInitializer {
     public void init() {
         if (!isInitialised()) {
             for (String category : categoryService.expenseDefaultCategories) {
-                Category newCategory = categoryService.findOrCreateByName(category);
+                Category newCategory = categoryService.findOrCreateByNameAndType(category, TransactionType.EXPENSE);
                 categoryService.setCategoryType(newCategory, TransactionType.EXPENSE);
+
             }
 
             for (String category : categoryService.incomeDefaultCategories) {
-                Category newCategory = categoryService.findOrCreateByName(category);
+                Category newCategory = categoryService.findOrCreateByNameAndType(category,  TransactionType.INCOME);
                 categoryService.setCategoryType(newCategory, TransactionType.INCOME);
             }
 
@@ -45,6 +46,6 @@ public class DefaultDataInitializer {
     }
 
     private boolean isInitialised() {
-        return initStatusRepository.count() == 0;
+        return initStatusRepository.count() != 0;
     }
 }
