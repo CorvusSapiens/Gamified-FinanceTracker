@@ -1,10 +1,13 @@
 package com.elec5619p5g1.finance_tracker.Services;
 
 import com.elec5619p5g1.finance_tracker.Entity.*;
+import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerInvitationStatus;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerPermissionType;
+import com.elec5619p5g1.finance_tracker.Enum.Role;
 import com.elec5619p5g1.finance_tracker.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -16,12 +19,27 @@ public class UserService {
     @Autowired
     UserRepository userRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     public User createUser(String username, String email, String password) {
-        User user = new User(username, email, password);
+        User newUser = new User();
+        newUser.setUsername(username);
+        newUser.setEmail(email);
+        newUser.setPassword(passwordEncoder.encode(password));
 
-        //TODO: Give permission of public categories to user
+        return userRepository.save(newUser);
+    }
 
-        return userRepository.save(user);
+    public User createAdminUser(String username, String email, String password) {
+        User newUser = createUser(username, email, password);
+        newUser.setRole(Role.ADMIN);
+
+        return userRepository.save(newUser);
+    }
+
+    public boolean userPasswordMatches(User user, String requestPassword) {
+        return passwordEncoder.matches(requestPassword, user.getPassword());
     }
 
     private User updateUser(User user) {
@@ -32,10 +50,34 @@ public class UserService {
         return userRepository.findById(id);
     }
 
+    public Optional<User> findByUsername(String username) {
+        return userRepository.findByUsername(username);
+    }
+
+    public Optional<User> findByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
+
     public List<Account> getUserAccounts(long id) {
         User user = userRepository.findById(id).orElseThrow();
 
         return user.getAccounts();
+    }
+
+    public List<CurrencyType> getUserCurrencies(long id) {
+        User user = userRepository.findById(id).orElseThrow();
+
+        List<CurrencyType> currencies = new ArrayList<>();
+        CurrencyType userDefaultCurrencyType = user.getDefaultCurrencyType();
+
+        currencies.add(userDefaultCurrencyType);
+        for(CurrencyType currencyType : CurrencyType.values()) {
+            if(!currencyType.equals(userDefaultCurrencyType))  {
+                currencies.add(currencyType);
+            }
+        }
+
+        return currencies;
     }
 
     public List<Category> getUserAccessibleCategories(long id) {

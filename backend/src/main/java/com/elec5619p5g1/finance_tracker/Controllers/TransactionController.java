@@ -9,6 +9,7 @@ import com.elec5619p5g1.finance_tracker.Entity.Category;
 import com.elec5619p5g1.finance_tracker.Entity.Ledger;
 import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
+import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
 import com.elec5619p5g1.finance_tracker.Services.RecurringTransactionService;
 import com.elec5619p5g1.finance_tracker.Services.TransactionService;
 import com.elec5619p5g1.finance_tracker.Services.UserService;
@@ -29,12 +30,13 @@ public class TransactionController {
 
     @Autowired
     RecurringTransactionService recurringTransactionService;
+
     @Autowired
     private UserService userService;
 
     @PostMapping("/create")
     public ResponseEntity<?> createTransaction(@RequestBody CreateTransactionRequest createTransactionRequest) {
-        long userId = 0;
+        long userId = SecurityUtils.getCurrentUserId();
         try {
             if(!createTransactionRequest.isRecurrent()) {
                 CreateTransactionDTO dto = transactionService.createTransaction(userId, createTransactionRequest);
@@ -53,13 +55,13 @@ public class TransactionController {
 
     @GetMapping("/options")
     public ResponseEntity<CreateTransactionOptionsDTO> getTransactionOptions() {
-        long userId = 0;
+        long userId = SecurityUtils.getCurrentUserId();
 
         try {
             CreateTransactionOptionsDTO dto = new CreateTransactionOptionsDTO();
 
-            CurrencyType[] currencyList = CurrencyType.values();
-            for (CurrencyType c : currencyList) {
+            List<CurrencyType> userCurrencies = userService.getUserCurrencies(userId);
+            for (CurrencyType c : userCurrencies) {
                 dto.addOptions(CreateTransactionOptionsDTO.OptionsType.Currency, c.getShortCode(), c.name());
             }
 

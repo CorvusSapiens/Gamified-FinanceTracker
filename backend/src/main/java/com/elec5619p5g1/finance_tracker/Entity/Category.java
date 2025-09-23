@@ -11,18 +11,19 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
-@Table(name = "Categories")
+@Table(name = "Categories",uniqueConstraints = @UniqueConstraint(columnNames = {"name", "type"}))
 public class Category {
     @Id
     @GeneratedValue
     long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     String name;
 
     boolean isActive = true;
 
     @Enumerated(EnumType.ORDINAL)
+    @Column(name="type")
     TransactionType transactionType;
 
     @OneToMany(mappedBy="category", fetch=FetchType.LAZY)

@@ -75,7 +75,7 @@ const BarChartCard = ({ report }: BarChartCardProps) => {
   });
 
   return (
-    <Card.Root w="100%" boxShadow="none" borderRadius="2xl" p={2}>
+    <Card.Root w="100%" bg="inherit" border="none">
       <Card.Header>
         <Flex direction="column"> 
           {/* First Row */}

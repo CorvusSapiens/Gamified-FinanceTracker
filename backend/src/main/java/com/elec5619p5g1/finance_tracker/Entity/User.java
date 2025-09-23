@@ -1,6 +1,8 @@
 package com.elec5619p5g1.finance_tracker.Entity;
 
 import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
+import com.elec5619p5g1.finance_tracker.Enum.Role;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,12 +30,12 @@ public class User {
     @Column(nullable=false)
     private String password;
 
-    @Column(nullable=false)
-    private CurrencyType defaultCurrencyType;
+    private CurrencyType defaultCurrencyType = CurrencyType.AUD;
 
     private String firstName;
     private String lastName;
     private LocalDate dateOfBirth;
+    private Role role = Role.USER;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
@@ -68,5 +70,16 @@ public class User {
         this.username = username;
         this.email = email;
         this.password = password;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

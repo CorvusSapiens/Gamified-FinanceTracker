@@ -14,7 +14,8 @@ services:
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-}
-      JWT_SECRET: ${JWT_SECRET:-myDefaultJWTSecret2024ForDevelopment}
+      JWT_SECRET: financetrackerTestJWTSecret2025!123456
+
     depends_on:
       mysql:
         condition: service_healthy

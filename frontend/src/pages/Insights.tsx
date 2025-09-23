@@ -4,6 +4,8 @@ import AppLayout from "../components/pageLayout";
 import DateSelector from "@/components/dateSelector/dateSelector";
 import SpendTrend from "@/components/SpendingTrend/spendTrend";
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
+import SpendingCategory from "@/components/spendingPieChart/spendingCategory";
+import TransactionTable from "@/components/transactionLog/transactionLog";
 
 
 const Insights = () => {
@@ -16,11 +18,12 @@ const Insights = () => {
             <DateSelector />
             <SpendTrend />
             <SpendingPieChart />
+            <SpendingCategory />
         </Stack>
       }
       right={
         <Stack spaceY={4}>
-
+            <TransactionTable></TransactionTable>
         </Stack>
       }
     />
