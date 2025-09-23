@@ -16,6 +16,7 @@ export type TransactionTableProps = {
   title?: string;
   items?: Transaction[];
   showNote?: boolean;
+  color?: "white" | "grey";
 };
 
 const ITEMS: Transaction[] = [
@@ -30,7 +31,10 @@ export default function TransactionTable({
   title = "Transactions",
   items = ITEMS,
   showNote = true,
+  color = "white"
 }: TransactionTableProps) {
+  const bgColor = color === "grey" ? "#F2F2F2" : "#FFF";
+
   const allTypes = Array.from(new Set(items.map((i) => i.type)));
   const [selectedTypes, setSelectedTypes] = useState<string[]>(allTypes);
 
@@ -47,7 +51,7 @@ export default function TransactionTable({
   const filteredItems = items.filter((it) => selectedSet.has(it.type));
 
   return (
-    <Box>
+    <Box style={{ backgroundColor: bgColor }} boxShadow="none" borderRadius="2xl" p={4}>
       <Flex align="center" justify="space-between" mb={3}>
         <Heading size="sm">{title}</Heading>
 
