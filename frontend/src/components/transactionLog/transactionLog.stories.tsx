@@ -1,5 +1,5 @@
 // TransactionTable.stories.tsx
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import TransactionTable, { type Transaction } from "./transactionLog";
 
 const ITEMS: Transaction[] = [
