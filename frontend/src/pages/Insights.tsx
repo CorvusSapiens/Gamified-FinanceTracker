@@ -18,7 +18,6 @@ const Insights = () => {
             <DateSelector />
             <SpendTrend />
             <SpendingPieChart />
-            <SpendingCategory />
         </Stack>
       }
       right={
