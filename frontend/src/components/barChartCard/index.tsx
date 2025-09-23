@@ -79,6 +79,7 @@ const BarChartCard = ({ report, color = "white" }: BarChartCardProps) => {
   return (
     <Card.Root 
       w="100%" 
+      height="300px"
       boxShadow="none" 
       border="none" 
       borderRadius="2xl" 

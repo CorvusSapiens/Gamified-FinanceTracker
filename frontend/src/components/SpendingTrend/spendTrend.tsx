@@ -11,8 +11,13 @@ import {
 } from "recharts"
 import { Box, Text, Flex } from "@chakra-ui/react"
 
+type SpendTrendProps = {
+  color?: "white" | "grey";   // 👈 定义一个可选的颜色属性
+};
 
-const SpendTrend = () => {
+const SpendTrend = ({color = "white"}:SpendTrendProps) => {
+    const bgColor = color === "grey" ? "#F2F2F2" : "#FFF";
+
     const chart = useChart({
         data: [
             { income: 30, expense: 50, day: "Mon" },
@@ -30,7 +35,12 @@ const SpendTrend = () => {
     })
 
     return (
-        <Box h="100%">
+        <Box 
+            h="300px"
+            boxShadow="none" 
+            borderRadius="2xl" 
+            p={4} style={{ backgroundColor: bgColor }}
+        >
             <Flex justify="space-between" align="center" mb={2}>
                 <Text fontSize="l" fontWeight="bold">
                     Category

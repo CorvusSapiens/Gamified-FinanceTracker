@@ -35,7 +35,7 @@ const Home = () => {
       }
       right={
         <Stack spaceY={4}>
-        <SpendingTrend />
+        <SpendingTrend  color="grey"/>
         <SpendingPieChart />
         <SpendingCategory />
         </Stack>
