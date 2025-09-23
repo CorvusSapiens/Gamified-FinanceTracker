@@ -3,10 +3,13 @@ package com.elec5619p5g1.finance_tracker.Controllers;
 import com.elec5619p5g1.finance_tracker.DTO.LoginRequest;
 import com.elec5619p5g1.finance_tracker.DTO.LoginResponse;
 import com.elec5619p5g1.finance_tracker.DTO.RegisterRequest;
+import com.elec5619p5g1.finance_tracker.DTO.RegisterResponse;
 import com.elec5619p5g1.finance_tracker.Entity.User;
 import com.elec5619p5g1.finance_tracker.Enum.Role;
 import com.elec5619p5g1.finance_tracker.Repository.UserRepository;
 import com.elec5619p5g1.finance_tracker.Security.JwtUtil;
+import com.elec5619p5g1.finance_tracker.Services.CategoryService;
+import com.elec5619p5g1.finance_tracker.Services.UserService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,25 +31,24 @@ public class AuthController {
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
 
     @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private UserService userService;
 
     @Autowired
     private JwtUtil jwtUtil;
+    @Autowired
+    private CategoryService categoryService;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest loginRequest) {
         try {
-            Optional<User> userOptional = userRepository.findByEmail(loginRequest.getEmail());
+            Optional<User> userOptional = userService.findByEmail(loginRequest.getEmail());
 
             if (userOptional.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid email or password"));
             }
 
             User user = userOptional.get();
-            if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
+            if (!userService.userPasswordMatches(user, loginRequest.getPassword())) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid email or password"));
             }
 
@@ -74,30 +76,26 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest registerRequest) {
         try {
-            if (userRepository.existsByUsername(registerRequest.getUsername())) {
+            if (userService.findByUsername(registerRequest.getUsername()).isPresent()) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Username already exists"));
             }
-            if (userRepository.existsByEmail(registerRequest.getEmail())) {
+            if (userService.findByEmail(registerRequest.getEmail()).isPresent()) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Email already exists"));
             }
 
-            User newUser = new User();
-            newUser.setUsername(registerRequest.getUsername());
-            newUser.setEmail(registerRequest.getEmail());
-            newUser.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
-            newUser.setRole(registerRequest.isAdmin() ? Role.ADMIN : Role.USER);
+            User newUser;
+            if(registerRequest.isAdmin()) {
+                newUser = userService.createAdminUser(registerRequest.getUsername(), registerRequest.getEmail(), registerRequest.getPassword());
+            } else {
+                newUser = userService.createUser(registerRequest.getUsername(), registerRequest.getEmail(), registerRequest.getPassword());
+                categoryService.impartUserDefaultCategories(newUser);
+            }
 
-            User savedUser = userRepository.save(newUser);
+            logger.info("New {} registered: {}", newUser.getRole().name(), newUser.getUsername());
 
-            logger.info("New {} registered: {}", savedUser.getRole().name(), savedUser.getUsername());
+            RegisterResponse registerResponse = new RegisterResponse(String.valueOf(newUser.getId()), newUser.getUsername(), newUser.getEmail(), newUser.getRole().name());
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("message", "User registered successfully");
-            response.put("userId", savedUser.getId());
-            response.put("username", savedUser.getUsername());
-            response.put("email", savedUser.getEmail());
-
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+            return ResponseEntity.status(HttpStatus.CREATED).body(registerResponse);
         } catch (Exception e) {
             logger.error("Registration error: ", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Error occurred during registration"));
@@ -116,7 +114,7 @@ public class AuthController {
             }
 
             String username = jwtUtil.extractUsername(refreshToken);
-            Optional<User> userOptional = userRepository.findByUsername(username);
+            Optional<User> userOptional = userService.findByUsername(username);
 
             if (userOptional.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "User not found"));
