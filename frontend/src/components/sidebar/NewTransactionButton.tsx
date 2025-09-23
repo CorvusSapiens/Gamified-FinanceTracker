@@ -2,7 +2,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import Cat from '../../assets/sidebar/cat.svg'
 import Pencil from '../../assets/sidebar/pencil.svg'
 import CreateTransactionForm from '../../pages/modal/CreateTransaction/CreateTransaction';
-import { Button, CloseButton, Dialog, Portal } from '@chakra-ui/react';
+import { Button, Dialog, Portal } from '@chakra-ui/react';
 import { useState } from 'react';
 
 const NewTransactionButton = () => {
