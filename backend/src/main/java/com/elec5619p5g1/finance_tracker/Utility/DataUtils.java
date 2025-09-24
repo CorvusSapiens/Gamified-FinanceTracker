@@ -41,9 +41,9 @@ public class DataUtils {
 
     public TransactionType getTransactionType(String transactionType) {
         switch (transactionType) {
-            case "0":
+            case "Expense":
                 return TransactionType.EXPENSE;
-            case "1":
+            case "Income":
                 return TransactionType.INCOME;
             default:
                 throw new IllegalArgumentException("Invalid transaction type");

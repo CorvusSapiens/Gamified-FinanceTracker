@@ -59,10 +59,6 @@ public class TransactionTemplate {
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="template_id")
-    private TransactionTemplate template;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="ledger_id")
     private Ledger ledger;
 
@@ -81,7 +77,7 @@ public class TransactionTemplate {
 
     public TransactionTemplate() {}
 
-    public TransactionTemplate(User user, String name, BigDecimal amount, Category category,
+    public TransactionTemplate(User user, String name, BigDecimal amount, Category category, TransactionType type,
                                LocalDate startDate, LocalDate nextExecutionDate,
                                RecurrenceIntervalUnit intervalUnit, int recurrenceInterval, Account account,
                                Ledger ledger, CurrencyType currencyType) {
@@ -90,6 +86,7 @@ public class TransactionTemplate {
         this.amount = amount;
         this.startDate = startDate;
         this.category = category;
+        this.type = type;
         this.intervalUnit = intervalUnit;
         this.recurrenceInterval = recurrenceInterval;
         this.nextExecutionDate = nextExecutionDate;
@@ -99,7 +96,7 @@ public class TransactionTemplate {
         this.account = account;
     }
 
-    public TransactionTemplate(User user, String name, BigDecimal amount, Category category,
+    public TransactionTemplate(User user, String name, BigDecimal amount, Category category, TransactionType type,
                                LocalDate startDate, LocalDate endDate, LocalDate nextExecutionDate,
                                RecurrenceIntervalUnit intervalUnit, int recurrenceInterval, Account account,
                                Ledger ledger, CurrencyType currencyType) {
@@ -107,6 +104,7 @@ public class TransactionTemplate {
         this.name = name;
         this.amount = amount;
         this.startDate = startDate;
+        this.type = type;
         this.category = category;
         this.endDate = endDate;
         this.hasEndDate = true;

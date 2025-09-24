@@ -9,6 +9,7 @@ import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import com.elec5619p5g1.finance_tracker.Repository.TransactionRepository;
 import com.elec5619p5g1.finance_tracker.Repository.TransactionTemplateRepository;
 import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @Service
 public class RecurringTransactionService {
     @Autowired
@@ -41,29 +43,26 @@ public class RecurringTransactionService {
     @Autowired
     DataUtils dataUtils;
 
-    public CreateRecurrentTransactionDTO newRecurrentTransactionTemplate(long userId, CreateTransactionRequest request) {
+    public CreateRecurrentTransactionDTO newRecurrentTransactionTemplate(long userId, String name,
+                                                                         Ledger ledger, Category category,
+                                                                         Account account, TransactionType type,
+                                                                         CurrencyType currency, BigDecimal amount,
+                                                                         RecurrenceIntervalUnit intervalUnit,
+                                                                         int interval, LocalDate startDate,
+                                                                         boolean isHasEndDate, LocalDate endDate) {
         User user = userService.findById(userId).orElseThrow();
 
         try {
-            Ledger ledger = ledgerService.findById(dataUtils.parseId(request.getLedger())).orElseThrow();
-            Category category = categoryService.findById(dataUtils.parseId(request.getCategory()));
-            Account account = accountService.findById(dataUtils.parseId(request.getAccount())).orElseThrow();
-            TransactionType type = dataUtils.getTransactionType(request.getType());
-            CurrencyType currency = dataUtils.getCurrencyType(request.getCurrency());
-            BigDecimal amount = dataUtils.parseAmount(request.getAmount());
-            RecurrenceIntervalUnit intervalUnit = dataUtils.getRecurrenceType(request.getUnit());
-            int interval = dataUtils.parseInt(request.getInterval());
-            LocalDate startDate = LocalDate.parse(request.getRecurStartDate());
-            LocalDate endDate;
             LocalDate nextExecutionDate = startDate;
+            log.info("Creating recurrent transaction. Next execution date is : {}",  nextExecutionDate);
             TransactionTemplate template;
-            if(request.isHasEndDate()){
-                endDate = LocalDate.parse(request.getRecurEndDate());
+            if(isHasEndDate){
                 template = new TransactionTemplate(
                         user,
-                        request.getName(),
+                        name,
                         amount,
                         category,
+                        type,
                         startDate,
                         endDate,
                         nextExecutionDate,
@@ -73,12 +72,14 @@ public class RecurringTransactionService {
                         ledger,
                         currency
                 );
+                template.setHasEndDate(true);
             } else {
                 template = new TransactionTemplate(
                         user,
-                        request.getName(),
+                        name,
                         amount,
                         category,
+                        type,
                         startDate,
                         nextExecutionDate,
                         intervalUnit,
@@ -89,22 +90,24 @@ public class RecurringTransactionService {
                 );
             }
 
+            transactionTemplateRepository.save(template);
+
             while (!template.getNextExecutionDate().isAfter(LocalDate.now())) {
                 if(template.isHasEndDate() && !template.getEndDate().isAfter(LocalDate.now())) {
                     template.setActive(false);
                     break;
                 }
-                createTransactionFromTemplate(template);
+                Transaction transaction = createTransactionFromTemplate(template);
+                log.info("Create transaction {}, from template {}", transaction.getId(), template.getId());
                 updateNextExecutionDate(template);
+                log.info("Next execution date is : {}", template.getNextExecutionDate());
             }
-
-            transactionTemplateRepository.save(template);
 
             CreateRecurrentTransactionDTO dto = new CreateRecurrentTransactionDTO(
                     userId,
                     template.getId(),
                     ledger.getId(),
-                    request.getName(),
+                    name,
                     type.name(),
                     category.getName(),
                     LocalDateTime.now(),
@@ -114,6 +117,7 @@ public class RecurringTransactionService {
 
             return dto;
         } catch (Exception e) {
+            log.error("Error creating recurrent transaction, {}, {}", e.getMessage(), e.getStackTrace());
             throw new IllegalArgumentException("Invalid transaction arguments");
         }
     }
@@ -132,11 +136,13 @@ public class RecurringTransactionService {
             if(template.isHasEndDate() && template.getEndDate().isBefore(template.getNextExecutionDate())) {
                 template.setActive(false);
             }
+
+            transactionTemplateRepository.save(template);
         }
     }
 
-    public void createTransactionFromTemplate(TransactionTemplate template) {
-        if(!template.isActive()) return;
+    public Transaction createTransactionFromTemplate(TransactionTemplate template) {
+        if(!template.isActive()) return null;
 
         Transaction transaction = new Transaction(
                 template.getType(),
@@ -150,23 +156,27 @@ public class RecurringTransactionService {
                 template.getAccount()
         );
 
-        transactionRepository.save(transaction);
+        transaction.setTemplate(template);
+
+        return transactionRepository.save(transaction);
     }
 
-    public void updateNextExecutionDate(TransactionTemplate template) {
+    public TransactionTemplate updateNextExecutionDate(TransactionTemplate template) {
         LocalDate currentExecutionDate = template.getNextExecutionDate();
         LocalDate newExecutionDate = calculateNextExecutionDate(currentExecutionDate, template.getIntervalUnit(), template.getRecurrenceInterval());
         template.setNextExecutionDate(newExecutionDate);
+
+        return transactionTemplateRepository.save(template);
     }
 
     public LocalDate calculateNextExecutionDate(LocalDate currentExecutionDate, RecurrenceIntervalUnit unit, int interval ) {
         LocalDate nextExecutionDate;
         switch (unit) {
-            case DAILY ->  nextExecutionDate = LocalDate.now().plusDays(interval);
-            case WEEKLY ->  nextExecutionDate = LocalDate.now().plusWeeks(interval);
-            case MONTHLY ->  nextExecutionDate = LocalDate.now().plusMonths(interval);
-            case YEARLY ->  nextExecutionDate = LocalDate.now().plusYears(interval);
-            case DECADELY ->  nextExecutionDate = LocalDate.now().plusYears(interval * 10L);
+            case DAILY ->  nextExecutionDate = currentExecutionDate.plusDays(interval);
+            case WEEKLY ->  nextExecutionDate = currentExecutionDate.plusWeeks(interval);
+            case MONTHLY ->  nextExecutionDate = currentExecutionDate.plusMonths(interval);
+            case YEARLY ->  nextExecutionDate = currentExecutionDate.plusYears(interval);
+            case DECADELY ->  nextExecutionDate = currentExecutionDate.plusYears(interval * 10L);
             default -> nextExecutionDate = currentExecutionDate;
         }
 
