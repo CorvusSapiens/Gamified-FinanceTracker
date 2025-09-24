@@ -41,5 +41,15 @@ export const userAPI = {
     hasEndDate: boolean, recurStartDate: String, recurEndDate: String}) => {
       const response = await apiClient.post('/transaction/create', credentials);
       return response.data;
-    }
+  },
+
+  getTransactionLog: async(beginDate: String, endDate: String) => {
+    const response = await apiClient.get('/transaction/list', {
+      params: {
+        beginDate: beginDate,
+        endDate: endDate
+      }
+    });
+    return response.data;
+  }
 };

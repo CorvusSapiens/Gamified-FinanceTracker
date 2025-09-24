@@ -12,6 +12,17 @@ export type Transaction = {
   amount: number;
 };
 
+export function toUiTransactions(dto: any): Transaction[] {
+  const list = dto?.transactions ?? [];
+  return list.map((t: any) => ({
+    id: t.id,
+    type: String(t.name),                               
+    note: t.name ?? "",                                 
+    date: String(t.transactionDate ?? "").slice(0, 10), 
+    amount: typeof t.amount === "number" ? t.amount : Number(t.amount),
+  }));
+}
+
 export type TransactionTableProps = {
   title?: string;
   items?: Transaction[];

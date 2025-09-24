@@ -1,9 +1,10 @@
 import { Stack } from "@chakra-ui/react";
 import AppLayout from "../components/pageLayout";
-import TransactionTable from "@/components/transactionLog/transactionLog";
+import TransactionTable, { type Transaction, toUiTransactions } from "@/components/transactionLog/transactionLog";
 import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
 import BarChartCard from "@/components/barChartCard";
+import { userAPI } from "@/service/api";
 
 
 const mockReport = {
@@ -21,6 +22,19 @@ const mockReport = {
   ],
 };
 
+
+
+export function formatLocalDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+const begin = formatLocalDate(new Date(2025, 8, 1));
+const end   = formatLocalDate(new Date(2025, 8, 30));
+const data = await userAPI.getTransactionLog(begin, end);
+const ITEMs = toUiTransactions(data);
+
 const Home = () => {
   return (
     <AppLayout 
@@ -29,7 +43,7 @@ const Home = () => {
       middle={
         <Stack spaceY={4}>
           <BarChartCard report={mockReport} />
-          <TransactionTable showNote/>
+          <TransactionTable items={ITEMs} showNote/>
         </Stack>
       }
       right={

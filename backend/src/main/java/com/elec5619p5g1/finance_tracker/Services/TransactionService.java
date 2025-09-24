@@ -1,9 +1,6 @@
 package com.elec5619p5g1.finance_tracker.Services;
 
-import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionDTO;
-import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionRequest;
-import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionLogDTO;
-import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionLogRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.*;
 import com.elec5619p5g1.finance_tracker.Entity.*;
 import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
@@ -77,15 +74,14 @@ public class TransactionService {
             throw new IllegalArgumentException("Invalid transaction arguments");
         }
     }
-    public TransactionLogDTO listTransactionLog(TransactionLogRequest transactionLogRequest) {
-        long userId = transactionLogRequest.getUserId();
+    public TransactionLogDTO listTransactionLog(long userId, TransactionLogRequest transactionLogRequest) {
         LocalDate beginDate = transactionLogRequest.getBeginDate();
         LocalDate endDate = transactionLogRequest.getEndDate();
 //        boolean asc = transactionLogRequest.getAsc() != null && transactionLogRequest.getAsc();
         boolean asc = true;
         Sort sort = Sort.by(asc ? Sort.Direction.ASC : Sort.Direction.DESC, "transactionDate");
 
-        List<Transaction> list =
+        List<TransactionLogVO> list =
                 transactionRepository.findByUserIdAndTransactionDateBetween(userId, beginDate, endDate, sort);
 
         return new TransactionLogDTO(list.size(), list);
