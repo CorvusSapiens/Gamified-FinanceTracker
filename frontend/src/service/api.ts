@@ -6,6 +6,8 @@ export const userAPI = {
     return response.data;
   },
 
+  // Ledgers
+
   getPreCreateLedgerContext: async() => {
     const response = await apiClient.get('/ledger/create-context');
     return response.data;
@@ -23,5 +25,21 @@ export const userAPI = {
   createLedger: async(credentials: {name: String, type: String, budget: String, currency: String, invitedUsers: String[]}) => {
     const response = await apiClient.post('/ledger/create', credentials);
     return response.data;
-  }
+  },
+
+  // Transactions
+
+  getNewTransactionContext: async() => {
+    const response = await apiClient.get('/transaction/options');
+    return response.data;
+  }, 
+
+  createNewTransaction: async(credentials: {name: String, ledger: String, 
+    type: String, account: String, amount: String, 
+    currency: String, category: String, date: String, 
+    interval: String, unit: String, recurrent: boolean, 
+    hasEndDate: boolean, recurStartDate: String, recurEndDate: String}) => {
+      const response = await apiClient.post('/transaction/create', credentials);
+      return response.data;
+    }
 };

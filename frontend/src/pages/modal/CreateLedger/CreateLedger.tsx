@@ -147,7 +147,7 @@ const CreateLedgerForm = ({ MockData, width }: { MockData? : any, width? :number
                                 required: 'Valid name for ledger is required. '
                             })
                         } placeholder="General" />
-                        <Field.ErrorText>{errors.name?.message ?? "Valid and unique name for the new ledger is required. "}</Field.ErrorText>
+                        <Field.ErrorText>{`${errors.name?.message ?? "Valid and unique name for the new ledger is required. "}`}</Field.ErrorText>
                         <Field.HelperText>Give your new ledger a name. </Field.HelperText>
                     </Field.Root>
 
@@ -160,7 +160,7 @@ const CreateLedgerForm = ({ MockData, width }: { MockData? : any, width? :number
                             <Input {
                                 ...register("budget")
                             } placeholder={"5000"} defaultValue={"0"}/>
-                            <Field.ErrorText>{errors.budget?.message ?? "When setting a budget, please set a valid currency unit."}</Field.ErrorText>
+                            <Field.ErrorText>{`${errors.budget?.message ?? "When setting a budget, please set a valid currency unit."}`}</Field.ErrorText>
                             <Field.HelperText>You can set a budget for this ledger. This is optional. </Field.HelperText>
                         </Field.Root>
                         <Field.Root w={"100px"} mt={"26px"} invalid={!!errors.currency}>
@@ -168,7 +168,7 @@ const CreateLedgerForm = ({ MockData, width }: { MockData? : any, width? :number
                                 ({ field }) =>
                                     (<CurrencySelection currencyOptions={currencyOptions} currency={field} />)
                             }/>
-                            <Field.ErrorText>{errors.currency?.message}</Field.ErrorText>
+                            <Field.ErrorText>{`${errors.currency?.message ?? ''}`}</Field.ErrorText>
                         </Field.Root>
                     </Flex>
 
@@ -206,7 +206,7 @@ const CreateLedgerForm = ({ MockData, width }: { MockData? : any, width? :number
                                 ))
                             }
                         </Wrap>
-                        {errors.invitedUsers ?? (<Field.ErrorText>{errors.invitedUsers?.message}</Field.ErrorText>)}
+                        <Field.ErrorText>{`${errors.invitedUsers?.message ?? ''}`}</Field.ErrorText>
                     </Field.Root>
                      ) : (<></>)}
                     
