@@ -1,9 +1,6 @@
 package com.elec5619p5g1.finance_tracker.Controllers;
 
-import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateRecurrentTransactionDTO;
-import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionDTO;
-import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionOptionsDTO;
-import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.*;
 import com.elec5619p5g1.finance_tracker.Entity.Account;
 import com.elec5619p5g1.finance_tracker.Entity.Category;
 import com.elec5619p5g1.finance_tracker.Entity.Ledger;
@@ -87,6 +84,19 @@ public class TransactionController {
             return ResponseEntity.ok(dto);
         } catch (Exception e) {
             log.error("Error when getting transaction options for user {}: {}", userId, e.getMessage());
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping("/list")
+    public ResponseEntity<TransactionLogDTO> listTransactionLog(TransactionLogRequest transactionLogRequest) {
+        long userId = SecurityUtils.getCurrentUserId();
+        try {
+            TransactionLogDTO dto = transactionService.listTransactionLog(transactionLogRequest);
+
+            return ResponseEntity.ok(dto);
+        } catch (Exception e) {
+            log.error("Error when getting transaction logs for user {}: {}", userId, e.getMessage());
             return ResponseEntity.badRequest().build();
         }
     }
