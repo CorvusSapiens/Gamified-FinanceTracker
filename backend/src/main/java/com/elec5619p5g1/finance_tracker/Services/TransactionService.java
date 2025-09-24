@@ -38,21 +38,16 @@ public class TransactionService {
     @Autowired
     private DataUtils dataUtils;
 
-    public CreateTransactionDTO createTransaction(long userId, CreateTransactionRequest request) {
+    public CreateTransactionDTO createTransaction(long userId, String name, Category category,
+                                                  Account account, TransactionType type,
+                                                  CurrencyType currency, BigDecimal amount,
+                                                  LocalDate date, Ledger ledger) {
         User user = userService.findById(userId).orElseThrow();
 
         try {
-            Ledger ledger = ledgerService.findById(dataUtils.parseId(request.getLedger())).orElseThrow();
-            Category category = categoryService.findById(dataUtils.parseId(request.getCategory()));
-            Account account = accountService.findById(dataUtils.parseId(request.getAccount())).orElseThrow();
-            TransactionType type = dataUtils.getTransactionType(request.getType());
-            CurrencyType currency = dataUtils.getCurrencyType(request.getCurrency());
-            BigDecimal amount = dataUtils.parseAmount(request.getAmount());
-            LocalDate date = LocalDate.parse(request.getDate());
-
             Transaction transaction = new Transaction(
                     type,
-                    request.getName(),
+                    name,
                     amount,
                     currency,
                     date,
@@ -66,7 +61,7 @@ public class TransactionService {
                     userId,
                     transaction.getId(),
                     ledger.getId(),
-                    request.getName(),
+                    name,
                     type.name(),
                     category.getName(),
                     date,
@@ -78,6 +73,4 @@ public class TransactionService {
             throw new IllegalArgumentException("Invalid transaction arguments");
         }
     }
-
-
 }

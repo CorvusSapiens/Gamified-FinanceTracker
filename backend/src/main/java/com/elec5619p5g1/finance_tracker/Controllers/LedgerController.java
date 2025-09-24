@@ -1,9 +1,9 @@
 package com.elec5619p5g1.finance_tracker.Controllers;
 
+import com.elec5619p5g1.finance_tracker.DTO.DialogFormDataError;
 import com.elec5619p5g1.finance_tracker.DTO.Ledgers.*;
 import com.elec5619p5g1.finance_tracker.Entity.Ledger;
 import com.elec5619p5g1.finance_tracker.Entity.User;
-import com.elec5619p5g1.finance_tracker.Entity.UserLedgerPermission;
 import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerType;
 import com.elec5619p5g1.finance_tracker.Exceptions.InvalidInvitedUserException;
@@ -12,7 +12,6 @@ import com.elec5619p5g1.finance_tracker.Services.LedgerService;
 import com.elec5619p5g1.finance_tracker.Services.UserService;
 import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -53,7 +52,7 @@ public class LedgerController {
         long userId = SecurityUtils.getCurrentUserId();
         try {
             if(ledgerService.ifUserOwnedLedgerWithNameExists(userId, createLedgerRequest.getName())) {
-                CreateLedgerError error = new CreateLedgerError("name", "Duplicate names of ledgers owned by yourself. ");
+                DialogFormDataError error = new DialogFormDataError("name", "Duplicate names of ledgers owned by yourself. ");
                 return ResponseEntity.badRequest().body(error);
             }
 
@@ -61,7 +60,7 @@ public class LedgerController {
             try {
                 currency = dataUtils.getCurrencyType(createLedgerRequest.getCurrency());
             } catch (IllegalArgumentException e) {
-                CreateLedgerError error = new CreateLedgerError("currency", "Invalid currency unit. ");
+                DialogFormDataError error = new DialogFormDataError("currency", "Invalid currency unit. ");
                 return ResponseEntity.badRequest().body(error);
             }
 
@@ -75,7 +74,7 @@ public class LedgerController {
                     budget = dataUtils.parseAmount(createLedgerRequest.getBudget());
                 }
             } catch (Exception e) {
-                CreateLedgerError error = new CreateLedgerError("budget", "Invalid budget value. ");
+                DialogFormDataError error = new DialogFormDataError("budget", "Invalid budget value. ");
                 return ResponseEntity.badRequest().body(error);
             }
 
@@ -95,7 +94,7 @@ public class LedgerController {
                     }
                 } catch (Exception e) {
                     ledgerService.deleteLedger(newLedger.getId());
-                    CreateLedgerError error = new CreateLedgerError("invitedUser", "Invalid users to be invited. ");
+                    DialogFormDataError error = new DialogFormDataError("invitedUser", "Invalid users to be invited. ");
                     return ResponseEntity.badRequest().body(error);
                 }
             }

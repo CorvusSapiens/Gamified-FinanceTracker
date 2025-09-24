@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -33,5 +32,10 @@ public class AccountService {
         account.setCard(isCard);
 
         return accountRepository.save(account);
+    }
+
+    public Optional<Account> findByIdAndUserId(long id, long userId) {
+        Optional<Account> account = accountRepository.findByIdAndOwnerId(id, userId);
+        return account;
     }
 }

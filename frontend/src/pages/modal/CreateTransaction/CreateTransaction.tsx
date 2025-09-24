@@ -6,7 +6,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css"
 import "../../../components/datepicker/datepicker.css"
 import { BsFillPersonFill, BsPeopleFill } from 'react-icons/bs';
-
+import { userAPI } from "@/service/api";
 
 const TransactionTypeSegments = ({ type }: { type: ControllerRenderProps }) => {
     return (
@@ -209,21 +209,40 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
     const [isDataReady, setIsDataReady] = useState(false);
 
     useEffect(() => {
-        if (MockData) {
-            setExpenseCategoryOptions(createListCollection({ items: MockData.expenseCategories }));
-            setIncomeCategoryOptions(createListCollection({ items: MockData.incomeCategories }));
-            setLedgerOptions(createListCollection({ items: MockData.ledgers }));
-            setAccountOptions(createListCollection({ items: MockData.accounts }));
-            setCurrencyOptions(createListCollection({ items: MockData.currencies }));
-            setDefaultLedger("0");
-            setDefaultCurrency("0");
-            setDefaultAccount("0");
-            setDefaultCategory("0");
+        const prepareData = async () => {
+            if (MockData) {
+                setExpenseCategoryOptions(createListCollection({ items: MockData.expenseCategories }));
+                setIncomeCategoryOptions(createListCollection({ items: MockData.incomeCategories }));
+                setLedgerOptions(createListCollection({ items: MockData.ledgers }));
+                setAccountOptions(createListCollection({ items: MockData.accounts }));
+                setCurrencyOptions(createListCollection({ items: MockData.currencies }));
+                setDefaultLedger("0");
+                setDefaultCurrency("0");
+                setDefaultAccount("0");
+                setDefaultCategory("0");
 
-            setIsDataReady(true);
-        } else {
+                setIsDataReady(true);
+            } else {
+                try {
+                    const data = await userAPI.getNewTransactionContext();
+                    setExpenseCategoryOptions(createListCollection({ items: data.expenseCategoryOptions }));
+                    setIncomeCategoryOptions(createListCollection({ items: data.incomeCategoryOptions }));
+                    setLedgerOptions(createListCollection({ items: data.ledgerOptions }));
+                    setAccountOptions(createListCollection({ items: data.accountOptions }));
+                    setCurrencyOptions(createListCollection({ items: data.currencyOptions }));
+                    setDefaultLedger(data.ledgerOptions[0].value);
+                    setDefaultAccount(data.accountOptions[0].value);
+                    setDefaultCategory(data.expenseCategoryOptions[0].value);
+                    setDefaultCurrency(data.currencyOptions[0].value);
 
+                    setIsDataReady(true);
+                } catch (error) {
+                    console.error(error);
+                }
+            }
         }
+
+        prepareData();
     }, [MockData]);
 
     useEffect(() => {
@@ -271,7 +290,7 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
                             <Field.RequiredIndicator />
                         </Field.Label>
                         <Controller name='ledger' control={control} rules={{ required: 'Please select a ledger' }} defaultValue={defaultLedger} render={({ field }) => (<LedgerSelection ledger={field} ledgerOptions={ledgerOptions} />)} />
-                        <Field.ErrorText>Valid selection of ledger is required. </Field.ErrorText>
+                        <Field.ErrorText>{`${errors.ledger?.message ?? 'Valid selection of ledger is required. '}`}</Field.ErrorText>
                         <Field.HelperText>Select a ledger for transaction here. </Field.HelperText>
                     </Field.Root>
 
@@ -290,7 +309,7 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
                             <Field.RequiredIndicator />
                         </Field.Label>
                         <Controller name='account' control={control} rules={{ required: 'Please select an account' }} defaultValue={defaultAccount} render={({ field }) => (<AccountSelection account={field} accountOptions={accountOptions} />)} />
-                        <Field.ErrorText>Valid selection of account is required. </Field.ErrorText>
+                        <Field.ErrorText>{`${errors.account?.message ?? 'Valid selection of account is required. '}`}</Field.ErrorText>
                         <Field.HelperText>Select an account for transaction here. </Field.HelperText>
                     </Field.Root>
 
@@ -302,7 +321,7 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
                                 <Field.RequiredIndicator />
                             </Field.Label>
                             <Input {...register('amount', { required: 'Valid amount required' })} placeholder="100" />
-                            <Field.ErrorText>Valid amount and currency of transaction is required. </Field.ErrorText>
+                            <Field.ErrorText>{`${errors.amount?.message ?? 'Valid amount and currency of transaction is required. '}`}</Field.ErrorText>
                             <Field.HelperText>Enter the amount and currency of transaction here. </Field.HelperText>
                         </Field.Root>
                         <Field.Root w={"100px"} mt={"26px"} invalid={!!errors.amount || !!errors.currency}>
@@ -317,23 +336,23 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
                             <Field.RequiredIndicator />
                         </Field.Label>
                         <Controller name='category' control={control} rules={{ required: 'Please select a category' }} defaultValue={defaultCategory} render={({ field }) => (<CategorySelection isExpense={watch('type') === 'Expense'} category={field} incomeCategoryOptions={incomeCategoryOptions} expenseCategoryOptions={expenseCategoryOptions} />)} />
-                        <Field.ErrorText>Valde'nid category of transaction is required. </Field.ErrorText>
+                        <Field.ErrorText>{`${errors.category?.message ?? 'Valid category of transaction is required. '}`}</Field.ErrorText>
                         <Field.HelperText>Enter the name of transaction here. </Field.HelperText>
                     </Field.Root>
 
                     {/* Date */}
-                    {(watch('isRecurrent') === false || watch('isRecurrent') === undefined) ?  
-                        (<Field.Root required w={'full'}>
+                    {(watch('isRecurrent') === false || watch('isRecurrent') === undefined) ?
+                        (<Field.Root required w={'full'} invalid={!!errors.date}>
                             <Field.Label>
                                 Date
                                 <Field.RequiredIndicator />
                             </Field.Label>
-                            <Controller name={'transactionDate'} control={control} render={({ field }) => (
+                            <Controller name={'date'} control={control} render={({ field }) => (
                                 <DatePicker selected={field.value} onChange={(e) => { field.onChange(e) }} customInput={<Input w={'full'}
                                     value={field.value} />} />
                             )}
                                 defaultValue={new Date()} />
-                            <Field.ErrorText>Valid date of transaction is required. </Field.ErrorText>
+                            <Field.ErrorText>{`${errors.date?.message ?? 'Valid date of transaction is required. '}`}</Field.ErrorText>
                             <Field.HelperText>Enter the date of transaction here. </Field.HelperText>
                         </Field.Root>) : (<></>)
                     }
@@ -352,7 +371,7 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
                             (
                                 <>
                                     {/* From Date */}
-                                    <Field.Root required>
+                                    <Field.Root required invalid={!!errors.recurStartDate}>
                                         <Field.Label>
                                             From
                                             <Field.RequiredIndicator />
@@ -365,6 +384,7 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
                                         }} render={({ field }) =>
                                             (<DatePicker selected={field.value} onChange={(e) => { field.onChange(e); }} customInput={<Input value={field.value} />} />)}
                                             defaultValue={(() => { return new Date(); })()} />
+                                        <Field.ErrorText>{`${errors.recurStartDate?.message ?? ''}`}</Field.ErrorText>
                                     </Field.Root>
 
                                     {/* Interval */}
@@ -382,7 +402,7 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
                                                     }
                                                 })}
                                                 placeholder="30" />
-                                            <Field.ErrorText>Please enter a valid interval</Field.ErrorText>
+                                            <Field.ErrorText>{`${errors.interval?.message ?? errors.intervalUnit?.message ?? 'Please enter a valid interval'}`}</Field.ErrorText>
                                             <Field.HelperText>Enter the interval of recurrent transaction. </Field.HelperText>
                                         </Field.Root>
 
@@ -410,7 +430,7 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
 
                                     {/* End Date */}
                                     {watch('hasEndDate') ?
-                                        (<Field.Root required>
+                                        (<Field.Root required invalid={!!errors.recurEndDate}>
                                             <Field.Label>
                                                 Until
                                                 <Field.RequiredIndicator />
@@ -433,6 +453,7 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
                                                     date.setDate(watch('recurStartDate').getDate() + 1);
                                                     return date;
                                                 })()} />
+                                            <Field.ErrorText>{`${errors.recurEndDate?.message ?? ''}`}</Field.ErrorText>
                                         </Field.Root>) : (<></>)
                                     }
                                 </>
