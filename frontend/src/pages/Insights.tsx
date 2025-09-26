@@ -16,10 +16,10 @@ export function formatLocalDate(date: Date): string {
 }
 const begin = formatLocalDate(new Date(2025, 8, 1));
 const end   = formatLocalDate(new Date(2025, 8, 30));
-const data = await userAPI.getTransactionLog(begin, end);
-const ITEMs = toUiTransactions(data);
 
 const Insights = () => {
+  const data = userAPI.getTransactionLog(begin, end);
+  const ITEMs = toUiTransactions(data);
   return (
     <AppLayout 
       middleTitle="Insghts"
