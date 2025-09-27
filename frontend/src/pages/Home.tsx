@@ -1,10 +1,11 @@
 import { Stack } from "@chakra-ui/react";
 import AppLayout from "../components/pageLayout";
-import TransactionTable, { type Transaction, toUiTransactions } from "@/components/transactionLog/transactionLog";
+import TransactionTable, { type Transaction, formatLocalDate, toUiTransactions } from "@/components/transactionLog/transactionLog";
 import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
 import BarChartCard from "@/components/barChartCard";
 import { userAPI } from "@/service/api";
+import { useEffect, useState } from "react";
 
 
 const mockReport = {
@@ -22,19 +23,19 @@ const mockReport = {
   ],
 };
 
-export function formatLocalDate(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 const Home = () => {
   
-  const begin = formatLocalDate(new Date(2025, 8, 1));
-  const end   = formatLocalDate(new Date(2025, 8, 30));
-  const data = userAPI.getTransactionLog(begin, end);
-  const ITEMs = toUiTransactions(data);
+  const begin = formatLocalDate(new Date(2025, 9, 1));
+  const end   = formatLocalDate(new Date(2025, 9, 30));
+  const [items, setItems] = useState<Transaction[]>([]);
+
+  useEffect(() => {
+    async function getTransactionLogList() {
+      const data = await userAPI.getTransactionLog(begin, end);
+      setItems(toUiTransactions(data));
+    }
+    getTransactionLogList();
+  }, [begin, end]);
 
   return (
     <AppLayout 
@@ -43,7 +44,7 @@ const Home = () => {
       middle={
         <Stack spaceY={4}>
           <BarChartCard report={mockReport} />
-          <TransactionTable items={ITEMs} showNote/>
+          <TransactionTable items={items} showNote/>
         </Stack>
       }
       right={
