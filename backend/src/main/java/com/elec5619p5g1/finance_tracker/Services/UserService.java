@@ -94,6 +94,15 @@ public class UserService {
     }
 
     public List<Ledger> getUserEditableLedgers(long id) {
+        List<Ledger> ledgers = new ArrayList<>();
+
+        ledgers.addAll(getUserOwnedLedgers(id));
+        ledgers.addAll(getUserCollaboratedEditableLedgers(id));
+
+        return ledgers;
+    }
+
+    public List<Ledger> getUserCollaboratedEditableLedgers(long id) {
         User user = userRepository.findById(id).orElseThrow();
 
         List<UserLedgerPermission> permissions = user.getUserLedgerPermissions();
@@ -104,9 +113,36 @@ public class UserService {
             }
         }
 
-        ledgers.addAll(getUserOwnedLedgers(id));
+        return ledgers;
+    }
+
+    public List<Ledger> getUserCollaboratedReadableLedgers(long id) {
+        User user = userRepository.findById(id).orElseThrow();
+
+        List<UserLedgerPermission> permissions = user.getUserLedgerPermissions();
+        List<Ledger> ledgers = new ArrayList<>();
+        for(UserLedgerPermission permission : permissions) {
+            if(permission.getPermissionType() == LedgerPermissionType.READONLY && permission.getInvitationStatus() == LedgerInvitationStatus.ACTIVE) {
+                ledgers.add(permission.getLedger());
+            }
+        }
 
         return ledgers;
+    }
+
+    public String getUserName(long id) {
+        User user = userRepository.findById(id).orElseThrow();
+
+        return user.getUsername();
+    }
+
+    public List<String> getUsernames(List<User> userList) {
+        List<String> usernames = new ArrayList<>();
+        for(User user : userList) {
+            usernames.add(user.getUsername());
+        }
+
+        return usernames;
     }
 
     public List<Ledger> getUserOwnedLedgers(long id) {
