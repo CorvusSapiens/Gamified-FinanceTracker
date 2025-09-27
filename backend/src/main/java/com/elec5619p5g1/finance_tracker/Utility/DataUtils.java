@@ -77,4 +77,17 @@ public class DataUtils {
     public boolean isValidNumber(String number) {
         return number.matches("^-?\\d*\\.?\\d*$");
     }
+
+    public String getCurrencySymbol(CurrencyType currencyType) {
+        switch (currencyType) {
+            case USD:
+                return "US$";
+            case AUD:
+                return "AU$";
+            case CNY:
+                return "CN¥";
+            default:
+                throw new IllegalArgumentException("Invalid currency type");
+        }
+    }
 }
