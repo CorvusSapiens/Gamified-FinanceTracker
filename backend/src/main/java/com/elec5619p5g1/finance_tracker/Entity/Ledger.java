@@ -29,6 +29,12 @@ public class Ledger {
     private BigDecimal balance;
 
     @Column(nullable = false)
+    private BigDecimal expense;
+
+    @Column(nullable = false)
+    private BigDecimal income;
+
+    @Column(nullable = false)
     private BigDecimal budget;
 
     @Column(nullable = false)
@@ -74,6 +80,8 @@ public class Ledger {
         this.owner = owner;
         this.balance = BigDecimal.ZERO;
         this.budget = BigDecimal.ZERO;
+        this.expense = BigDecimal.ZERO;
+        this.income = BigDecimal.ZERO;
         this.isArchived = false;
         this.isActive = true;
     }

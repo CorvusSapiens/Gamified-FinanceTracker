@@ -8,6 +8,20 @@ export const userAPI = {
 
   // Ledgers
 
+  getLedgerList: async() => {
+    const response = await apiClient.get('/ledger/');
+    return response.data;
+  },
+
+  toggleLedgerActivation: async(id: number) => {
+    const response = await apiClient.post('/ledger/toggleActivation',{},{
+      params: {
+        ledgerId: id
+      }
+    });
+    return response.data;
+  },
+
   getPreCreateLedgerContext: async() => {
     const response = await apiClient.get('/ledger/create-context');
     return response.data;

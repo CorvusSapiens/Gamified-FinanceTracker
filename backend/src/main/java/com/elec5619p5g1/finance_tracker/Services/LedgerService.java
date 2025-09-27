@@ -6,14 +6,19 @@ import com.elec5619p5g1.finance_tracker.Entity.UserLedgerPermission;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerInvitationStatus;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerPermissionType;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerType;
+import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import com.elec5619p5g1.finance_tracker.Repository.LedgerRepository;
 import com.elec5619p5g1.finance_tracker.Repository.UserLedgerPermissionRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Service
 public class LedgerService {
 
@@ -69,6 +74,44 @@ public class LedgerService {
         userLedgerPermission.setInvitationStatus(LedgerInvitationStatus.PENDING);
 
         return userLedgerPermissionRepository.save(userLedgerPermission);
+    }
+
+    public void updateMoney(Ledger ledger, BigDecimal moneyAmount, TransactionType transactionType) {
+        switch(transactionType){
+            case EXPENSE:
+                ledger.setExpense(ledger.getExpense().add(moneyAmount));
+                ledger.setBalance(ledger.getBalance().subtract(moneyAmount));
+                break;
+            case INCOME:
+                ledger.setIncome(ledger.getIncome().add(moneyAmount));
+                ledger.setBalance(ledger.getBalance().add(moneyAmount));
+                break;
+            default:
+                throw new IllegalArgumentException("Invalid transaction type");
+        }
+
+        ledgerRepository.save(ledger);
+    }
+
+    public List<User> getCollaboratedUsers(long ledgerId) {
+        Ledger ledger = ledgerRepository.findById(ledgerId).orElseThrow();
+
+        List<User> userList = new ArrayList<>();
+        List<UserLedgerPermission> userLedgerPermissionList = ledger.getUserPermissions();
+        for(UserLedgerPermission userLedgerPermission : userLedgerPermissionList){
+            if (userLedgerPermission.getInvitationStatus() == LedgerInvitationStatus.ACTIVE) {
+                userList.add(userService.findById(userLedgerPermission.getUser().getId()).orElseThrow());
+            }
+        }
+
+        return userList;
+    }
+
+    public boolean setActive(long ledgerId, boolean active) {
+        Ledger ledger = ledgerRepository.findById(ledgerId).orElseThrow();
+        ledger.setActive(active);
+        ledgerRepository.save(ledger);
+        return ledger.isActive();
     }
 
     public void deleteLedger(long ledgerId) {
