@@ -7,7 +7,6 @@ import BarChartCard from "@/components/barChartCard";
 import { userAPI } from "@/service/api";
 import { useEffect, useState } from "react";
 
-
 const mockReport = {
   reportDate: "2025-08-30",
   weeklyFloat: -0.2,
@@ -24,9 +23,12 @@ const mockReport = {
 };
 
 const Home = () => {
-  
-  const begin = formatLocalDate(new Date(2025, 9, 1));
-  const end   = formatLocalDate(new Date(2025, 9, 30));
+  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const weekIndexMonStart = (d: Date) => (d.getDay() + 6) % 7; // 0..6, 0=Mon
+  const startOfWeekMon = (d: Date) => addDays(startOfDay(d), -weekIndexMonStart(d));
+  const begin = formatLocalDate(startOfWeekMon(new Date()));
+  const end   = formatLocalDate(addDays(startOfWeekMon(new Date()), 6));
   const [items, setItems] = useState<Transaction[]>([]);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ const Home = () => {
       setItems(toUiTransactions(data));
     }
     getTransactionLogList();
-  }, [begin, end]);
+  }, []);
 
   return (
     <AppLayout 

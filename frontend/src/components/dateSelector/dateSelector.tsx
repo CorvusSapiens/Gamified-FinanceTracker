@@ -22,7 +22,7 @@ const startOfWeekMon = (d: Date) => addDays(startOfDay(d), -weekIndexMonStart(d)
 const isBetween = (d: Date, a: Date, b: Date) =>
   startOfDay(d) >= startOfDay(a) && startOfDay(d) <= startOfDay(b);
 const fmtYMD = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  `${d.getFullYear()}-${String(d.getMonth()).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 type Mode = "week" | "month" | "year";
 export type MarkedDates = Set<string>;
@@ -31,12 +31,7 @@ export type DateHeaderPickerV3Props = {
   defaultMode?: Mode;
   defaultDate?: Date;
   markedDates?: MarkedDates;
-  onChange?: (
-    p:
-      | { mode: "week"; weekStart: Date; weekEnd: Date }
-      | { mode: "month"; date: Date }
-      | { mode: "year"; monthStart: Date }
-  ) => void;
+  onChange?: (range: {begin: Date, end: Date}) => void;
 };
 
 const dayNames = ["M", "T", "W", "T", "F", "S", "S"];
@@ -47,11 +42,41 @@ export default function DateSelector({
   markedDates,
   onChange,
 }: DateHeaderPickerV3Props) {
-  const [mode, setMode] = React.useState<Mode>(defaultMode);
-  const [cursor, setCursor] = React.useState<Date>(startOfDay(defaultDate));
-  const [selectedWeekStart, setSelectedWeekStart] = React.useState<Date>(startOfWeekMon(defaultDate));
-  const [selectedMonth, setSelectedMonth] = React.useState<Date>(defaultDate);
+  const LS_KEY = "insights.dateSelector";
+  const persisted = React.useMemo(() => {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      return raw ? JSON.parse(raw) as {
+        mode?: Mode;
+        cursor?: string;           
+        selectedWeekStart?: string;
+      } : null;
+    } catch {
+      return null;
+    }
+  }, []);
+  const [mode, setMode] = React.useState<Mode>(() =>
+    (persisted?.mode as Mode) ?? defaultMode
+  );
+  const [cursor, setCursor] = React.useState<Date>(() =>
+    persisted?.cursor ? new Date(persisted.cursor) : startOfDay(defaultDate)
+  );
+  const [selectedWeekStart, setSelectedWeekStart] = React.useState<Date>(() =>
+    persisted?.selectedWeekStart ? new Date(persisted.selectedWeekStart) : startOfWeekMon(defaultDate)
+  );
   const selectedWeekEnd = addDays(selectedWeekStart, 6);
+  const [open, setOpen] = React.useState(false);
+  React.useEffect(() => {
+    localStorage.setItem(
+      LS_KEY,
+      JSON.stringify({
+        mode,
+        cursor,            
+        selectedWeekStart, 
+      })
+    );
+    rangeChange(cursor);
+  }, [LS_KEY, mode, cursor, selectedWeekStart]);
   
   const labelFor = (m: Mode, cursor: Date) =>
     m === "week"
@@ -75,29 +100,19 @@ export default function DateSelector({
 
   const isThisMonth = (d: Date) => d.getMonth() === cursor.getMonth();
 
-  const goPrev = () => {
+  const goPrev = (isPrev: boolean) => {
+    let nextCursor: Date;
     if (mode === "week") {
-      const ws = addDays(selectedWeekStart, -7);
-      setSelectedWeekStart(ws);
-      setCursor(ws);
-      onChange?.({ mode: "week", weekStart: ws, weekEnd: addDays(ws, 6) });
+      const nextWeekStart = addDays(selectedWeekStart, isPrev ? -7 : 7);
+      setSelectedWeekStart(nextWeekStart);
+      nextCursor = nextWeekStart;
     } else if (mode === "month") {
-      setCursor((c) => addMonths(c, -1));
+      nextCursor = addMonths(cursor, isPrev ? -1 : 1);
     } else {
-      setCursor((c) => addMonths(c, -12));
+      nextCursor = addMonths(cursor, isPrev ? -12 : 12);
     }
-  };
-  const goNext = () => {
-    if (mode === "week") {
-      const ws = addDays(selectedWeekStart, 7);
-      setSelectedWeekStart(ws);
-      setCursor(ws);
-      onChange?.({ mode: "week", weekStart: ws, weekEnd: addDays(ws, 6) });
-    } else if (mode === "month") {
-      setCursor((c) => addMonths(c, 1));
-    } else {
-      setCursor((c) => addMonths(c, 12));
-    }
+    setCursor(nextCursor);
+    rangeChange(nextCursor);
   };
 
   const headerTitle = React.useMemo(() => {
@@ -123,12 +138,44 @@ export default function DateSelector({
     if (mode === "week") {
       const ws = startOfWeekMon(d);
       setSelectedWeekStart(ws);
-      onChange?.({ mode: "week", weekStart: ws, weekEnd: addDays(ws, 6) });
-    } else if (mode === "month") {
-      setSelectedMonth(d);
-      onChange?.({ mode: "month", date: d });
+      setCursor(ws)
     }
   };
+  
+  const rangeChange = (cursor: Date) => {
+    let begin: Date;
+    let end: Date;
+    switch (mode) {
+      case "week": {
+        const dow = (cursor.getDay() + 6) % 7;
+        begin = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() - dow);
+        end   = new Date(begin.getFullYear(), begin.getMonth(), begin.getDate() + 6, 23, 59, 59, 999);
+        break;
+      }
+      case "month": {
+        begin = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+        end   = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0, 23, 59, 59, 999);
+        break;
+      }
+      case "year": {
+        begin = new Date(cursor.getFullYear(), 0, 1);
+        end   = new Date(cursor.getFullYear() + 1, 0, 0, 23, 59, 59, 999);
+        break;
+      }
+      // case "custom": {
+      //   begin = customBegin!;
+      //   end   = customEnd!;
+      //   break;
+      // }
+    }
+    onChange?.({ begin, end });
+  }
+  const handleOpenChange = React.useCallback(({ open }: { open: boolean }) => {
+    setOpen(open);
+    if (!open) {
+      rangeChange(cursor);
+    }
+  }, [mode, cursor]);
 
   return (
     <Box>
@@ -142,7 +189,7 @@ export default function DateSelector({
         // py="1.5"
         justify="space-between"
       >
-        <Popover.Root positioning={{ placement: "bottom-start" }}>
+        <Popover.Root positioning={{ placement: "bottom-start" }}  open={open} onOpenChange={handleOpenChange}>
             
           <Popover.Anchor asChild>
             <HStack
@@ -151,13 +198,13 @@ export default function DateSelector({
                 borderRadius="md"
                 cursor="pointer"
             >
-                <IconButton aria-label="Prev" size="sm" variant="ghost" onClick={goPrev} _hover={{ bg: "white"}}>
+                <IconButton aria-label="Prev" size="sm" variant="ghost" onClick={() => goPrev(true)} _hover={{ bg: "white"}}>
                     <ChevronLeft />
                 </IconButton>
                 <Text fontWeight="semibold" minW="8rem" textAlign="center">
                     {headerTitle}
                 </Text>
-                <IconButton aria-label="Prev" size="sm" variant="ghost" onClick={goNext} _hover={{ bg: "white"}}>
+                <IconButton aria-label="Prev" size="sm" variant="ghost" onClick={() => goPrev(false)} _hover={{ bg: "white"}}>
                     <ChevronRight />
                 </IconButton>
             </HStack>
@@ -199,8 +246,8 @@ export default function DateSelector({
                   <Tabs.Content value="week" p="0">
                     <Box pb="1" color="gray.500">
                       <Grid templateColumns="repeat(7, 1fr)" gap="1">
-                        {dayNames.map((n) => (
-                          <GridItem key={n}>
+                        {dayNames.map((n, i) => (
+                          <GridItem key={i}>
                             <Text textAlign="center" fontSize="sm" fontWeight="medium">
                               {n}
                             </Text>
@@ -264,8 +311,6 @@ export default function DateSelector({
                                 variant={active ? "solid" : "ghost"}
                                 onClick={() => {
                                 setCursor(m);
-                                setMode("month");
-                                onChange?.({ mode: "year", monthStart: m });
                                 }}
                             >
                                 {m.toLocaleString('en-US', { month: "short" })}

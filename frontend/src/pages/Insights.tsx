@@ -6,29 +6,34 @@ import SpendTrend from "@/components/SpendingTrend/spendTrend";
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
 import TransactionTable, { type Transaction, formatLocalDate, toUiTransactions } from "@/components/transactionLog/transactionLog";
 import { userAPI } from "@/service/api";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 
 
 
 const Insights = () => {
-    const begin = formatLocalDate(new Date(2025, 9, 1));
-    const end   = formatLocalDate(new Date(2025, 9, 30));
     const [items, setItems] = useState<Transaction[]>([]);
+    const [range, setRange] = useState<{ begin: Date; end: Date }>()
+    const onRangeChange = useCallback(async (r: { begin: Date; end: Date }) => {
+      setRange(r);
+    }, []);
   
     useEffect(() => {
       async function getTransactionLogList() {
-        const data = await userAPI.getTransactionLog(begin, end);
+        if (!range) return;
+        const begin = range.begin;
+        const end = range.end;
+        const data = await userAPI.getTransactionLog(formatLocalDate(begin), formatLocalDate(end));
         setItems(toUiTransactions(data));
       }
       getTransactionLogList();
-    }, [begin, end]);
+    }, [range]);
   return (
     <AppLayout 
       middleTitle="Insghts"
       middleSubtitle="Get a summary of your overall financial activities here."
       middle={
         <Stack spaceY={4}>
-            <DateSelector />
+            <DateSelector onChange={onRangeChange}/>
             <SpendTrend />
             <SpendingPieChart />
         </Stack>
