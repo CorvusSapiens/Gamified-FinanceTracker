@@ -13,6 +13,7 @@ import com.elec5619p5g1.finance_tracker.Services.UserService;
 import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -120,6 +121,87 @@ public class LedgerController {
             return ResponseEntity.ok().body(dto);
         } catch (Exception e) {
             log.error("Unexpected error when creating ledger context");
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @GetMapping("/")
+    public ResponseEntity<LedgersListDTO> getLedgersList() {
+        long userId = SecurityUtils.getCurrentUserId();
+        try {
+            LedgersListDTO ledgersListDTO = new LedgersListDTO();
+
+            List<Ledger> userOwnedLedgers = userService.getUserOwnedLedgers(userId);
+            List<Ledger> collaboratedEditableLedgers = userService.getUserCollaboratedEditableLedgers(userId);
+            List<Ledger> collaboratedReadableLedgers = userService.getUserCollaboratedReadableLedgers(userId);
+
+            for(Ledger ledger : userOwnedLedgers) {
+                ledgersListDTO.addItem(
+                        ledger.getId(),
+                        ledger.getName(),
+                        ledger.getBalance(),
+                        dataUtils.getCurrencySymbol(ledger.getDefaultCurrency()),
+                        ledger.getExpense(),
+                        ledger.getIncome(),
+                        false,
+                        userService.getUserName(userId),
+                        ledger.getLedgerType() == LedgerType.COLLAB,
+                        userService.getUsernames(ledgerService.getCollaboratedUsers(ledger.getId())),
+                        ledger.isActive()
+                );
+            }
+
+            for(Ledger ledger : collaboratedEditableLedgers) {
+                ledgersListDTO.addItem(
+                        ledger.getId(),
+                        ledger.getName(),
+                        ledger.getBalance(),
+                        dataUtils.getCurrencySymbol(ledger.getDefaultCurrency()),
+                        ledger.getExpense(),
+                        ledger.getIncome(),
+                        true,
+                        userService.getUserName(ledger.getOwner().getId()),
+                        true,
+                        List.of(userService.getUserName(ledger.getOwner().getId())),
+                        ledger.isActive()
+                );
+            }
+
+            for(Ledger ledger : collaboratedReadableLedgers) {
+                ledgersListDTO.addItem(
+                        ledger.getId(),
+                        ledger.getName(),
+                        ledger.getBalance(),
+                        dataUtils.getCurrencySymbol(ledger.getDefaultCurrency()),
+                        ledger.getExpense(),
+                        ledger.getIncome(),
+                        true,
+                        userService.getUserName(ledger.getOwner().getId()),
+                        true,
+                        List.of(userService.getUserName(ledger.getOwner().getId())),
+                        ledger.isActive()
+                );
+            }
+
+            return ResponseEntity.ok(ledgersListDTO);
+        }  catch (Exception e) {
+            log.error("Unexpected error when getting ledger list for user {}", userId, e);
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @PostMapping("/toggleActivation")
+    public ResponseEntity<Boolean> toggleActivation(@RequestParam long ledgerId) {
+        long userId = SecurityUtils.getCurrentUserId();
+        try {
+            Ledger ledger = ledgerService.findById(ledgerId).orElseThrow();
+            if(ledger.getOwner().getId() != userId) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+            boolean result = ledgerService.setActive(ledgerId, !ledger.isActive());
+            return ResponseEntity.ok(result);
+        }  catch (Exception e) {
+            log.error("Unexpected error when toggle activation of ledger {}", ledgerId, e);
             return ResponseEntity.internalServerError().build();
         }
     }
