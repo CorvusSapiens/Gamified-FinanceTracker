@@ -19,6 +19,7 @@ const CreateLedgerDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen: 
             }
             const response = await userAPI.createLedger(requestBody);
             setIsOpen(false);
+            location.reload();
         } catch (error) {
             const errorResponse = error.response.data;
             
