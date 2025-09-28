@@ -4,8 +4,11 @@ import com.elec5619p5g1.finance_tracker.DTO.DialogFormDataError;
 import com.elec5619p5g1.finance_tracker.DTO.Ledgers.*;
 import com.elec5619p5g1.finance_tracker.Entity.Ledger;
 import com.elec5619p5g1.finance_tracker.Entity.User;
+import com.elec5619p5g1.finance_tracker.Entity.UserLedgerPermission;
 import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
+import com.elec5619p5g1.finance_tracker.Enum.LedgerInvitationStatus;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerType;
+import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import com.elec5619p5g1.finance_tracker.Exceptions.InvalidInvitedUserException;
 import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
 import com.elec5619p5g1.finance_tracker.Services.LedgerService;
@@ -18,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -190,7 +194,7 @@ public class LedgerController {
         }
     }
 
-    @PostMapping("/toggleActivation")
+    @PutMapping("/toggleActivation")
     public ResponseEntity<Boolean> toggleActivation(@RequestParam long ledgerId) {
         long userId = SecurityUtils.getCurrentUserId();
         try {
@@ -202,6 +206,60 @@ public class LedgerController {
             return ResponseEntity.ok(result);
         }  catch (Exception e) {
             log.error("Unexpected error when toggle activation of ledger {}", ledgerId, e);
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @GetMapping("/invitations")
+    public ResponseEntity<LedgersInvitationListDTO> getInvitations() {
+        long userId = SecurityUtils.getCurrentUserId();
+
+        try {
+            LedgersInvitationListDTO invitationListDTO = new LedgersInvitationListDTO();
+            List<UserLedgerPermission> invitations = ledgerService.getUserReceivedLedgerPermissions(userId);
+            for(UserLedgerPermission invitation : invitations) {
+                invitationListDTO.addInvitation(
+                        invitation.getId(),
+                        invitation.getInvitedBy().getUsername(),
+                        invitation.getLedger().getName(),
+                        invitation.getInvitedAt().format(DateTimeFormatter.ISO_LOCAL_DATE),
+                        invitation.getPermissionType().name(),
+                        invitation.getInvitationStatus().name());
+            }
+
+            return ResponseEntity.ok(invitationListDTO);
+        } catch (Exception e) {
+            log.error("Unexpected error when getting ledgers invitations for user {}", userId, e);
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @GetMapping("/invitation-badge")
+    public ResponseEntity<Integer> getUnrespondedInvitationBadge() {
+        long userId = SecurityUtils.getCurrentUserId();
+
+        try {
+            List<UserLedgerPermission> invitations = ledgerService.getUserReceivedLedgerPermissionsWithStatus(userId, LedgerInvitationStatus.PENDING);
+
+            return ResponseEntity.ok(invitations.size());
+        } catch (Exception e) {
+            log.error("Unexpected error when getting ledgers invitations for user {}", userId, e);
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @PutMapping("/respond-to-invitations")
+    public ResponseEntity<String> respondToInvitation(@RequestParam long invitationId, @RequestParam boolean isAccept) {
+        long userId = SecurityUtils.getCurrentUserId();
+        try {
+            LedgerInvitationStatus status = ledgerService.setInvitationStatus(invitationId, userId, isAccept);
+            String result = status.name();
+            if(status == LedgerInvitationStatus.ACTIVE) result = "ACCEPTED";
+            return ResponseEntity.ok(result);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
+            log.error("Unexpected error when responding to invitation {}", invitationId, e);
             return ResponseEntity.internalServerError().build();
         }
     }
