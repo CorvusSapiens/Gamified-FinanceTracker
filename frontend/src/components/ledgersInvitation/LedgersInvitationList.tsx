@@ -38,7 +38,7 @@ const LedgersInvitationList = ({ data }: { data: LedgersInvitationListItemData[]
     return (
         <div className="w-full h-full bg-white !p-2">
             <Stack separator={<StackSeparator />} gap={5}>
-                {data.map((item) => (<LedgersInvitationListItem data={item} />))}
+                {data.map((item) => (<LedgersInvitationListItem data={item} key={item.id}/>))}
             </Stack>
         </div>
     )
