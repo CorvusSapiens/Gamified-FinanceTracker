@@ -15,7 +15,7 @@ type LedgersInvitationListItemData = {
     status: string
 }
 
-    const LedgersInvitationListItem = ({ data }: { data: LedgersInvitationListItemData }) => {
+const LedgersInvitationListItem = ({ data }: { data: LedgersInvitationListItemData }) => {
     const [itemData, setItemData] = useState<LedgersInvitationListItemData>();
     const [isDataReady, setIsDataReady] = useState(false);
     const { fetchLedgerList, fetchInvitationList, fetchBadge } = useContext(LedgersContext)!;
@@ -27,8 +27,8 @@ type LedgersInvitationListItemData = {
         }
     }, [data]);
 
-    const respond = async(isAccept:boolean, id?:number) => {
-        if(id != undefined) {
+    const respond = async (isAccept: boolean, id?: number) => {
+        if (id != undefined) {
             const newStatus = await userAPI.respondToLedgersInvitation(id, isAccept);
             setItemData(prev => {
                 return {
@@ -40,10 +40,12 @@ type LedgersInvitationListItemData = {
             fetchInvitationList();
             fetchBadge();
         } else {
-            setItemData(prev => { return {
-                ...prev!,
-                status: isAccept ? 'ACTIVE' : 'DECLINED'
-            }});
+            setItemData(prev => {
+                return {
+                    ...prev!,
+                    status: isAccept ? 'ACTIVE' : 'DECLINED'
+                }
+            });
         }
     }
 
@@ -63,20 +65,20 @@ type LedgersInvitationListItemData = {
             </div>
 
             {itemData?.status == "PENDING" ? (
-                <div className="flex-shrink-0 flex flex-col items-center justify-center gap-3">
-                    <Button colorPalette={"green"} variant={"surface"} onClick={() => respond(true, itemData.id)}>
+                <div className="w-25 flex-shrink-0 flex flex-col items-center justify-center gap-3">
+                    <Button w={"full"} colorPalette={"green"} variant={"surface"} onClick={() => respond(true, itemData.id)}>
                         <FaCheck />
                         Accept
                     </Button>
 
-                    <Button colorPalette={"red"} variant={"surface"} onClick={() => respond(false, itemData.id)}>
+                    <Button w={"full"} colorPalette={"red"} variant={"surface"} onClick={() => respond(false, itemData.id)}>
                         <FaXmark />
                         Decline
                     </Button>
                 </div>
             ) : (
                 <>
-                    <div className="flex flex-col items-center justify-center !mr-6 opacity-60">
+                    <div className="w-25 flex-shrink-0 flex flex-col items-center justify-center opacity-60">
                         <h1>{itemData?.status == 'ACTIVE' ? 'Accepted' : `${itemData?.status.charAt(0).toUpperCase()}${itemData?.status.substring(1).toLocaleLowerCase()}`}</h1>
                     </div>
                 </>
