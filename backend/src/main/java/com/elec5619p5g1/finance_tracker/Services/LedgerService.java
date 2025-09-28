@@ -76,6 +76,37 @@ public class LedgerService {
         return userLedgerPermissionRepository.save(userLedgerPermission);
     }
 
+    public List<UserLedgerPermission> getUserReceivedLedgerPermissions(long userId) {
+        userService.findById(userId).orElseThrow();
+        List<UserLedgerPermission> userLedgerPermissions = userLedgerPermissionRepository.findByUserIdOrderByInvitedAtDesc(userId);
+        return userLedgerPermissions;
+    }
+
+    public List<UserLedgerPermission> getUserReceivedLedgerPermissionsWithStatus(long userId, LedgerInvitationStatus status) {
+        userService.findById(userId).orElseThrow();
+        List<UserLedgerPermission> userLedgerPermissions = userLedgerPermissionRepository.findByUserIdAndInvitationStatusOrderByInvitedAtDesc(userId, status);
+        return userLedgerPermissions;
+    }
+
+    public LedgerInvitationStatus setInvitationStatus(long permissionId, long userId, boolean accept) {
+        userService.findById(userId).orElseThrow();
+        UserLedgerPermission permission = userLedgerPermissionRepository.findById(permissionId).orElseThrow();
+
+        if(permission.getUser().getId() == userId && permission.getInvitationStatus().equals(LedgerInvitationStatus.PENDING)) {
+            if (accept) {
+                permission.setInvitationStatus(LedgerInvitationStatus.ACTIVE);
+                userLedgerPermissionRepository.save(permission);
+            } else {
+                permission.setInvitationStatus(LedgerInvitationStatus.DECLINE);
+                userLedgerPermissionRepository.save(permission);
+            }
+
+            return permission.getInvitationStatus();
+        }
+
+        throw new IllegalArgumentException("Invalid invitation");
+    }
+
     public void updateMoney(Ledger ledger, BigDecimal moneyAmount, TransactionType transactionType) {
         switch(transactionType){
             case EXPENSE:

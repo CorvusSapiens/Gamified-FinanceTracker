@@ -1,12 +1,14 @@
 import {
-    Flex, 
-    Box, 
-    Heading, 
-    Text, 
-    IconButton, 
+    Flex,
+    Button,
+    Box,
+    Heading,
+    Text,
+    IconButton,
     CloseButton,
     Portal,
     Drawer,
+    HStack,
 } from "@chakra-ui/react"
 import { IoMdAddCircle } from "react-icons/io";
 import { RiMenuUnfold3Line } from "react-icons/ri";
@@ -20,17 +22,19 @@ import "./style.css";
 interface AppLayoutProps {
     middle: React.ReactNode;
     right: React.ReactNode;
-    middleTitle?: string;   
+    middleTitle?: string;
     middleSubtitle?: string;
+    OtherComponents?: React.ReactNode;
     onAddClick?: () => void;
 }
 
-const AppLayout: React.FC<AppLayoutProps> = ({ 
-    middle, 
+const AppLayout: React.FC<AppLayoutProps> = ({
+    middle,
     right,
     middleTitle,
     middleSubtitle,
-    onAddClick, 
+    OtherComponents,
+    onAddClick,
 }) => {
     const isMobile = useIsMobile(900);
 
@@ -38,17 +42,17 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         return (
             <Flex direction="column" minH="100vh">
                 {/* Toolbar */}
-                <Flex 
-                    p={2} 
+                <Flex
+                    p={2}
                     justify="flex-start"
-                    align="center" 
+                    align="center"
                     shadow="none"
                 >
                     {/* Sidebar Button */}
                     <Drawer.Root placement="start">
                         <Drawer.Trigger asChild>
                             <IconButton
-                                aria-label="menu" 
+                                aria-label="menu"
                                 justifyContent="flex-start"
                                 flex="1"
                                 variant="ghost"
@@ -57,22 +61,22 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                             >
                                 <IoMenu />
                                 Menu
-                            </IconButton> 
+                            </IconButton>
                         </Drawer.Trigger>
                         <Portal>
                             <Drawer.Backdrop />
                             <Drawer.Positioner>
-                            <Drawer.Content w="45vw" maxWidth={250}>
-                                <Drawer.Body pt="10" spaceY="3">
-                                    <SideBar showCat={false}/>
-                                </Drawer.Body>
-                                <Drawer.CloseTrigger asChild>
-                                <CloseButton 
-                                    size="sm" 
-                                    _hover={{ bg: "transparent" }}
-                                />
-                                </Drawer.CloseTrigger>
-                            </Drawer.Content>
+                                <Drawer.Content w="45vw" maxWidth={250}>
+                                    <Drawer.Body pt="10" spaceY="3">
+                                        <SideBar showCat={false} />
+                                    </Drawer.Body>
+                                    <Drawer.CloseTrigger asChild>
+                                        <CloseButton
+                                            size="sm"
+                                            _hover={{ bg: "transparent" }}
+                                        />
+                                    </Drawer.CloseTrigger>
+                                </Drawer.Content>
                             </Drawer.Positioner>
                         </Portal>
                     </Drawer.Root>
@@ -80,33 +84,33 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                     {/* Right Button */}
                     <Drawer.Root size="xl">
                         <Drawer.Trigger asChild>
-                        <IconButton 
-                            aria-label="right panel"
-                            variant="ghost"
-                            p={2}
-                            _hover={{ bg: "transparent" }}
-                        >
-                            More Data
-                            <RiMenuUnfold3Line 
-                                className="transform -scale-x-100"/>
-                        </IconButton>
+                            <IconButton
+                                aria-label="right panel"
+                                variant="ghost"
+                                p={2}
+                                _hover={{ bg: "transparent" }}
+                            >
+                                More Data
+                                <RiMenuUnfold3Line
+                                    className="transform -scale-x-100" />
+                            </IconButton>
                         </Drawer.Trigger>
                         <Portal>
                             <Drawer.Backdrop />
                             <Drawer.Positioner>
-                            <Drawer.Content maxW="500px">
-                                <Drawer.Body pt="10" >
-                                    {right}
-                                </Drawer.Body>
-                                <Drawer.Footer>
-                                </Drawer.Footer>
-                                <Drawer.CloseTrigger asChild>
-                                <CloseButton 
-                                    size="sm" 
-                                    _hover={{ bg: "transparent" }}
-                                />
-                                </Drawer.CloseTrigger>
-                            </Drawer.Content>
+                                <Drawer.Content maxW="500px">
+                                    <Drawer.Body pt="10" >
+                                        {right}
+                                    </Drawer.Body>
+                                    <Drawer.Footer>
+                                    </Drawer.Footer>
+                                    <Drawer.CloseTrigger asChild>
+                                        <CloseButton
+                                            size="sm"
+                                            _hover={{ bg: "transparent" }}
+                                        />
+                                    </Drawer.CloseTrigger>
+                                </Drawer.Content>
                             </Drawer.Positioner>
                         </Portal>
                     </Drawer.Root>
@@ -115,28 +119,28 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                 {/* Middle */}
                 <Box flex="1" bg="#F2F2F2" p={4} overflowY="auto" className="hide-scrollbar">
                     {/* Header */}
-                    <Flex 
-                        align="center" 
-                        justify="space-between" 
+                    <Flex
+                        align="center"
+                        justify="space-between"
                         position="sticky"
-                        top="0" 
+                        top="0"
                         zIndex={10}
                         pb={4}
                         mb={0}
                     >
                         <Box>
                             {middleTitle && (
-                                <Heading 
+                                <Heading
                                     mb={1}
                                     fontSize="44px"
                                     fontFamily='"Abril Fatface", serif'
                                     color="var(--text-primary, #404040)"
                                 >
-                                {middleTitle}
+                                    {middleTitle}
                                 </Heading>
                             )}
                             {middleSubtitle && (
-                                <Text 
+                                <Text
                                     ml={1}
                                     fontFamily='"Readex Pro", sans-serif'
                                     fontSize="16px"
@@ -144,28 +148,34 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                                     fontStyle="normal"
                                     color="#AEAEAE"
                                 >
-                                {middleSubtitle}
+                                    {middleSubtitle}
                                 </Text>
                             )}
                         </Box>
 
-                    {/* Add button */}
-                        {onAddClick && (
-                            <IconButton
-                                aria-label="add action"
-                                variant="ghost"
-                                onClick={onAddClick}
-                                rounded="full"
-                                size="2xl"
-                                _hover={{ bg: "transparent" }}
-                            >
-                                <IoMdAddCircle />
-                            </IconButton>  
-                        )}
+                        <HStack>
+                            {/* Other Components */}
+                            {OtherComponents}
+
+                            {/* Add button */}
+                            {onAddClick && (
+                                <Button
+                                    aria-label="add action"
+                                    variant="ghost"
+                                    onClick={onAddClick}
+                                    rounded="full"
+                                    size="2xl"
+                                    _hover={{ bg: "transparent" }}
+                                >
+                                    <IoMdAddCircle />
+                                </Button>
+                            )}
+                        </HStack>
+
                     </Flex>
                     {middle}
                     <div>
-                        <NewTransactionButton 
+                        <NewTransactionButton
                             classNameAll="fixed bottom-0 right-4/11 w-[200px] h-[200px]"
                             classNameCat="bottom-[6vh] left-11/17 -translate-x-11/17"
                             classNamePen="bottom-[4vh] left-10/17 -translate-x-10/17"
@@ -179,66 +189,68 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     return (
         <Flex minH="100vh">
             {/* Sidebar */}
-            <Box 
-                flex="0.35" 
-                bg="white" 
-                p={4} 
+            <Box
+                flex="0.35"
+                bg="white"
+                p={4}
                 position="
-                sticky" 
-                top={0} 
+                sticky"
+                top={0}
                 h="100vh"
             >
                 <SideBar />
             </Box>
 
             {/* Middle */}
-            <Box 
-                flex="1" 
-                bg="#F2F2F2" 
-                px={6} 
+            <Box
+                flex="1"
+                bg="#F2F2F2"
+                px={6}
                 pt={0}
-                h="100vh" 
-                overflowY="auto" 
+                h="100vh"
+                overflowY="auto"
                 className="hide-scrollbar"
+            >
+                {/* Header */}
+                <Flex
+                    align="center"
+                    justify="space-between"
+                    position="sticky"
+                    top="0"
+                    bg="#F2F2F2"
+                    zIndex={10}
+                    pt={37}
+                    pb={4}
+                    mb={0}
                 >
-                    {/* Header */}
-                    <Flex 
-                        align="center" 
-                        justify="space-between" 
-                        position="sticky"
-                        top="0"
-                        bg="#F2F2F2" 
-                        zIndex={10}
-                        pt={37}
-                        pb={4}
-                        mb={0}
-                    >
-                        <Box>
-                            {middleTitle && (
-                                <Heading 
-                                    mb={1}
-                                    fontSize="44px"
-                                    fontFamily='"Abril Fatface", serif'
-                                    color="var(--text-primary, #404040)"
-                                >
+                    <Box>
+                        {middleTitle && (
+                            <Heading
+                                mb={1}
+                                fontSize="44px"
+                                fontFamily='"Abril Fatface", serif'
+                                color="var(--text-primary, #404040)"
+                            >
                                 {middleTitle}
-                                </Heading>
-                            )}
-                            {middleSubtitle && (
-                                <Text 
-                                    ml={1}
-                                    fontFamily='"Readex Pro", sans-serif'
-                                    fontSize="16px"
-                                    fontWeight="400"
-                                    fontStyle="normal"
-                                    color="#AEAEAE"
-                                >
+                            </Heading>
+                        )}
+                        {middleSubtitle && (
+                            <Text
+                                ml={1}
+                                fontFamily='"Readex Pro", sans-serif'
+                                fontSize="16px"
+                                fontWeight="400"
+                                fontStyle="normal"
+                                color="#AEAEAE"
+                            >
                                 {middleSubtitle}
-                                </Text>
-                            )}
-                        </Box>
+                            </Text>
+                        )}
+                    </Box>
 
-                    {/* Add button */}
+                    <HStack>
+                        {OtherComponents}
+                        {/* Add button */}
                         {onAddClick && (
                             <IconButton
                                 aria-label="add action"
@@ -249,9 +261,11 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                                 _hover={{ bg: "transparent" }}
                             >
                                 <IoMdAddCircle />
-                            </IconButton>  
+                            </IconButton>
                         )}
-                    </Flex>
+                    </HStack>
+
+                </Flex>
                 {middle}
             </Box>
 

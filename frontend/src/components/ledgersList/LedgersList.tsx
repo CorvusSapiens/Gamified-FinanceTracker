@@ -1,7 +1,7 @@
 import { userAPI } from "@/service/api"
 import { useState, useEffect } from "react"
 import type { LedgerListItem } from "./LedgersCard"
-import { Spinner } from "@chakra-ui/react";
+import { Spinner, Stack } from "@chakra-ui/react";
 import LedgersCard from "./LedgersCard";
 
 const LedgerList = ({data}:{data?:LedgerListItem[]}) => {
@@ -24,13 +24,13 @@ const LedgerList = ({data}:{data?:LedgerListItem[]}) => {
     }
 
     return (
-        <div className="w-full h-full flex flex-col gap-3 overflow-scroll">
+        <Stack pb={6}>
             {
                 ledgerList?.map((item) => (
                     <LedgersCard data={item} key={item.id}/>
                 ))
             }
-        </div>
+        </Stack>
     )
 }
 

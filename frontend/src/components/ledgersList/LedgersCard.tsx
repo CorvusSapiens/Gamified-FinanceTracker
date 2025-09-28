@@ -87,18 +87,18 @@ const LedgersCard = ({ data }: { data?: LedgerListItem }) => {
                         <Card.Body pl={8} pr={2} pb={9}>
                             <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 shadow-xl w-full h-40 rounded-2xl flex gap-2 outline-1 outline-blue-100/30">
                                 <div className="h-full absolute w-7 flex flex-col justify-between !py-4 -left-2">
-                                    {[...Array.from({ length: 5 })].map((index) => (
-                                        <div className={`w-5 h-1 ${cardData?.isActive ? 'bg-rose-800' : 'bg-gray-600'} rounded-full inset-shadow-white inset-shadow-sm/50 shadow-xs/50`}></div>
+                                    {[...Array.from({ length: 5 })].map((_,index) => (
+                                        <div className={`w-5 h-1 ${cardData?.isActive ? 'bg-rose-800' : 'bg-gray-600'} rounded-full inset-shadow-white inset-shadow-sm/50 shadow-xs/50`} key={index}></div>
                                     ))}
                                 </div>
                                 <div className="h-full w-5 flex flex-col justify-between !pl-2 !py-3 flex-shrink-0">
-                                    {[...Array.from({ length: 5 })].map((index) => (
-                                        <div className="w-3 h-3 bg-white rounded-full inset-shadow-sm/40"></div>
+                                    {[...Array.from({ length: 5 })].map((_,index) => (
+                                        <div className="w-3 h-3 bg-white rounded-full inset-shadow-sm/40" key={index}></div>
                                     ))}
                                 </div>
                                 <div className="w-full h-full flex flex-col justify-between !pr-4 !pt-4 !pb-4">
-                                    {[...Array.from({ length: 5 })].map((index) => (
-                                        <div className={`w-full h-[1px] ${cardData?.isActive ? 'bg-blue-900' : 'bg-gray-900'} opacity-30`}></div>
+                                    {[...Array.from({ length: 5 })].map((_,index) => (
+                                        <div className={`w-full h-[1px] ${cardData?.isActive ? 'bg-blue-900' : 'bg-gray-900'} opacity-30`} key={index}></div>
                                     ))}
                                 </div>
 
