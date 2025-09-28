@@ -14,7 +14,7 @@ export const userAPI = {
   },
 
   toggleLedgerActivation: async(id: number) => {
-    const response = await apiClient.post('/ledger/toggleActivation',{},{
+    const response = await apiClient.put('/ledger/toggleActivation',{},{
       params: {
         ledgerId: id
       }
@@ -38,6 +38,26 @@ export const userAPI = {
 
   createLedger: async(credentials: {name: String, type: String, budget: String, currency: String, invitedUsers: String[]}) => {
     const response = await apiClient.post('/ledger/create', credentials);
+    return response.data;
+  },
+
+  getLedgersInvitationBadge: async() => {
+    const response = await apiClient.get('ledger/invitation-badge');
+    return response.data;
+  },
+
+  getLedgersInvitationList: async() => {
+    const response = await apiClient.get('/ledger/invitations');
+    return response.data;
+  },
+
+  respondToLedgersInvitation: async(id: number, isAccept: boolean) => {
+    const response = await apiClient.put('/ledger/respond-to-invitations', {}, {
+      params: {
+        invitationId: id,
+        isAccept: isAccept
+      }
+    });
     return response.data;
   },
 
