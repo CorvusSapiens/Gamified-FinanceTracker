@@ -26,12 +26,12 @@ const CreateLedgerDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen: 
             const errorResponse = error.response.data;
             
             methods.setError(errorResponse.field, {message: errorResponse.message});
-            console.log(error);
+            console.error(error);
         }
     }
 
     const handleErrors = (errors: any) => {
-        console.error('Form validation failed:', errors);
+        // console.error('Form validation failed:', errors);
     }
 
     return (

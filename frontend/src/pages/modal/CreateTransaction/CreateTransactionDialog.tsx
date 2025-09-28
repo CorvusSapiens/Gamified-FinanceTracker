@@ -38,7 +38,7 @@ const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsO
     }
 
     const handleErrors = (errors: any) => {
-        console.error('Form validation failed:', errors);
+        // console.error('Form validation failed:', errors);
     }
 
     return (

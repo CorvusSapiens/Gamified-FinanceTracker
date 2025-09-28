@@ -15,14 +15,13 @@ type LedgersInvitationListItemData = {
     status: string
 }
 
-const LedgersInvitationListItem = ({ data }: { data: LedgersInvitationListItemData }) => {
+    const LedgersInvitationListItem = ({ data }: { data: LedgersInvitationListItemData }) => {
     const [itemData, setItemData] = useState<LedgersInvitationListItemData>();
     const [isDataReady, setIsDataReady] = useState(false);
     const { fetchLedgerList, fetchInvitationList, fetchBadge } = useContext(LedgersContext)!;
 
     useEffect(() => {
         if (data) {
-            console.log(data);
             setItemData(data);
             setIsDataReady(true);
         }
