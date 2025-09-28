@@ -1,11 +1,13 @@
 import { FormProvider, useForm } from 'react-hook-form';
 import { Button, Dialog, Portal } from '@chakra-ui/react';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import CreateLedgerForm from './CreateLedger';
 import { userAPI } from '@/service/api';
+import { LedgersContext } from '@/pages/Ledgers';
 
 const CreateLedgerDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen: React.Dispatch<React.SetStateAction<boolean>>}) => {
     const methods = useForm({mode: "all"});
+    const { fetchLedgerList } = useContext(LedgersContext)!;
 
     const handleSubmit = async (data: any) => {
         console.log('Form data:', data);
@@ -19,7 +21,7 @@ const CreateLedgerDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen: 
             }
             const response = await userAPI.createLedger(requestBody);
             setIsOpen(false);
-            location.reload();
+            fetchLedgerList();
         } catch (error) {
             const errorResponse = error.response.data;
             
