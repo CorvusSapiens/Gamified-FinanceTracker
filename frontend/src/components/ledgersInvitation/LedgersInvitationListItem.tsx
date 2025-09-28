@@ -60,7 +60,7 @@ const LedgersInvitationListItem = ({ data }: { data: LedgersInvitationListItemDa
     return (
         <div className="w-full h-fit flex justify-between gap-10 bg-white !p-4">
             <div className="flex flex-col items-start gap-3">
-                <p className="!text-lg "><b className="!font-[Nunito] !bg-blue-200 rounded-xl !px-2">{itemData?.inviter}</b> has invited you to join in the collaboration of <b className="!font-[Nunito] !bg-yellow-200 rounded-xl !px-2">{itemData?.ledgerName}</b>, so that you can <b className={`!font-[Nunito] ${itemData?.permission == 'READONLY' ? 'bg-violet-200' : 'bg-lime-300'} !px-2 rounded-xl`}>{itemData?.permission == 'READONLY' ? 'read' : 'edit'}</b> the ledger. </p>
+                <p className="!text-lg "><b className="!font-[Nunito] !bg-blue-200 rounded-xl !px-2">{itemData?.inviter}</b> has invited you to join the collaboration on <b className="!font-[Nunito] !bg-yellow-200 rounded-xl !px-2">{itemData?.ledgerName}</b>, so that you can <b className={`!font-[Nunito] ${itemData?.permission == 'READONLY' ? 'bg-violet-200' : 'bg-lime-300'} !px-2 rounded-xl`}>{itemData?.permission == 'READONLY' ? 'read' : 'edit'}</b> the ledger. </p>
                 <h1 className="!font-mono !text-md">invited on {itemData?.inviteTime}</h1>
             </div>
 
