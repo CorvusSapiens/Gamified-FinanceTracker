@@ -11,7 +11,7 @@ const LedgersInvitationButton = () => {
     const { invitationList, invitationBadge, fetchBadge, fetchInvitationList } = useContext(LedgersContext)!;
 
     const fetchData = async () => {
-        fetchInvitationList();
+        await fetchInvitationList();
         setIsDataReady(true);
     }
 
