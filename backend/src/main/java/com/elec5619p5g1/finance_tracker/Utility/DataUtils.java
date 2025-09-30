@@ -90,4 +90,8 @@ public class DataUtils {
                 throw new IllegalArgumentException("Invalid currency type");
         }
     }
+
+    public boolean isValidCardNumber(String cardNumber) {
+        return cardNumber.matches("^(?:[0-9]{16}|[0-9]{19})$");
+    }
 }

@@ -61,6 +61,32 @@ export const userAPI = {
     return response.data;
   },
 
+  //Accounts
+
+  getAccountList: async() => {
+    const response = await apiClient.get('/account/');
+    return response.data;
+  },
+
+  toggleAccountActivation: async(id: number) => {
+    const response = await apiClient.put('/account/toggleActivation',{},{
+      params: {
+        AccountId: id
+      }
+    });
+    return response.data;
+  },
+
+  getPreCreateAccountContext: async() => {
+    const response = await apiClient.get('/account/create-context');
+    return response.data;
+  },
+
+  createAccount: async(credentials: {name: String, balance: String, currency: String, isCard: boolean, cardNumber?: String}) => {
+    const response = await apiClient.post('/account/create', credentials);
+    return response.data;
+  },
+
   // Transactions
 
   getNewTransactionContext: async() => {

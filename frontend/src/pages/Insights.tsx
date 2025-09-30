@@ -40,7 +40,7 @@ const Insights = () => {
       }
       right={
         <Stack spaceY={4}>
-            <TransactionTable items={items} color="grey"/>
+            <TransactionTable items={items} color="grey" showNote={false}/>
         </Stack>
       }
     />

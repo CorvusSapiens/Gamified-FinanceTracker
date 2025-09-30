@@ -8,7 +8,7 @@ import LedgerList from "@/components/ledgersList/LedgersList";
 import LedgersInvitationButton from "@/components/ledgersInvitation/LedgersInvitationButton";
 import type { LedgersInvitationListItemData } from "@/components/ledgersInvitation/LedgersInvitationListItem";
 
-interface LedgersContextType {
+interface LedgersContextType {                                                              
     fetchLedgerList: () => Promise<void>;
     fetchInvitationList: () => Promise<void>;
     fetchBadge: () => Promise<void>;

@@ -91,7 +91,7 @@ public class AuthController {
             } else {
                 newUser = userService.createUser(registerRequest.getUsername(), registerRequest.getEmail(), registerRequest.getPassword());
                 categoryService.impartUserDefaultCategories(newUser);
-                accountService.create(newUser.getId(), "Default", BigDecimal.ZERO, newUser.getDefaultCurrencyType(), true);
+                accountService.create(newUser.getId(), "Default", BigDecimal.ZERO, newUser.getDefaultCurrencyType(), false, null);
                 ledgerService.createNewLedger(newUser.getId(), "General", "personal");
             }
 

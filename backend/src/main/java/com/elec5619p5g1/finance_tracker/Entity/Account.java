@@ -23,8 +23,16 @@ public class Account {
 
     private boolean isCard = false;
 
+    private String cardNumber;
+
     @Column(precision = 10, scale = 2)
     private BigDecimal balance;
+
+    @Column(nullable = false)
+    private BigDecimal expense;
+
+    @Column(nullable = false)
+    private BigDecimal income;
 
     private boolean isActive = true;
 
@@ -45,8 +53,12 @@ public class Account {
 
     public Account() {}
 
-    public Account(User owner) {
+    public Account(String name, User owner) {
+        this.name = name;
         this.owner = owner;
+        this.balance = BigDecimal.ZERO;
+        this.expense = BigDecimal.ZERO;
+        this.income = BigDecimal.ZERO;
     }
 
     @PrePersist
