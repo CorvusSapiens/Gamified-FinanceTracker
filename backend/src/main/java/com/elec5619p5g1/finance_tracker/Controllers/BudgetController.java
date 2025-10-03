@@ -23,22 +23,12 @@ public class BudgetController {
     private final LedgerService ledgerService;
 
 
+
     @GetMapping("/{ledgerId}")
-    public ResponseEntity<BudgetResponseDTO> getBudget(@PathVariable long ledgerId) {
-        Ledger ledger = ledgerService.findById(ledgerId).orElseThrow();
-
-        BigDecimal monthlyBudget = budgetService.getMonthlyBudget(ledgerId);
-        List<CategoryBudgetDTO> categories = budgetService.getCategoryBudgets(ledgerId);
-
-        BudgetResponseDTO response = new BudgetResponseDTO(
-                ledger.getId(),
-                monthlyBudget,
-                ledger.getDefaultCurrency().name(),
-                categories
-        );
-
-        return ResponseEntity.ok(response);
+    public BudgetResponseDTO getBudget(@PathVariable Long ledgerId) {
+        return budgetService.getBudget(ledgerId);
     }
+
 
 
     @PutMapping("/{ledgerId}")
@@ -53,12 +43,18 @@ public class BudgetController {
         return ResponseEntity.ok(budgetService.getCategoryBudgets(ledgerId));
     }
 
-    @PutMapping("/{ledgerId}/categories/{categoryName}")
-    public ResponseEntity<?> updateCategoryBudget(
+    @PostMapping("/{ledgerId}/categories/{categoryId}")
+    public ResponseEntity<?> setCategoryBudget(
             @PathVariable long ledgerId,
-            @PathVariable String categoryName,
+            @PathVariable long categoryId,
             @RequestBody BigDecimal newBudget) {
-        budgetService.updateCategoryBudget(ledgerId, categoryName, newBudget);
+        budgetService.setCategoryBudget(ledgerId, categoryId, newBudget);
         return ResponseEntity.ok().build();
+    }
+    @DeleteMapping("/{ledgerId}/categories/{categoryId}")
+    public ResponseEntity<?> deleteCategoryBudget(@PathVariable long ledgerId,
+                                                  @PathVariable long categoryId) {
+        budgetService.deleteCategoryBudget(ledgerId, categoryId);
+        return ResponseEntity.noContent().build();
     }
 }

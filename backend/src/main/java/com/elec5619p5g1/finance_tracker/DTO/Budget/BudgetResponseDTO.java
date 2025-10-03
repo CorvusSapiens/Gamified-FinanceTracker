@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 public class BudgetResponseDTO {
     private long ledgerId;
     private BigDecimal monthlyBudget;
-    private String currency;
+    private BigDecimal totalSpent;
+
     private List<CategoryBudgetDTO> categories;
 }

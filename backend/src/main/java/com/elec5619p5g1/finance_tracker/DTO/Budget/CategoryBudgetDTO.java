@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CategoryBudgetDTO {
+    private Long categoryId;
     private String categoryName;
     private BigDecimal budget;
     private BigDecimal spent;

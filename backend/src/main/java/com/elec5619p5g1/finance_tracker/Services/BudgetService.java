@@ -1,7 +1,9 @@
 package com.elec5619p5g1.finance_tracker.Services;
 
+import com.elec5619p5g1.finance_tracker.DTO.Budget.BudgetResponseDTO;
 import com.elec5619p5g1.finance_tracker.DTO.Budget.CategoryBudgetDTO;
 import com.elec5619p5g1.finance_tracker.Entity.CategoryBudget;
+import com.elec5619p5g1.finance_tracker.Entity.Category;
 import com.elec5619p5g1.finance_tracker.Entity.Ledger;
 import com.elec5619p5g1.finance_tracker.Entity.Transaction;
 import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
@@ -21,7 +23,31 @@ public class BudgetService {
     @Autowired
     private LedgerService ledgerService;
     @Autowired
+    private CategoryService categoryService;
+    @Autowired
     private CategoryBudgetRepository categoryBudgetRepository;
+
+    public BudgetResponseDTO getBudget(Long ledgerId) {
+        Ledger ledger = ledgerService.findById(ledgerId).orElseThrow();
+
+        BigDecimal monthlyBudget = ledger.getBudget();
+
+        BigDecimal totalSpent = ledger.getTransactions().stream()
+                .filter(t -> t.getType() == TransactionType.EXPENSE)
+                .map(Transaction::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+
+
+        List<CategoryBudgetDTO> categories = getCategoryBudgets(ledgerId);
+
+        return new BudgetResponseDTO(
+                ledgerId,
+                monthlyBudget,
+                totalSpent,
+                categories
+        );
+    }
 
     public BigDecimal getMonthlyBudget(Long ledgerId) {
         Ledger ledger = ledgerService.findById(ledgerId).orElseThrow();
@@ -49,18 +75,34 @@ public class BudgetService {
 
         return budgets.stream()
                 .map(b -> new CategoryBudgetDTO(
+                        b.getCategory().getId(),
                         b.getCategory().getName(),
                         b.getBudget(),
                         spentByCategory.getOrDefault(b.getCategory().getName(), BigDecimal.ZERO)
                 ))
-                .toList();
+                .collect(Collectors.toList());
     }
-    public void updateCategoryBudget(Long ledgerId, String categoryName, BigDecimal newBudget) {
-        CategoryBudget categoryBudget = categoryBudgetRepository
-                .findByLedgerIdAndCategory_Name(ledgerId, categoryName)
-                .orElseThrow();
+    public void setCategoryBudget(Long ledgerId, Long categoryId, BigDecimal newBudget) {
+        Ledger ledger = ledgerService.findById(ledgerId).orElseThrow();
+        Category category = categoryService.findById(categoryId);
 
+        CategoryBudget categoryBudget = categoryBudgetRepository
+                .findByLedgerIdAndCategory_Id(ledgerId, categoryId)
+                .orElse(new CategoryBudget());
+
+        categoryBudget.setLedger(ledger);
+        categoryBudget.setCategory(category);
         categoryBudget.setBudget(newBudget);
+
         categoryBudgetRepository.save(categoryBudget);
     }
+    public void deleteCategoryBudget(Long ledgerId, Long categoryId) {
+        CategoryBudget categoryBudget = categoryBudgetRepository
+                .findByLedgerIdAndCategory_Id(ledgerId, categoryId)
+                .orElseThrow(() -> new RuntimeException("Category budget not found"));
+
+        categoryBudgetRepository.delete(categoryBudget);
+    }
+
+
 }

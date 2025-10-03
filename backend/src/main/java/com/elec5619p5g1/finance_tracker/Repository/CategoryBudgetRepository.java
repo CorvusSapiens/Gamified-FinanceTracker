@@ -9,6 +9,6 @@ import java.util.Optional;
 public interface CategoryBudgetRepository extends JpaRepository<CategoryBudget, Long> {
     List<CategoryBudget> findByLedgerId(Long ledgerId);
 
-    Optional<CategoryBudget> findByLedgerIdAndCategory_Name(Long ledgerId, String categoryName);
+    Optional<CategoryBudget> findByLedgerIdAndCategory_Id(Long ledgerId, Long categoryId);
 }
 
