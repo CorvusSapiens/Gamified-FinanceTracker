@@ -111,5 +111,38 @@ export const userAPI = {
       }
     });
     return response.data;
-  }
+  },
+
+  // Budgets
+  getBudget: async(ledgerId: number) => {
+    const response = await apiClient.get(`/budget/${ledgerId}`);
+    return response.data;
+  },
+
+  getCategoryBudgets: async(ledgerId: number) => {
+    const response = await apiClient.get(`/budget/${ledgerId}/category`);
+    return response.data;
+  },
+
+  updateBudget: async (ledgerId: number, newBudget: number) => {
+    const response = await apiClient.put(`/budget/${ledgerId}`, newBudget, {
+      headers: { "Content-Type": "application/json" },
+    });
+    return response.data;
+  },
+  
+  updateCategoryBudget: async (
+    ledgerId: number,
+    categoryName: string,
+    newBudget: number
+  ) => {
+    const response = await apiClient.put(
+      `/budget/${ledgerId}/categories/${encodeURIComponent(categoryName)}`,
+      newBudget,
+      { headers: { "Content-Type": "application/json" } }
+    );
+    return response.data;
+  },
+
+  
 };

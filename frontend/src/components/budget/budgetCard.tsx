@@ -124,14 +124,34 @@ import {
   Box, Field, Text, Stack, Flex, Input, Button,
   Popover, Portal, IconButton, Progress
 } from "@chakra-ui/react";
-import { FaUtensils, FaTruck, FaDumbbell } from "react-icons/fa";
+import {
+  FaUtensils, FaTruck, FaDumbbell, FaShoppingCart, FaFilm,
+  FaShoppingBag, FaHome, FaCreditCard, FaQuestion, FaMoneyBillWave,
+  
+} from "react-icons/fa";
 import { BiPencil } from "react-icons/bi";
 
-const initialData = [
-  { category: "Food", budget: 500, spent: 250.67, icon: <FaUtensils /> },
-  { category: "Delivery", budget: 100, spent: 99, icon: <FaTruck /> },
-  { category: "Gym", budget: 100, spent: 20, icon: <FaDumbbell /> },
-];
+const categoryIconMap: { [key: string]: React.ReactElement } = {
+
+  "Food": <FaUtensils />,
+  "Delivery": <FaTruck />,
+  "Gym": <FaDumbbell />,
+  "Shopping": <FaShoppingBag />, 
+  "Entertainment": <FaFilm />,
+  "Grocery": <FaShoppingCart />,
+  "Rent": <FaHome />,
+  "Loan": <FaCreditCard />,
+  "Debt": <FaMoneyBillWave />,
+  "Others": <FaQuestion />, 
+};
+
+const defaultIcon = <FaQuestion />;
+
+type BudgetItemData={
+  category: string;
+  budget: number;
+  spent: number;
+};
 
 
 function getBarColor(ratio: number) {
@@ -140,8 +160,12 @@ function getBarColor(ratio: number) {
   return "orange.400";
 }
 
-function BudgetItem({ item, index, onSave }: {
-  item: typeof initialData[0];
+function BudgetItem({ 
+  item,
+  index,
+  onSave,
+}: {
+  item: BudgetItemData;
   index: number;
   onSave: (i: number, newBudget: number) => void;
 }) {
@@ -150,6 +174,8 @@ function BudgetItem({ item, index, onSave }: {
   const ratio = item.spent / item.budget;
   const percent = Math.min(ratio * 100, 100);
   const barColor = getBarColor(ratio);
+
+  const icon = categoryIconMap[item.category] || defaultIcon;
 
   return (
     <Box
@@ -163,7 +189,7 @@ function BudgetItem({ item, index, onSave }: {
       <Flex justify="space-between" align="center">
         <Flex align="center" gap={2}>
           <IconButton aria-label="icon" variant="subtle">
-            {item.icon}
+            {icon}
           </IconButton>
 
           <Text fontWeight="bold">{item.category}</Text>
@@ -226,20 +252,20 @@ function BudgetItem({ item, index, onSave }: {
   );
 }
 
-export default function BudgetCard() {
-  const [items, setItems] = useState(initialData);
-
-  const handleSave = (index: number, newBudget: number) => {
-    const newItems = [...items];
-    newItems[index].budget = newBudget;
-    setItems(newItems);
-  };
-
+export default function BudgetCard( {
+  items,
+  onSave,
+}: {
+  items: BudgetItemData[];
+  onSave: (index: number, newBudget: number) => void;
+}) {
   return (
     <Stack>
       {items.map((item, i) => (
-        <BudgetItem key={i} item={item} index={i} onSave={handleSave} />
+        <BudgetItem key={i} item={item} index={i} onSave={onSave} />
       ))}
     </Stack>
   );
 }
+
+
