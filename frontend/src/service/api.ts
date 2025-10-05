@@ -126,7 +126,7 @@ export const userAPI = {
   },
 
   updateBudget: async (ledgerId: number, newBudget: number) => {
-    const response = await apiClient.post(`/budget/${ledgerId}`, newBudget, {
+    const response = await apiClient.put(`/budget/${ledgerId}`, newBudget, {
       headers: { "Content-Type": "application/json" },
     });
     return response.data;

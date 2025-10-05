@@ -13,6 +13,5 @@ public class BudgetResponseDTO {
     private long ledgerId;
     private BigDecimal monthlyBudget;
     private BigDecimal totalSpent;
-
     private List<CategoryBudgetDTO> categories;
 }

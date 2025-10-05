@@ -27,6 +27,7 @@ public class BudgetService {
     @Autowired
     private CategoryBudgetRepository categoryBudgetRepository;
 
+
     public BudgetResponseDTO getBudget(Long ledgerId) {
         Ledger ledger = ledgerService.findById(ledgerId).orElseThrow();
 
@@ -49,16 +50,13 @@ public class BudgetService {
         );
     }
 
-    public BigDecimal getMonthlyBudget(Long ledgerId) {
-        Ledger ledger = ledgerService.findById(ledgerId).orElseThrow();
-        return ledger.getBudget();
-    }
 
     public void updateBudget(Long ledgerId, BigDecimal newBudget) {
         Ledger ledger = ledgerService.findById(ledgerId).orElseThrow();
         ledger.setBudget(newBudget);
         ledgerService.save(ledger);
     }
+
 
     public List<CategoryBudgetDTO> getCategoryBudgets(Long ledgerId) {
         Ledger ledger = ledgerService.findById(ledgerId).orElseThrow();
@@ -71,17 +69,50 @@ public class BudgetService {
                                 Collectors.reducing(BigDecimal.ZERO, BigDecimal::add))
                 ));
 
-        List<CategoryBudget> budgets = categoryBudgetRepository.findByLedgerId(ledgerId);
+        List<CategoryBudget> categoryBudgets = categoryBudgetRepository.findByLedgerId(ledgerId);
+        Map<String, CategoryBudget> budgetMap = categoryBudgets.stream()
+                .collect(Collectors.toMap(
+                        b -> b.getCategory().getName(),
+                        b -> b
+                ));
 
-        return budgets.stream()
-                .map(b -> new CategoryBudgetDTO(
-                        b.getCategory().getId(),
-                        b.getCategory().getName(),
-                        b.getBudget(),
-                        spentByCategory.getOrDefault(b.getCategory().getName(), BigDecimal.ZERO)
-                ))
+        return spentByCategory.entrySet().stream()
+                .map(entry -> {
+                    String categoryName = entry.getKey();
+                    BigDecimal spentAmount = entry.getValue();
+
+                    CategoryBudget budgetEntity = budgetMap.get(categoryName);
+
+                    Long categoryId = null;
+                    BigDecimal budgetAmount = BigDecimal.ZERO;
+
+                    if (budgetEntity != null) {
+
+                        categoryId = budgetEntity.getCategory().getId();
+                        budgetAmount = budgetEntity.getBudget();
+                    } else {
+
+                        if (!"Uncategorized".equals(categoryName)) {
+                            categoryId = ledger.getTransactions().stream()
+                                    .filter(t -> t.getCategory() != null && t.getCategory().getName().equals(categoryName))
+                                    .map(t -> t.getCategory().getId())
+                                    .findFirst()
+                                    .orElse(null);
+                        }
+
+                    }
+
+
+                    return new CategoryBudgetDTO(
+                            categoryId,
+                            categoryName,
+                            budgetAmount,
+                            spentAmount
+                    );
+                })
                 .collect(Collectors.toList());
     }
+
     public void setCategoryBudget(Long ledgerId, Long categoryId, BigDecimal newBudget) {
         Ledger ledger = ledgerService.findById(ledgerId).orElseThrow();
         Category category = categoryService.findById(categoryId);

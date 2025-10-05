@@ -13,13 +13,22 @@ const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(file
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
+    plugins: [react(), tailwindcss(), tsconfigPaths()],
+    // server: {
+    //   proxy: {
+    //     "/api": {
+    //       target: "http://localhost:8080", 
+    //       changeOrigin: true,
+    //     },
+    //   },
+    // },
   resolve: {
     alias: {
       react: path.resolve(__dirname, 'node_modules/react'),
       'react-dom': path.resolve(__dirname, 'node_modules/react-dom'),
     },
   },
-  plugins: [react(), tailwindcss(), tsconfigPaths()],
+
   test: {
     projects: [{
       extends: true,

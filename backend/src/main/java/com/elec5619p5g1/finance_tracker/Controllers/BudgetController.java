@@ -1,5 +1,6 @@
 package com.elec5619p5g1.finance_tracker.Controllers;
 
+import com.elec5619p5g1.finance_tracker.DTO.Budget.CategoryBudgetRequest;
 import com.elec5619p5g1.finance_tracker.DTO.Budget.BudgetResponseDTO;
 import com.elec5619p5g1.finance_tracker.DTO.Budget.CategoryBudgetDTO;
 import com.elec5619p5g1.finance_tracker.Entity.Ledger;
@@ -29,15 +30,12 @@ public class BudgetController {
         return budgetService.getBudget(ledgerId);
     }
 
-
-
     @PutMapping("/{ledgerId}")
     public ResponseEntity<?> updateBudget(@PathVariable long ledgerId,
                                           @RequestBody BigDecimal newBudget) {
         budgetService.updateBudget(ledgerId, newBudget);
         return ResponseEntity.ok().build();
     }
-
     @GetMapping("/{ledgerId}/category")
     public ResponseEntity<List<CategoryBudgetDTO>> getCategoryBudgets(@PathVariable long ledgerId){
         return ResponseEntity.ok(budgetService.getCategoryBudgets(ledgerId));
@@ -45,9 +43,10 @@ public class BudgetController {
 
     @PostMapping("/{ledgerId}/categories/{categoryId}")
     public ResponseEntity<?> setCategoryBudget(
-            @PathVariable long ledgerId,
-            @PathVariable long categoryId,
-            @RequestBody BigDecimal newBudget) {
+            @RequestBody CategoryBudgetRequest request) {
+        long ledgerId = request.getLedgerId();
+        long categoryId = request.getCategoryId();
+        BigDecimal newBudget = request.toBigDecimalBudget();
         budgetService.setCategoryBudget(ledgerId, categoryId, newBudget);
         return ResponseEntity.ok().build();
     }
