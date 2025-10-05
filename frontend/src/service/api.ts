@@ -119,13 +119,14 @@ export const userAPI = {
     return response.data;
   },
 
+
   getCategoryBudgets: async(ledgerId: number) => {
     const response = await apiClient.get(`/budget/${ledgerId}/category`);
     return response.data;
   },
 
   updateBudget: async (ledgerId: number, newBudget: number) => {
-    const response = await apiClient.put(`/budget/${ledgerId}`, newBudget, {
+    const response = await apiClient.post(`/budget/${ledgerId}`, newBudget, {
       headers: { "Content-Type": "application/json" },
     });
     return response.data;
@@ -133,11 +134,11 @@ export const userAPI = {
   
   updateCategoryBudget: async (
     ledgerId: number,
-    categoryName: string,
+    categoryId: number,
     newBudget: number
   ) => {
-    const response = await apiClient.put(
-      `/budget/${ledgerId}/categories/${encodeURIComponent(categoryName)}`,
+    const response = await apiClient.post(
+      `/budget/${ledgerId}/categories/${categoryId}`,
       newBudget,
       { headers: { "Content-Type": "application/json" } }
     );
