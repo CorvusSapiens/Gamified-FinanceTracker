@@ -40,8 +40,7 @@ export const Login = () => {
       localStorage.setItem('token', data.accessToken);
       localStorage.setItem('role', data.role);
       await refreshUserInfo();
-      //if (data.role === 'USER') navigate('/');
-      //else navigate('/ops');
+   
       navigate('/')
     } catch (error: any) {
       if (error?.code === 'ERR_NETWORK') setErrorResponse(error.message);
@@ -53,9 +52,9 @@ export const Login = () => {
   }
 
   return (
-    <Box className="flex items-center justify-center min-h-screen bg-gray-100">
+    <Box className="flex items-center justify-center min-h-screen bg-gray-100 px-4">
       <form onSubmit={handleLogin}>
-        <Card.Root maxW="sm">
+        <Card.Root maxW="sm" w={{ base: "90%", sm: "400px" }}>
           <Card.Header>
             <Card.Title>Log in</Card.Title>
             <Card.Description>Fill in the form below to log in to your account</Card.Description>
@@ -79,7 +78,11 @@ export const Login = () => {
           </Card.Body>
 
           <Card.Footer>
-            <Button w="full" type="submit" loading={isLoading}>Log in</Button>
+            <Button w="full" type="submit" >Log in</Button>
+          </Card.Footer>
+          <Card.Footer>
+            <Button w="full" type="button" 
+            onClick={() => { navigate('/register'); console.log('Navigating to register'); }}>Register</Button>
           </Card.Footer>
         </Card.Root>
       </form>
