@@ -10,12 +10,14 @@ import Ledgers from './pages/Ledgers'
 import Budget from './pages/Budget'
 import Achievements from './pages/Achievements';
 import Settings from './pages/Settings.js';
+import { Register } from './pages/Register.js';
 
 function App() {
     return (
         <UserProvider>
             <Routes>
                 <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
                 <Route path="/" element={
                     <ProtectedRoute><Home /></ProtectedRoute>
                 } />
