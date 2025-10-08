@@ -3,10 +3,13 @@ import { Button, Dialog, Portal } from '@chakra-ui/react';
 import { useState } from 'react';
 import CreateTransactionForm from './CreateTransaction';
 import { userAPI } from '@/service/api';
+import { useContext } from 'react';
+import { TransactionsContext } from '@/pages/Home';
 
 const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen: React.Dispatch<React.SetStateAction<boolean>>}) => {
     const methods = useForm({mode: "all"});
     const [showSubmitButton, setShowSubmitButton] = useState(false);
+    const ctx = useContext(TransactionsContext)?.fetchTransactionList;
 
     const handleSubmit = async (data: any) => {
         try {
@@ -29,6 +32,9 @@ const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsO
             console.log(requestBody);
             const response = await userAPI.createNewTransaction(requestBody);
             setIsOpen(false);
+            if (ctx) {
+                await ctx();
+            }
         } catch (error) {
             const errorResponse = error.response.data;
             

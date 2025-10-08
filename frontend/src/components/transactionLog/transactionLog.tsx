@@ -21,9 +21,10 @@ export function formatLocalDate(date: Date): string {
 
 export function toUiTransactions(dto: any): Transaction[] {
   const list = dto?.transactions ?? [];
+  console.log(list)
   return list.map((t: any) => ({
     id: t.id,
-    type: String(t.name),                               
+    type: String(t.category.name),                             
     note: t.name ?? "",                                 
     date: String(t.transactionDate ?? "").slice(0, 10), 
     amount: typeof t.amount === "number" ? t.amount : Number(t.amount),
@@ -47,13 +48,13 @@ const ITEMS: Transaction[] = [
 
 export default function TransactionTable({
   title = "Transactions",
-  items = ITEMS,
+  items,
   showNote = true,
   color = "white"
 }: TransactionTableProps) {
   const bgColor = color === "grey" ? "#F2F2F2" : "#FFF";
 
-  const allTypes = Array.from(new Set(items.map((i) => i.type)));
+  const allTypes = Array.from(new Set(items?.map((i) => i.type)));
   const [selectedTypes, setSelectedTypes] = useState<string[]>(allTypes);
 
   useEffect(() => {
@@ -61,12 +62,13 @@ export default function TransactionTable({
       if (prev.length === 0) return allTypes;
       const s = new Set(allTypes);
       const inter = prev.filter((t) => s.has(t));
-      return inter.length ? inter : allTypes;
+      const newlyAdded = allTypes.filter(t => !prev.includes(t));
+      return [...inter, ...newlyAdded];
     });
   }, [items]);
 
   const selectedSet = new Set(selectedTypes);
-  const filteredItems = items.filter((it) => selectedSet.has(it.type));
+  const filteredItems = items?.filter((it) => selectedSet.has(it.type));
 
   return (
     <Box style={{ backgroundColor: bgColor }} boxShadow="none" borderRadius="2xl" p={4}>

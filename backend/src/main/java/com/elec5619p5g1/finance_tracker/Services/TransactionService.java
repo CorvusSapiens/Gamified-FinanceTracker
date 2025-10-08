@@ -59,6 +59,7 @@ public class TransactionService {
             );
             transactionRepository.save(transaction);
             ledgerService.updateMoney(ledger, amount, type);
+            accountService.updateMoney(account, amount, type);
             CreateTransactionDTO dto = new CreateTransactionDTO(
                     userId,
                     transaction.getId(),

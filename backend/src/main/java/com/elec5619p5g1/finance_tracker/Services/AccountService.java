@@ -55,7 +55,6 @@ public class AccountService {
         return accountRepository.save(account);
     }
 
-    //TODO
     public void updateMoney(Account account, BigDecimal moneyAmount, TransactionType transactionType) {
         switch(transactionType){
             case EXPENSE:

@@ -2,7 +2,6 @@ import { Field, FieldRequiredIndicator, Fieldset, Flex, HStack, Group, Input, Se
 import { Controller, useFormContext, type ControllerRenderProps } from "react-hook-form";
 import { useEffect, useState } from 'react'
 import { userAPI } from "@/service/api";
-import { BsFillPersonFill, BsPeopleFill } from "react-icons/bs";
 
 const CurrencySelection = ({ currency, currencyOptions }: { currency: ControllerRenderProps, currencyOptions: ListCollection }) => {
     return (
