@@ -103,11 +103,12 @@ export const userAPI = {
       return response.data;
   },
 
-  getTransactionLog: async(beginDate: String, endDate: String) => {
+  getTransactionLog: async(beginDate?: String, endDate?: String, selectedAccountId?: number) => {
     const response = await apiClient.get('/transaction/list', {
       params: {
         beginDate: beginDate,
-        endDate: endDate
+        endDate: endDate,
+        selectedAccountId: selectedAccountId,
       }
     });
     return response.data;

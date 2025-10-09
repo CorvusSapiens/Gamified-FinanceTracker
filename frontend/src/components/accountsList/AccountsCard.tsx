@@ -6,7 +6,7 @@ import { TbCircuitSwitchOpen } from "react-icons/tb";
 import { TbCircuitSwitchClosed } from "react-icons/tb";
 
 type AccountListItem = {
-    id?: number,
+    id: number,
     title: string;
     amount: number;
     currency: string;
@@ -18,7 +18,7 @@ type AccountListItem = {
     isActive: boolean;
 }
 
-const AccountsCard = ({ data }: { data?: AccountListItem }) => {
+const AccountsCard = ({ data, isActive, onClick }: { data?: AccountListItem, isActive?: boolean, onClick?: () => void }) => { 
     const [isLoading, setIsLoading] = useState(false);
     const [cardData, setCardData] = useState<AccountListItem>();
 
@@ -60,7 +60,11 @@ const AccountsCard = ({ data }: { data?: AccountListItem }) => {
     }
 
     return (
-        <Card.Root flexDirection="row" overflow="hidden" className="select-none">
+        <Card.Root flexDirection="row" overflow="hidden" 
+            bg={isActive ? "blue.50" : ""}
+            _hover={{ bg: isActive ? "blue.100" : "gray.50" }}
+            onClick={onClick}
+        >
             <HStack w={"full"}>
                 <Box w="full">
                     <>

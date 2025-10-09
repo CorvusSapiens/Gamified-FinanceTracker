@@ -12,4 +12,6 @@ public class TransactionLogRequest {
 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate;
+
+    private Integer selectedAccountId;
 }

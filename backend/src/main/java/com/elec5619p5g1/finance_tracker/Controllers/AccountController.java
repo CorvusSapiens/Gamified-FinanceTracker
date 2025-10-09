@@ -62,24 +62,27 @@ public class AccountController {
                 return ResponseEntity.badRequest().body(error);
             }
 
-            Account newAccount = accountService.create(userId, createAccountRequest.getName(), BigDecimal.ZERO, CurrencyType.AUD, false, null);
-            newAccount.setBalance(balance);
-            newAccount.setCurrency(currency);
-
+            boolean isCard = false;
+            String cardNumber = null;
             if (createAccountRequest.isCard()) {
                 try {
-                    System.out.println(dataUtils.isValidCardNumber(createAccountRequest.getCardNumber()));
                     if (!dataUtils.isValidCardNumber(createAccountRequest.getCardNumber())) {
                         throw new IllegalArgumentException();
                     } else {
-                        newAccount.setCard(true);
-                        newAccount.setCardNumber(createAccountRequest.getCardNumber());
+                        isCard = true;
+                        cardNumber = createAccountRequest.getCardNumber();
                     }
                 } catch (Exception e) {
+                    System.out.println("hahahaha");
                     DialogFormDataError error = new DialogFormDataError("cardNumber", "Invalid card number. ");
                     return ResponseEntity.badRequest().body(error);
                 }
             }
+            Account newAccount = accountService.create(userId, createAccountRequest.getName(), BigDecimal.ZERO, CurrencyType.AUD, false, null);
+            newAccount.setBalance(balance);
+            newAccount.setCurrency(currency);
+            newAccount.setCard(isCard);
+            newAccount.setCardNumber(cardNumber);
             newAccount = accountService.save(newAccount);
 
             return ResponseEntity.ok(newAccount);

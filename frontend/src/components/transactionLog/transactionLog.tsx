@@ -1,6 +1,6 @@
 // TransactionTable.tsx
 import type { ReactNode } from "react";
-import { Table, Box, Flex, Heading, Button, Popover, CheckboxGroup, Fieldset, Checkbox, For, HStack } from "@chakra-ui/react";
+import { Table, Box, Flex, Heading, Button, Popover, CheckboxGroup, Fieldset, Checkbox, For, HStack, Spinner } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 
 export type Transaction = {
@@ -38,13 +38,13 @@ export type TransactionTableProps = {
   color?: "white" | "grey";
 };
 
-const ITEMS: Transaction[] = [
-  { id: 1, type: "Grocery",  note: "Should not spend ...", date: "13 Dec 2020", amount: 75.67 },
-  { id: 2, type: "Delivery", note: "Spent too much",      date: "14 Dec 2020", amount: 250 },
-  { id: 3, type: "Food",     note: "Delicious",           date: "07 Dec 2020", amount: 19.5 },
-  { id: 4, type: "Gym",                                     date: "06 Dec 2020", amount: 5.5 },
-  { id: 5, type: "Pet",     note: "Poor thing",           date: "31 Nov 2020", amount: 430 },
-];
+// const ITEMS: Transaction[] = [
+//   { id: 1, type: "Grocery",  note: "Should not spend ...", date: "13 Dec 2020", amount: 75.67 },
+//   { id: 2, type: "Delivery", note: "Spent too much",      date: "14 Dec 2020", amount: 250 },
+//   { id: 3, type: "Food",     note: "Delicious",           date: "07 Dec 2020", amount: 19.5 },
+//   { id: 4, type: "Gym",                                     date: "06 Dec 2020", amount: 5.5 },
+//   { id: 5, type: "Pet",     note: "Poor thing",           date: "31 Nov 2020", amount: 430 },
+// ];
 
 export default function TransactionTable({
   title = "Transactions",
@@ -69,6 +69,14 @@ export default function TransactionTable({
 
   const selectedSet = new Set(selectedTypes);
   const filteredItems = items?.filter((it) => selectedSet.has(it.type));
+
+  if(!filteredItems) {
+    return (
+        <div className="w-full h-full flex flex-col items-center justify-center">
+            <Spinner size={"xl"} />
+        </div>
+    )
+  }
 
   return (
     <Box style={{ backgroundColor: bgColor }} boxShadow="none" borderRadius="2xl" p={4}>

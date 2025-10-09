@@ -79,12 +79,13 @@ public class TransactionService {
     public TransactionLogDTO listTransactionLog(long userId, TransactionLogRequest transactionLogRequest) {
         LocalDate beginDate = transactionLogRequest.getBeginDate();
         LocalDate endDate = transactionLogRequest.getEndDate();
+        Integer accountId = transactionLogRequest.getSelectedAccountId();
 //        boolean asc = transactionLogRequest.getAsc() != null && transactionLogRequest.getAsc();
         boolean asc = true;
         Sort sort = Sort.by(asc ? Sort.Direction.ASC : Sort.Direction.DESC, "transactionDate");
 
         List<TransactionLogVO> list =
-                transactionRepository.findByUserIdAndTransactionDateBetween(userId, beginDate, endDate, sort);
+                transactionRepository.transactionLog(userId, beginDate, endDate, accountId, sort);
 
         return new TransactionLogDTO(list.size(), list);
     }
