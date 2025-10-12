@@ -140,7 +140,11 @@ export const userAPI = {
   ) => {
     const response = await apiClient.post(
       `/budget/${ledgerId}/categories/${categoryId}`,
-      newBudget,
+      {
+      ledgerId,
+      categoryId,
+      budget: newBudget,
+      },
       { headers: { "Content-Type": "application/json" } }
     );
     return response.data;

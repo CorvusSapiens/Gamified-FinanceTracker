@@ -6,7 +6,7 @@ import com.elec5619p5g1.finance_tracker.DTO.Budget.CategoryDTO;
 import com.elec5619p5g1.finance_tracker.Entity.Category;
 import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import com.elec5619p5g1.finance_tracker.Services.UserService;
-
+import com.elec5619p5g1.finance_tracker.Services.CategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,6 +18,8 @@ import java.util.stream.Collectors;
 public class UserController {
     @Autowired
     private UserService userService;
+    @Autowired
+    private CategoryService categoryService;
 
     @GetMapping("/{userId}/categories")
     public List<CategoryDTO> getUserCategories(
@@ -36,4 +38,5 @@ public class UserController {
                 .map(c -> new CategoryDTO(c.getId(), c.getName(), c.getTransactionType()))
                 .collect(Collectors.toList());
     }
+
 }

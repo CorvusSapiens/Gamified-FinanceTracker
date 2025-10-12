@@ -27,7 +27,8 @@ const categoryIconMap: { [key: string]: React.ReactElement } = {
 
 const defaultIcon = <FaQuestion />;
 
-type BudgetItemData = {
+interface BudgetItemData {
+  categoryId: number;
   categoryName: string;
   budget: number;
   spent: number;
@@ -42,12 +43,11 @@ function getBarColor(ratio: number) {
 
 function BudgetItem({
   item,
-  index,
   onSave,
 }: {
   item: BudgetItemData;
   index: number;
-  onSave: (i: number, newBudget: number) => void;
+  onSave: (id: number, newBudget: number) => void;
 }) {
   const [tempBudget, setTempBudget] = useState(item.budget);
 
@@ -98,7 +98,7 @@ function BudgetItem({
                       <Button
                         size="sm"
                         colorScheme="blue"
-                        onClick={() => onSave(index, tempBudget)}
+                        onClick={() => onSave(item.categoryId, tempBudget)}
                       >
                         Save
                       </Button>
