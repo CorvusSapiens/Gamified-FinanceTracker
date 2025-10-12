@@ -11,7 +11,7 @@ import CreateCategoryBudgetDialog from "./modal/CreateBudget/CreateCategoryBudge
 import Overview from "@/components/budget/budgetOverview";
 import BudgetCard from "@/components/budget/budgetCard";
 import { userAPI } from "@/service/api";
-import LedgerSelectButton from "@/components/ledgersList/LedgerSelectButton"; 
+import LedgerSelectButton from "@/components/ledgersList/LedgerSelectButton";
 
 
 
@@ -43,6 +43,7 @@ const Budget = () => {
   const [ledgers, setLedgers] = useState<Ledger[]>([]);
   const [selectedLedger, setSelectedLedger] = useState<number | null>(null);
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const [openNewBudgetDialog, setOpenNewBudgetDialog] = useState(false);
 
   const fetchLedgerList = async () => {
     const data = await userAPI.getLedgerList();
@@ -118,43 +119,9 @@ const Budget = () => {
             onSelectLedger={setSelectedLedger}
           />
         }
-        onAddClick={onOpen}
+        onAddClick={() => setOpenNewBudgetDialog(true)}
         middle={
           <Stack spaceY={4}>
-              {/* <Flex justify="flex-end">
-            <Menu.Root closeOnSelect={true}>
-              <Menu.Trigger asChild>
-                <Button
-                  aria-label="Select Ledger"
-                  variant="outline"
-                  size="sm"
-                  rounded="md"
-
-                >
-                <RiBookletLine className="w-5 h-5 mr-2" />
-                </Button>
-              </Menu.Trigger>
-              <Portal>
-                <Menu.Positioner>
-                  <Menu.Content maxH="200px" minW="10rem" overflowY="auto" >
-                    <Menu.RadioItemGroup
-                      value={selectedLedger !== null ? selectedLedger.toString() : undefined}
-                      onValueChange={(e) =>
-                        setSelectedLedger(Number(e.value))
-                      }>
-                      {ledgers.map((ledger) => (
-                        <Menu.RadioItem key={ledger.id} value={ledger.id.toString()}>
-                          {ledger.title}
-                          <Menu.ItemIndicator />
-                        </Menu.RadioItem>
-                      ))}
-                    </Menu.RadioItemGroup>
-                  </Menu.Content>
-                </Menu.Positioner>
-              </Portal>
-            </Menu.Root>
-            </Flex> */}
-
 
             {overview && (
               <>
@@ -181,7 +148,7 @@ const Budget = () => {
         }
         right={<Stack spaceY={4}>{/* 右侧图表 */}</Stack>}
       />
-      {/* <CreateCategoryBudgetDialog isOpen={isOpen} onClose={onClose} /> */}
+      <CreateCategoryBudgetDialog isOpen={openNewBudgetDialog} onClose={() => setOpenNewBudgetDialog(false)} ledgerId={selectedLedger} onSuccess={()=> fetchBudgetData(selectedLedger!)} />
     </>
   );
 };
