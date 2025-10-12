@@ -1,10 +1,7 @@
 
 import { useEffect, useState } from "react";
-import { Toaster, toaster } from "@/components/ui/toaster"
 import {
-  Menu,
-  Button,
-  Portal,
+
   Stack,
   useDisclosure,
 
@@ -14,6 +11,7 @@ import CreateCategoryBudgetDialog from "./modal/CreateBudget/CreateCategoryBudge
 import Overview from "@/components/budget/budgetOverview";
 import BudgetCard from "@/components/budget/budgetCard";
 import { userAPI } from "@/service/api";
+import LedgerSelectButton from "@/components/ledgersList/LedgerSelectButton"; 
 
 
 
@@ -113,13 +111,27 @@ const Budget = () => {
 
         middleTitle="Budgets"
         middleSubtitle="Get an overview of your budgets and spending goals here."
+        OtherComponents={
+          <LedgerSelectButton
+            ledgers={ledgers}
+            selectedLedger={selectedLedger}
+            onSelectLedger={setSelectedLedger}
+          />
+        }
         onAddClick={onOpen}
         middle={
           <Stack spaceY={4}>
+              {/* <Flex justify="flex-end">
             <Menu.Root closeOnSelect={true}>
               <Menu.Trigger asChild>
-                <Button variant="outline" size="sm">
-                  Select Ledger
+                <Button
+                  aria-label="Select Ledger"
+                  variant="outline"
+                  size="sm"
+                  rounded="md"
+
+                >
+                <RiBookletLine className="w-5 h-5 mr-2" />
                 </Button>
               </Menu.Trigger>
               <Portal>
@@ -141,6 +153,7 @@ const Budget = () => {
                 </Menu.Positioner>
               </Portal>
             </Menu.Root>
+            </Flex> */}
 
 
             {overview && (
