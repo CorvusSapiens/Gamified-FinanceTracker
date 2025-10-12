@@ -1,49 +1,176 @@
-import { Stack } from "@chakra-ui/react";
+
+import { useEffect, useState } from "react";
+import { Toaster, toaster } from "@/components/ui/toaster"
+import {
+  Menu,
+  Button,
+  Portal,
+  Stack,
+  useDisclosure,
+
+} from "@chakra-ui/react";
 import AppLayout from "../components/pageLayout";
-
-import OverviewCard from "@/components/budget/budgetOverview";
+import CreateCategoryBudgetDialog from "./modal/CreateBudget/CreateCategoryBudgetDialog";
+import Overview from "@/components/budget/budgetOverview";
 import BudgetCard from "@/components/budget/budgetCard";
-import SpendingTrend from "@/components/SpendingTrend/spendTrend"
-import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
-import SpendingCategory from "@/components/spendingPieChart/spendingCategory";
-import BarChartCard from "@/components/barChartCard";
+import { userAPI } from "@/service/api";
 
-const mockReport = {
-  reportDate: "2025-08-30",
-  weeklyFloat: -0.2,
-  dailyBudget: 100,
-  daily: [
-    { date: "2025-08-25", day: "Mon", spent: 60, ratio: 0.6 },
-    { date: "2025-08-26", day: "Tue", spent: 120, ratio: 1.2 },
-    { date: "2025-08-27", day: "Wed", spent: 70, ratio: 0.7 },
-    { date: "2025-08-28", day: "Thu", spent: 95, ratio: 0.95 },
-    { date: "2025-08-29", day: "Fri", spent: 80, ratio: 0.8 },
-    { date: "2025-08-30", day: "Sat", spent: 110, ratio: 1.1 },
-    { date: "2025-08-24", day: "Sun", spent: 90, ratio: 0.9 },
-  ],
-};
+
+
+interface BudgetOverview {
+  spent: number;
+  left: number;
+  monthly: number;
+  daily: number;
+  percentUsed: number;
+  categories: string[];
+  note: string;
+}
+
+interface CategoryBudget {
+  id: number;
+  category: string;
+  budget: number;
+  spent: number;
+}
+
+interface Ledger {
+  id: number;
+  name: string;
+}
 
 const Budget = () => {
+  const [overview, setOverview] = useState<BudgetOverview | null>(null);
+  const [categories, setCategories] = useState<CategoryBudget[]>([]);
+  const [ledgers, setLedgers] = useState<Ledger[]>([]);
+  const [selectedLedger, setSelectedLedger] = useState<number | null>(null);
+  const { isOpen, onOpen, onClose } = useDisclosure();
+
+  const fetchLedgerList = async () => {
+    const data = await userAPI.getLedgerList();
+    setLedgers(data.ledgersList);
+    console.log("ledgerList response:", data);
+    if (data.ledgersList.length > 0) {
+      setSelectedLedger(data.ledgersList[0].id);
+    }
+  }
+
+  const fetchBudgetData = async (ledgerId: number) => {
+    try {
+      const data = await userAPI.getBudget(ledgerId);
+      setOverview({
+        spent: data.totalSpent,
+        monthly: data.monthlyBudget,
+        left: data.monthlyBudget - data.totalSpent,
+        daily: Math.round(data.monthlyBudget / 30),
+        percentUsed: data.monthlyBudget ? Math.round((data.totalSpent / data.monthlyBudget) * 100) : 0,
+        categories: data.categories.map((c) => c.categoryName),
+        note: "Consider reviewing your upcoming expenses and see where you can save.",
+      });
+      setCategories(data.categories);
+    } catch (err) {
+      console.error("Failed to load budget data:", err);
+    }
+  };
+
+
+  useEffect(() => {
+    fetchLedgerList();
+  }, []);
+
+
+
+  useEffect(() => {
+    if (selectedLedger !== null) {
+      fetchBudgetData(selectedLedger);
+    }
+  }, [selectedLedger]);
+  console.log("Selected Ledger:", selectedLedger);
+
+  const handleSaveOverview = async (newMonthly: number) => {
+    if (!selectedLedger) return;
+    try {
+      await userAPI.updateBudget(selectedLedger, newMonthly);
+      fetchBudgetData(selectedLedger);
+    } catch (err) {
+      console.error("Failed to update budget:", err);
+    }
+  };
+
+  const handleSaveCategory = async (categoryId: number, newBudget: number) => {
+    if (!selectedLedger) return;
+    try {
+      await userAPI.updateCategoryBudget(selectedLedger, categoryId, newBudget);
+      fetchBudgetData(selectedLedger);
+    } catch (err) {
+      console.error("Failed to update category budget:", err);
+    }
+  };
+
   return (
-    <AppLayout 
-      middleTitle="Budgets"
-      middleSubtitle="Get an overview of your budgets and spending goals here."
-      onAddClick={() => alert("Add button clicked!")}
-      middle={
-        <Stack spaceY={4}>
-            <OverviewCard />
-            <BudgetCard />
-        </Stack>
-      }
-      right={
-        <Stack spaceY={4}>
-          <BarChartCard report={mockReport} color="grey"/>
-          <SpendingTrend color="grey"/>
-          <SpendingPieChart color="grey"/>
-        </Stack>
-      }
-    />
-  )
+    <>
+      <AppLayout
+
+        middleTitle="Budgets"
+        middleSubtitle="Get an overview of your budgets and spending goals here."
+        onAddClick={onOpen}
+        middle={
+          <Stack spaceY={4}>
+            <Menu.Root closeOnSelect={true}>
+              <Menu.Trigger asChild>
+                <Button variant="outline" size="sm">
+                  Select Ledger
+                </Button>
+              </Menu.Trigger>
+              <Portal>
+                <Menu.Positioner>
+                  <Menu.Content maxH="200px" minW="10rem" overflowY="auto" >
+                    <Menu.RadioItemGroup
+                      value={selectedLedger !== null ? selectedLedger.toString() : undefined}
+                      onValueChange={(e) =>
+                        setSelectedLedger(Number(e.value))
+                      }>
+                      {ledgers.map((ledger) => (
+                        <Menu.RadioItem key={ledger.id} value={ledger.id.toString()}>
+                          {ledger.title}
+                          <Menu.ItemIndicator />
+                        </Menu.RadioItem>
+                      ))}
+                    </Menu.RadioItemGroup>
+                  </Menu.Content>
+                </Menu.Positioner>
+              </Portal>
+            </Menu.Root>
+
+
+            {overview && (
+              <>
+
+                <Overview
+                  spent={overview.spent}
+                  left={overview.left}
+                  monthly={overview.monthly}
+                  daily={overview.daily}
+                  percentUsed={overview.percentUsed}
+                  categories={overview.categories}
+                  note="Consider reviewing your upcoming expenses and see where you can save."
+                  onSave={handleSaveOverview}
+                />
+
+
+                <BudgetCard
+                  items={categories}
+                  onSave={handleSaveCategory}
+                />
+              </>
+            )}
+          </Stack>
+        }
+        right={<Stack spaceY={4}>{/* 右侧图表 */}</Stack>}
+      />
+      {/* <CreateCategoryBudgetDialog isOpen={isOpen} onClose={onClose} /> */}
+    </>
+  );
 };
 
 export default Budget;
