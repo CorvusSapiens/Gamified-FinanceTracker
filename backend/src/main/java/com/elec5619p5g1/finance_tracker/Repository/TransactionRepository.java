@@ -1,6 +1,7 @@
 package com.elec5619p5g1.finance_tracker.Repository;
 
 import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionLogVO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionSummary;
 import com.elec5619p5g1.finance_tracker.Entity.Transaction;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
@@ -46,4 +47,23 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
     );
+
+
+    @Query("""
+        SELECT new com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionSummary(
+            t.category.name, SUM(t.amount)
+        )
+        FROM Transaction t
+        WHERE t.user.id = :userId
+          AND t.type = com.elec5619p5g1.finance_tracker.Enum.TransactionType.EXPENSE
+          AND t.transactionDate BETWEEN :startDate AND :endDate
+        GROUP BY t.category.name
+        ORDER BY SUM(t.amount) DESC
+    """)
+      List<TransactionSummary> expenseSummaryByDateRange(
+          @Param("userId") long userId,
+          @Param("startDate") LocalDate startDate,
+          @Param("endDate") LocalDate endDate
+      );
+    
 }

@@ -6,6 +6,10 @@ import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.WeekFields;
 
 @Component
 public class DataUtils {
@@ -94,4 +98,32 @@ public class DataUtils {
     public boolean isValidCardNumber(String cardNumber) {
         return cardNumber.matches("^(?:[0-9]{16}|[0-9]{19})$");
     }
+
+   public LocalDate getEndDate(String week) {
+    try {
+        if (week == null || week.isEmpty()) {
+            return LocalDate.now().with(DayOfWeek.SUNDAY);
+        }
+
+        int currentYear = LocalDate.now().getYear();
+        String formattedWeek = week.startsWith("W") ? week.substring(1) : week; 
+        int weekNumber = Integer.parseInt(formattedWeek);
+
+        WeekFields weekFields = WeekFields.ISO;
+        LocalDate startOfWeek = LocalDate
+                .now()
+                .withYear(currentYear)
+                .with(weekFields.weekOfWeekBasedYear(), weekNumber)
+                .with(weekFields.dayOfWeek(), 1); // Monday
+
+        return startOfWeek.plusDays(6); // Sunday
+    } catch (Exception e) {
+        e.printStackTrace();
+        return LocalDate.now().with(DayOfWeek.SUNDAY);
+    }
+    }
+
+
+
+
 }
