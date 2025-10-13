@@ -180,10 +180,10 @@ const BarChartCard = ({ report: propReport, color = "white", ledgerId }: BarChar
           {/* First Row */}
           <Flex>
             <Card.Title flex="1">
-              <Heading size="md">Overview</Heading>
+              Overview
             </Card.Title>
             {showWeeklyFloat && (
-              <Heading size="md">$ {report.dailyBudget}</Heading>
+              `${'$'} report.dailyBudget`
             )}
             {UpOrDown && (
               <Box display="flex" alignItems="center" mr="1" ml="4">
