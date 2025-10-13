@@ -7,3 +7,7 @@
   font-display: swap;
   src: url("assets/fonts/Nunito-VariableFont_wght.ttf") format("truetype");
 }
+
+svg:focus, g:focus, path:focus {
+  outline: none
+}
