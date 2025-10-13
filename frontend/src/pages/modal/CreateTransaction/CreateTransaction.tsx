@@ -7,6 +7,7 @@ import "react-datepicker/dist/react-datepicker.css"
 import "../../../components/datepicker/datepicker.css"
 import { BsFillPersonFill, BsPeopleFill } from 'react-icons/bs';
 import { userAPI } from "@/service/api";
+import { useCurrentLedger } from '@/service/currentLedgerContext'
 
 const TransactionTypeSegments = ({ type }: { type: ControllerRenderProps }) => {
     return (
@@ -195,6 +196,7 @@ const RecurrentInterval = ({ unit }: { unit: ControllerRenderProps }) => {
 }
 
 const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDataReady?: (isReady: boolean) => void }) => {
+    const { currentLedgerId, currentLedgerData, isLoading } = useCurrentLedger();
     const { register, control, formState: { errors }, watch } = useFormContext();
 
     const [expenseCategoryOptions, setExpenseCategoryOptions] = useState<ListCollection>(createListCollection({ items: [{}] }));
@@ -223,27 +225,24 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
 
                 setIsDataReady(true);
             } else {
-                try {
-                    const data = await userAPI.getNewTransactionContext();
-                    setExpenseCategoryOptions(createListCollection({ items: data.expenseCategoryOptions }));
-                    setIncomeCategoryOptions(createListCollection({ items: data.incomeCategoryOptions }));
-                    setLedgerOptions(createListCollection({ items: data.ledgerOptions }));
-                    setAccountOptions(createListCollection({ items: data.accountOptions }));
-                    setCurrencyOptions(createListCollection({ items: data.currencyOptions }));
-                    setDefaultLedger(data.ledgerOptions[0].value);
-                    setDefaultAccount(data.accountOptions[0].value);
-                    setDefaultCategory(data.expenseCategoryOptions[0].value);
-                    setDefaultCurrency(data.currencyOptions[0].value);
+                if (currentLedgerData && !isLoading) {
+                    setExpenseCategoryOptions(createListCollection({ items: currentLedgerData.expenseCategoryOptions }));
+                    setIncomeCategoryOptions(createListCollection({ items: currentLedgerData.incomeCategoryOptions }));
+                    setLedgerOptions(createListCollection({ items: [{ value: currentLedgerData.id.toString(), label: currentLedgerData.name }] }));
+                    setAccountOptions(createListCollection({ items: currentLedgerData.accountOptions }));
+                    setCurrencyOptions(createListCollection({ items: currentLedgerData.currencyOptions }));
+                    setDefaultLedger(currentLedgerId?.toString());
+                    setDefaultAccount(currentLedgerData.accountOptions[0]?.value);
+                    setDefaultCategory(currentLedgerData.expenseCategoryOptions[0]?.value);
+                    setDefaultCurrency(currentLedgerData.currencyOptions[0]?.value);
 
                     setIsDataReady(true);
-                } catch (error) {
-                    console.error(error);
                 }
             }
         }
 
         prepareData();
-    }, [MockData]);
+    }, [MockData, currentLedgerId, currentLedgerData, isLoading]);
 
     useEffect(() => {
         onDataReady?.(isDataReady);
@@ -289,7 +288,18 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
                             Ledger
                             <Field.RequiredIndicator />
                         </Field.Label>
-                        <Controller name='ledger' control={control} rules={{ required: 'Please select a ledger' }} defaultValue={defaultLedger} render={({ field }) => (<LedgerSelection ledger={field} ledgerOptions={ledgerOptions} />)} />
+                        <Controller 
+                            name='ledger' 
+                            control={control} 
+                            rules={{ required: 'Please select a ledger' }} 
+                            defaultValue={currentLedgerId ?? defaultLedger} 
+                            render={({ field }) => (
+                                <LedgerSelection 
+                                    ledger={field} 
+                                    ledgerOptions={ledgerOptions} 
+                                    />
+                                )} 
+                            />
                         <Field.ErrorText>{`${errors.ledger?.message ?? 'Valid selection of ledger is required. '}`}</Field.ErrorText>
                         <Field.HelperText>Select a ledger for transaction here. </Field.HelperText>
                     </Field.Root>
