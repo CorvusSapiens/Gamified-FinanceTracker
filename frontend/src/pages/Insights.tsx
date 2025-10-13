@@ -29,7 +29,7 @@ const Insights = () => {
     }, [range]);
   return (
     <AppLayout 
-      middleTitle="Insghts"
+      middleTitle="Insights"
       middleSubtitle="Get a summary of your overall financial activities here."
       middle={
         <Stack spaceY={4}>
