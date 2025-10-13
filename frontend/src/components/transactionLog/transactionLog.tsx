@@ -1,6 +1,6 @@
 // TransactionTable.tsx
 import type { ReactNode } from "react";
-import { Table, Box, Flex, Heading, Button, Popover, CheckboxGroup, Fieldset, Checkbox, For, HStack, Spinner } from "@chakra-ui/react";
+import { Table, Box, Flex, Heading, Button, Popover, CheckboxGroup, Fieldset, Checkbox, HStack, Spinner } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 
 export type Transaction = {
@@ -22,8 +22,8 @@ export function formatLocalDate(date: Date): string {
 export function toUiTransactions(dto: any): Transaction[] {
   const list = dto?.transactions ?? [];
   console.log(list)
-  return list.map((t: any) => ({
-    id: t.id,
+  return list.map((t: any, index: number) => ({
+    id: t.id ?? `transaction-${index}`, // Fallback to index-based key if id is undefined
     type: String(t.category.name),                             
     note: t.name ?? "",                                 
     date: String(t.transactionDate ?? "").slice(0, 10), 
@@ -102,15 +102,13 @@ export default function TransactionTable({
                   <Fieldset.Root>
                     <Fieldset.Legend srOnly>Types</Fieldset.Legend>
                     <Fieldset.Content display="grid" gap="2">
-                      <For each={allTypes}>
-                        {(t) => (
-                          <Checkbox.Root key={t} value={t}>
-                            <Checkbox.HiddenInput />
-                            <Checkbox.Control />
-                            <Checkbox.Label>{t}</Checkbox.Label>
-                          </Checkbox.Root>
-                        )}
-                      </For>
+                      {allTypes.map((t) => (
+                        <Checkbox.Root key={t} value={t}>
+                          <Checkbox.HiddenInput />
+                          <Checkbox.Control />
+                          <Checkbox.Label>{t}</Checkbox.Label>
+                        </Checkbox.Root>
+                      ))}
                     </Fieldset.Content>
                   </Fieldset.Root>
                 </CheckboxGroup>
@@ -155,8 +153,8 @@ export default function TransactionTable({
         </Table.Header>
 
         <Table.Body>
-          {filteredItems.map((item) => (
-            <Table.Row key={item.id} bg="inherit">
+          {filteredItems.map((item, index) => (
+            <Table.Row key={`${item.id}-${index}`} bg="inherit">
               <Table.Cell>{item.type}</Table.Cell>
               {showNote && <Table.Cell>{item.note ?? ""}</Table.Cell>}
               <Table.Cell>{item.date}</Table.Cell>

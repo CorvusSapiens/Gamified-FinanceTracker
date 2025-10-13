@@ -31,4 +31,19 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             @Param("accountId") Integer accountId,
             Sort sort
     );
+
+    @Query("""
+        SELECT t.transactionDate AS date, SUM(t.amount) AS totalSpent
+        FROM Transaction t
+        WHERE t.ledger.id = :ledgerId
+          AND t.type = com.elec5619p5g1.finance_tracker.Enum.TransactionType.EXPENSE
+          AND t.transactionDate BETWEEN :startDate AND :endDate
+        GROUP BY t.transactionDate
+        ORDER BY t.transactionDate
+        """)
+    List<Object[]> findDailyExpensesByLedgerAndDateRange(
+            @Param("ledgerId") Long ledgerId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
 }
