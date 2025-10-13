@@ -7,6 +7,7 @@ public interface TransactionLogVO {
     BigDecimal getAmount();
     LocalDate getTransactionDate();
     String getName();
+
     CategoryView getCategory();
     interface CategoryView {
         String getName();

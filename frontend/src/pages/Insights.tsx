@@ -35,8 +35,11 @@ const Insights = () => {
         <Stack spaceY={4}>
             <DateSelector onChange={onRangeChange}/>
             <SpendTrend />
-            <SpendingPieChart />
-        </Stack>
+            <SpendingPieChart 
+              startDate={range?.begin} 
+              endDate={range?.end} 
+            />       
+             </Stack>
       }
       right={
         <Stack spaceY={4}>

@@ -19,7 +19,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.awt.*;
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.List;
 
@@ -246,4 +248,32 @@ public class TransactionController {
             return ResponseEntity.badRequest().build();
         }
     }
+
+    @GetMapping("/summary")
+    public ResponseEntity<List<TransactionSummary>> getExpenseSummary(
+        @RequestParam(required = false) String startDate,
+        @RequestParam(required = false) String endDate) {
+
+        LocalDate start;
+        LocalDate end;
+
+       
+        if (startDate == null || endDate == null) {
+            // Default to current week: Monday → Sunday
+            LocalDate now = LocalDate.now();
+            start = now.with(DayOfWeek.MONDAY);
+            end = now.with(DayOfWeek.SUNDAY);
+        } else {
+            start = LocalDate.parse(startDate);
+            end = LocalDate.parse(endDate);
+        }
+       
+
+        long userId = SecurityUtils.getCurrentUserId();
+
+        List<TransactionSummary> summary = transactionService.getExpenseSummaryByDateRange(userId, start, end);
+
+        return ResponseEntity.ok(summary);
+    }
+
 }

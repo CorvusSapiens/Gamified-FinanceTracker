@@ -149,7 +149,9 @@ export default function DateSelector({
       case "week": {
         const dow = (cursor.getDay() + 6) % 7;
         begin = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() - dow);
+        console.log("begin", begin);
         end   = new Date(begin.getFullYear(), begin.getMonth(), begin.getDate() + 6, 23, 59, 59, 999);
+        console.log("end", end);
         break;
       }
       case "month": {
