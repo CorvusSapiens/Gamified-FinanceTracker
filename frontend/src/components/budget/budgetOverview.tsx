@@ -206,7 +206,7 @@ interface OverviewCardProps {
 
 const COLORS = ["#FF5F00", "#EBEBEB"];
 
-export default function Overview({
+export default function OverviewCard({
   spent,
   left,
   monthly,
@@ -278,6 +278,8 @@ export default function Overview({
               <button
                 onMouseDown={(e) => e.preventDefault()}
                 className="text-gray-400 hover:text-gray-600"
+                aria-label="Edit monthly budget"
+                title="Edit monthly budget"
               >
                 <BiPencil className="w-4 h-4" size={20} />
               </button>
