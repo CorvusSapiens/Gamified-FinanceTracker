@@ -40,7 +40,7 @@ type BarChartCardProps = {
 };
 
 // ================== Custom Bar ==================
-const defaultColor = "#1a202c";
+const defaultColor = "#3a8760ff";
 const highlightColor = "#f56565"
 
 const RoundedBar = (props: RectangleProps) => {
@@ -72,7 +72,7 @@ const BarChartCard = ({ report: propReport, color = "white", ledgerId }: BarChar
 
   useEffect(() => {
     const fetchReport = async () => {
-      if (propReport) return; // 如果传入了 report，不需要获取
+      if (propReport) return; 
       if (!targetLedgerId) return;
 
       try {
