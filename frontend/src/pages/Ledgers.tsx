@@ -58,7 +58,7 @@ const Ledgers = () => {
     const [items, setItems] = useState<Transaction[]>([]);
 
     const fetchTransactionList = async() => {
-        const data = await userAPI.getTransactionLog(begin, end);
+        const data = await userAPI.getTransactionLog();
         setItems(toUiTransactions(data));
     }
 
