@@ -36,7 +36,6 @@ const Budget = () => {
   const [categories, setCategories] = useState<CategoryBudget[]>([]);
   const [ledgers, setLedgers] = useState<Ledger[]>([]);
   const [selectedLedger, setSelectedLedger] = useState<number | null>(null);
-  const { isOpen, onOpen, onClose } = useDisclosure();
   const [openNewBudgetDialog, setOpenNewBudgetDialog] = useState(false);
 
   const fetchLedgerList = async () => {
