@@ -146,7 +146,7 @@ const Budget = () => {
             )}
           </Stack>
         }
-        right={<Stack spaceY={4}>{/* 右侧图表 */}</Stack>}
+        right={<Stack spaceY={4}>{}</Stack>}
       />
       <CreateCategoryBudgetDialog isOpen={openNewBudgetDialog} onClose={() => setOpenNewBudgetDialog(false)} ledgerId={selectedLedger} onSuccess={()=> fetchBudgetData(selectedLedger!)} />
     </>
