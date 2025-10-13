@@ -1,12 +1,5 @@
 package com.elec5619p5g1.finance_tracker.Services;
 
-import com.elec5619p5g1.finance_tracker.DTO.Analytics.DailyReportDTO;
-import com.elec5619p5g1.finance_tracker.DTO.Analytics.WeeklyReportDTO;
-import com.elec5619p5g1.finance_tracker.Entity.Ledger;
-import com.elec5619p5g1.finance_tracker.Repository.TransactionRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
@@ -16,6 +9,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.springframework.stereotype.Service;
+
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.DailyReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.WeeklyReportDTO;
+import com.elec5619p5g1.finance_tracker.Entity.Ledger;
+import com.elec5619p5g1.finance_tracker.Repository.TransactionRepository;
+
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -58,7 +60,7 @@ public class AnalyticsService {
 
             BigDecimal ratio = dailyBudget.compareTo(BigDecimal.ZERO) > 0
                     ? spent.divide(dailyBudget, 2, RoundingMode.HALF_UP)
-                    : BigDecimal.ZERO;
+                    : BigDecimal.ONE;
 
             daily.add(new DailyReportDTO(
                     date.format(DateTimeFormatter.ISO_DATE),
@@ -75,8 +77,8 @@ public class AnalyticsService {
 
         return new WeeklyReportDTO(
                 today.format(DateTimeFormatter.ISO_DATE),
-                dailyBudget,
                 weeklyFloat,
+                dailyBudget,
                 daily
         );
     }

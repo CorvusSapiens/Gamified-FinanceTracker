@@ -1,4 +1,5 @@
 import { useState as reactUseState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Box, Card, Stack, Field, Input, Button, Text } from "@chakra-ui/react";
 import { authClient } from "../service/axios";
 import type { interopRequireDefault } from "storybook/internal/common";
@@ -6,6 +7,8 @@ import type { interopRequireDefault } from "storybook/internal/common";
 const useState = reactUseState;
 
 export const Register = () => {
+  const navigate = useNavigate();
+  const [isRedirecting, setRedirecting] = useState(false);
   const [username, setUsername] = useState("");
   const [email, setEmail]     = useState("");
   const [password, setPassword] = useState("");
@@ -32,14 +35,26 @@ export const Register = () => {
     if (password.trim() === "" || password.length < 6) { setPasswordInvalid(true);  }
 
     try {
-      await authClient.post("/auth/register", { username, email, password });
+      await authClient.post("/auth/register", { username, email, password, admin: false });
       setSuccessMessage("Account creation successfull.");
       setUsername("");
       setEmail("");
       setPassword("");
+
+      setRedirecting(true);
+      setTimeout(() => {
+        navigate("/login");
+      }, 1500);
+    
     } catch (error: any) {
-      if (error?.code === "ERR_NETWORK") setErrorResponse(error.message);
-      else setErrorResponse("Unknown error");
+      if (error?.response) {
+        console.log(error.response.data)
+        setErrorResponse(error.response.data.error || "Unknown error")
+      } else if (error?.code === "ERR_NETWORK") {
+        setErrorResponse(error.message)
+      } else {
+        setErrorResponse("Unknown error")
+      }
     }
   };
 
@@ -55,7 +70,12 @@ export const Register = () => {
           <Card.Body>
             <Stack gap="4" w="full">
               {errorResponse && <Text color="red.500" fontSize="sm">{errorResponse}</Text>}
-              {successMessage && <Text color="green.600" fontSize="sm">{successMessage}</Text>}
+              {successMessage && (
+                <>
+                  <Text color="green.600" fontSize="sm">{successMessage}</Text>
+                  {isRedirecting && <Text color="blue.500" fontSize="sm">Redirecting to login...</Text>}
+                </>
+              )}
 
               <Field.Root >
                 <Field.Label>Username</Field.Label>

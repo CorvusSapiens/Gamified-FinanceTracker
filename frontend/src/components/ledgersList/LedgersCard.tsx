@@ -117,22 +117,22 @@ const LedgersCard = ({ data }: { data?: LedgerListItem }) => {
                                             <div className="flex flex-col items-end">
                                                 {cardData.isOthersOwned ? (
                                                     <>
-                                                        <h3 className="!text-xs !-mb-1">Owned by</h3>
-                                                        <h1 className="!text-sm !font-semibold">
+                                                        <span className="!text-xs !-mb-1">Owned by</span>
+                                                        <span className="!text-sm !font-semibold">
                                                             {cardData.owner}
-                                                        </h1>
+                                                        </span>
                                                     </>
                                                 )
                                                     :
                                                     (
                                                         <>
-                                                            <h3 className="!text-xs !-mb-1">{cardData.collaborators && cardData.collaborators?.length > 0 ? 'Collaborating with' : 'Collaborated'}</h3>
-                                                            <h1 className="!text-sm !font-semibold">
+                                                            <span className="!text-xs !-mb-1">{cardData.collaborators && cardData.collaborators?.length > 0 ? 'Collaborating with' : 'Collaborated'}</span>
+                                                            <span className="!text-sm !font-semibold">
                                                                 {`${cardData?.collaborators?.[0] ?? ''} ${cardData?.collaborators && cardData.collaborators.length > 1
                                                                     ? `and other ${cardData.collaborators.length - 1} user${cardData.collaborators.length - 1 > 1 ? 's' : ''}`
                                                                     : ''
                                                                     }`}
-                                                            </h1>
+                                                            </span>
                                                         </>
                                                     )
                                                 }
@@ -172,18 +172,18 @@ const LedgersCard = ({ data }: { data?: LedgerListItem }) => {
                     <Flex direction={"column"} justifyContent={"end"} gap={5}>
                         <div className="flex flex-col items-end">
                             <div className={`flex gap-1 items-baseline !font-[Nunito] !font-bold ${cardData?.isActive ? 'text-sky-600' : 'text-gray-500'}`}>
-                                <h3 className="!text-xl">{cardData?.currency ?? 'AU$'}</h3>
-                                <h2 className="!text-4xl">{cardData?.expense ?? 0}</h2>
+                                <span className="!text-xl">{cardData?.currency ?? 'AU$'}</span>
+                                <span className="!text-4xl">{cardData?.expense ?? 0}</span>
                             </div>
-                            <h1 className="!text-sm !mr-1 !-mt-1 !font-light">Expense</h1>
+                            <span className="!text-sm !mr-1 !-mt-1 !font-light">Expense</span>
                         </div>
 
                         <div className="flex flex-col items-end">
                             <div className={`flex gap-1 items-baseline !font-[Nunito] !font-bold ${cardData?.isActive ? 'text-green-600' : 'text-gray-500'}`}>
-                                <h3 className="!text-md">{cardData?.currency ?? 'AU$'}</h3>
-                                <h2 className="!text-2xl">{cardData?.income ?? 0}</h2>
+                                <span className="!text-md">{cardData?.currency ?? 'AU$'}</span>
+                                <span className="!text-2xl">{cardData?.income ?? 0}</span>
                             </div>
-                            <h1 className="!text-sm !mr-1 !-mt-1 !font-light">Income</h1>
+                            <span className="!text-sm !mr-1 !-mt-1 !font-light">Income</span>
                         </div>
                     </Flex>
                 </Box>

@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
-import { UserProvider } from './service/userContext.js';
+import { UserProvider } from './service/userContext';
+import { CurrentLedgerProvider } from './service/currentLedgerContext'
 import ProtectedRoute from './service/protectedRoute';
         
 import Login from './pages/Login';
@@ -15,41 +16,43 @@ import { Register } from './pages/Register.js';
 function App() {
     return (
         <UserProvider>
-            <Routes>
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/" element={
-                    <ProtectedRoute><Home /></ProtectedRoute>
-                } />
-                <Route path="/insights" element={
-                    <ProtectedRoute><Insights /></ProtectedRoute>
-                } />
-                <Route path="/accounts" element={
-                    <ProtectedRoute><Accounts /></ProtectedRoute>
-                } />
-                <Route path="/ledgers" element={
-                    <ProtectedRoute><Ledgers /></ProtectedRoute>
-                } />
-                <Route path="/budgets" element={
-                    <ProtectedRoute><Budget /></ProtectedRoute>
-                } />
-                <Route path="/achievements" element={
-                    <ProtectedRoute><Achievements /></ProtectedRoute>
-                } />
-                <Route path="/settings" element={
-                    <ProtectedRoute><Settings /></ProtectedRoute>
-                } />
-            
-                {/* Default: go to /login if no token, else home */}
-                <Route
-                    path="*"
-                    element={
-                    localStorage.getItem('token')
-                        ? <Navigate to="/" replace />
-                        : <Navigate to="/login" replace />
-                    }
-                />
-            </Routes>
+            <CurrentLedgerProvider>
+                <Routes>
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<Register />} />
+                    <Route path="/" element={
+                        <ProtectedRoute><Home /></ProtectedRoute>
+                    } />
+                    <Route path="/insights" element={
+                        <ProtectedRoute><Insights /></ProtectedRoute>
+                    } />
+                    <Route path="/accounts" element={
+                        <ProtectedRoute><Accounts /></ProtectedRoute>
+                    } />
+                    <Route path="/ledgers" element={
+                        <ProtectedRoute><Ledgers /></ProtectedRoute>
+                    } />
+                    <Route path="/budgets" element={
+                        <ProtectedRoute><Budget /></ProtectedRoute>
+                    } />
+                    <Route path="/achievements" element={
+                        <ProtectedRoute><Achievements /></ProtectedRoute>
+                    } />
+                    <Route path="/settings" element={
+                        <ProtectedRoute><Settings /></ProtectedRoute>
+                    } />
+                
+                    {/* Default: go to /login if no token, else home */}
+                    <Route
+                        path="*"
+                        element={
+                            localStorage.getItem('token')
+                            ? <Navigate to="/" replace />
+                            : <Navigate to="/login" replace />
+                        }
+                        />
+                </Routes>
+            </CurrentLedgerProvider>
         </UserProvider>
     )
 }

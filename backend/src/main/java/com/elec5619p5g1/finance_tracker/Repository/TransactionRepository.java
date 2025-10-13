@@ -35,7 +35,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     @Query("""
         SELECT t.transactionDate AS date, SUM(t.amount) AS totalSpent
         FROM Transaction t
-        WHERE t.ledger.id = :edgerId
+        WHERE t.ledger.id = :ledgerId
           AND t.type = com.elec5619p5g1.finance_tracker.Enum.TransactionType.EXPENSE
           AND t.transactionDate BETWEEN :startDate AND :endDate
         GROUP BY t.transactionDate

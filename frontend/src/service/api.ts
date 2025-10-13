@@ -5,6 +5,12 @@ export const userAPI = {
     const response = await apiClient.post('/auth/login', credentials);
     return response.data;
   },
+  
+  // Analytics
+  getWeeklyReport: async(ledgerId: number) => {
+    const response = await apiClient.get(`/analytics/barchart/${ledgerId}`);
+    return response.data;
+  },
 
   // Ledgers
 
