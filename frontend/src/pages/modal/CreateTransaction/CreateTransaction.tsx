@@ -225,12 +225,25 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
             } else {
                 try {
                     const data = await userAPI.getNewTransactionContext();
+                    
                     setExpenseCategoryOptions(createListCollection({ items: data.expenseCategoryOptions }));
                     setIncomeCategoryOptions(createListCollection({ items: data.incomeCategoryOptions }));
                     setLedgerOptions(createListCollection({ items: data.ledgerOptions }));
                     setAccountOptions(createListCollection({ items: data.accountOptions }));
                     setCurrencyOptions(createListCollection({ items: data.currencyOptions }));
-                    setDefaultLedger(data.ledgerOptions[0].value);
+                    
+                    const savedLedgerId = localStorage.getItem("currentLedgerId");
+                    let defaultLedgerId = data.ledgerOptions[0].value;
+
+                    if (savedLedgerId) {
+                        const foundLedger = data.ledgerOptions.find((l: any) => Number(l.value) === Number(savedLedgerId));
+                        if (foundLedger) {
+                            defaultLedgerId = foundLedger.value;
+                        }
+                    }
+
+                    setDefaultLedger(defaultLedgerId);
+
                     setDefaultAccount(data.accountOptions[0].value);
                     setDefaultCategory(data.expenseCategoryOptions[0].value);
                     setDefaultCurrency(data.currencyOptions[0].value);

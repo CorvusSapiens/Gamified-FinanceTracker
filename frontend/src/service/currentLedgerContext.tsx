@@ -3,18 +3,8 @@ import type { ReactNode } from 'react'
 import { userAPI } from '@/service/api'
 import { useUser } from './userContext'
 
-interface LedgerData {
-    id: number
-    name: string
-    expenseCategoryOptions: Array<{ value: string; label: string }>
-    incomeCategoryOptions: Array<{ value: string; label: string }>
-    accountOptions: Array<{ value: string; label: string }>
-    currencyOptions: Array<{ value: string; label: string }>
-}
-
 interface CurrentLedgerContextType {
     currentLedgerId: number | null
-    currentLedgerData: LedgerData | null
     setCurrentLedgerId: (id: number) => void
     clearCurrentLedger: () => void
     isLoading: boolean
@@ -25,7 +15,6 @@ const CurrentLedgerContext = createContext<CurrentLedgerContextType | undefined>
 export function CurrentLedgerProvider({ children }: { children: ReactNode }) {
     const { user, loading: userLoading } = useUser()
     const [currentLedgerId, setCurrentLedgerIdState] = useState<number | null>(null)
-    const [currentLedgerData, setCurrentLedgerData] = useState<LedgerData | null>(null)
     const [isLoading, setIsLoading] = useState(false)
 
     useEffect(() => {
@@ -36,7 +25,6 @@ export function CurrentLedgerProvider({ children }: { children: ReactNode }) {
 
             if (!user) {
                 setCurrentLedgerIdState(null)
-                setCurrentLedgerData(null)
                 setIsLoading(false)
                 return
             }
@@ -44,14 +32,12 @@ export function CurrentLedgerProvider({ children }: { children: ReactNode }) {
             setIsLoading(true)
             try {
                 const saved = localStorage.getItem("currentLedgerId")
-                let targetLedgerId: number | null = null
+                let targetLedgerId: number | null = saved ? Number(saved) : null
 
-                if (saved) {
-                    targetLedgerId = Number(saved)
-                } else {
+                if (!targetLedgerId) {
                     try {
                         const transactionOptions = await userAPI.getNewTransactionContext()
-                        if (transactionOptions.ledgerOptions && transactionOptions.ledgerOptions.length > 0) {
+                        if (transactionOptions.ledgerOptions?.length) {
                             targetLedgerId = Number(transactionOptions.ledgerOptions[0].value)
                             localStorage.setItem("currentLedgerId", targetLedgerId.toString())
                         }
@@ -64,7 +50,6 @@ export function CurrentLedgerProvider({ children }: { children: ReactNode }) {
 
                 if (targetLedgerId) {
                     setCurrentLedgerIdState(targetLedgerId)
-                    await loadLedgerData(targetLedgerId)
                 }
             } catch (error) {
                 console.error("Failed to initialize ledger:", error)
@@ -76,41 +61,19 @@ export function CurrentLedgerProvider({ children }: { children: ReactNode }) {
         initializeLedger()
     }, [user, userLoading]) 
 
-    const loadLedgerData = async (ledgerId: number) => {
-        try {
-            const data = await userAPI.getNewTransactionContext()
-            
-            const ledgerData: LedgerData = {
-                id: ledgerId,
-                name: data.ledgerOptions.find((option: any) => Number(option.value) === ledgerId)?.label || 'Unknown Ledger',
-                expenseCategoryOptions: data.expenseCategoryOptions || [],
-                incomeCategoryOptions: data.incomeCategoryOptions || [],
-                accountOptions: data.accountOptions || [],
-                currencyOptions: data.currencyOptions || []
-            }
-            
-            setCurrentLedgerData(ledgerData)
-        } catch (error) {
-            console.error("Failed to load ledger data:", error)
-        }
-    }
-
-    const setCurrentLedgerId = async (id: number) => {
+    const setCurrentLedgerId = (id: number) => {
         setCurrentLedgerIdState(id)
         localStorage.setItem("currentLedgerId", id.toString())
-        await loadLedgerData(id)
     }
 
     const clearCurrentLedger = () => {
         setCurrentLedgerIdState(null)
-        setCurrentLedgerData(null)
         localStorage.removeItem("currentLedgerId")
     }
 
     return (
         <CurrentLedgerContext.Provider value={{ 
             currentLedgerId, 
-            currentLedgerData, 
             setCurrentLedgerId, 
             clearCurrentLedger,
             isLoading 
