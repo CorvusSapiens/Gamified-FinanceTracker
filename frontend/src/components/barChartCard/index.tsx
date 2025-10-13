@@ -160,7 +160,7 @@ const BarChartCard = ({ report: propReport, color = "white", ledgerId }: BarChar
     const apiDayName = dayMapping[day];
     const existing = report.daily.find(d => d.day === apiDayName);
     return existing
-      ? { ...existing, day } // Use component day name for display
+      ? { ...existing, day }
       : { day, spent: 0, ratio: 0 }; 
   });
 
@@ -182,7 +182,9 @@ const BarChartCard = ({ report: propReport, color = "white", ledgerId }: BarChar
             <Card.Title flex="1">
               <Heading size="md">Overview</Heading>
             </Card.Title>
-            <Heading size="md">$ {report.dailyBudget}</Heading>
+            {showWeeklyFloat && (
+              <Heading size="md">$ {report.dailyBudget}</Heading>
+            )}
             {UpOrDown && (
               <Box display="flex" alignItems="center" mr="1" ml="4">
                 {React.createElement(UpOrDown, { size: 10 })}
