@@ -64,6 +64,9 @@ public class User {
     @OneToMany(mappedBy="user", cascade=CascadeType.ALL, fetch=FetchType.LAZY)
     private List<UserCategoryAvailability> categoryAvailabilities = new ArrayList<>();
 
+    @OneToMany(mappedBy="user", cascade=CascadeType.ALL, fetch=FetchType.LAZY)
+    private List<UserGoodsPurchase>  userGoodsPurchases = new ArrayList<>();
+
     public User() {}
 
     public User(String username, String email, String password){
