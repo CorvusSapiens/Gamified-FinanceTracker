@@ -1,13 +1,55 @@
 package com.elec5619p5g1.finance_tracker.Controllers;
 
+import com.elec5619p5g1.finance_tracker.DTO.Store.StoreGoodsDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Store.StoreInfoDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Store.StorePurchaseDTO;
+import com.elec5619p5g1.finance_tracker.Entity.Goods;
+import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
 import com.elec5619p5g1.finance_tracker.Services.StoreService;
+import com.elec5619p5g1.finance_tracker.Services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/store")
 public class StoreController {
     @Autowired
     private StoreService storeService;
+    @Autowired
+    private UserService userService;
+
+    @GetMapping
+    public ResponseEntity<StoreInfoDTO> getStoreGoods() {
+        long userId = SecurityUtils.getCurrentUserId();
+        try {
+            List<StoreGoodsDTO> goodsDTOS = storeService.getUserStoreGoodsList(userId);
+            long tokenBalance = userService.getUserTokenBalance(userId);
+            StoreInfoDTO storeInfoDTO = new StoreInfoDTO(goodsDTOS, tokenBalance);
+
+            return ResponseEntity.ok(storeInfoDTO);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @GetMapping("/purchase/{goodsId}")
+    public ResponseEntity<StorePurchaseDTO> getPurchaseGoods(@PathVariable long goodsId) {
+        long userId = SecurityUtils.getCurrentUserId();
+
+        try {
+            boolean purchased = storeService.purchaseGoods(userId, goodsId);
+            long newTokenBalance = userService.getUserTokenBalance(userId);
+            StorePurchaseDTO dto = new StorePurchaseDTO(newTokenBalance, purchased);
+
+            return ResponseEntity.ok(dto);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
+    }
 }
