@@ -11,6 +11,6 @@ public class StoreGoodsDTO {
     String title;
     String description;
     String imgurl;
-    int price;
+    long price;
     boolean purchased;
 }
