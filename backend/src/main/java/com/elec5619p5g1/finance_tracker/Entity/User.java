@@ -36,6 +36,7 @@ public class User {
     private String lastName;
     private LocalDate dateOfBirth;
     private Role role = Role.USER;
+    private long tokenBalance = 0;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;

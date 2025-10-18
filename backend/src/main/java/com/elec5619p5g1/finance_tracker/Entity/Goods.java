@@ -19,13 +19,13 @@ public class Goods {
 
     String title;
     String description;
-    int price;
+    long price;
     String previewImgSrc;
 
     @OneToMany(mappedBy="goods", fetch= FetchType.LAZY)
     private List<UserGoodsPurchase> userGoodsPurchases = new ArrayList<>();
 
-    public Goods(String title, String description, int price, String previewImgSrc) {
+    public Goods(String title, String description, long price, String previewImgSrc) {
         this.title = title;
         this.description = description;
         this.price = price;
