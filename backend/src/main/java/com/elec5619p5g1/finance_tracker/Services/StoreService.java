@@ -46,7 +46,7 @@ public class StoreService {
                     goods.getPreviewImgSrc(),
                     goods.getPrice(),
                     false);
-            if (userGoodsPurchaseRepository.findByGoodsIdAndUserId(goods.getId(), userId).isPresent()) {
+            if (hasPurchased(userId, goods.getId())) {
                 dto.setPurchased(true);
             }
 
@@ -59,28 +59,41 @@ public class StoreService {
     public boolean purchaseGoods(long userId, long goodsId) {
         User user = userService.findById(userId).orElseThrow();
         Goods goods = goodsRepository.findById(goodsId).orElseThrow();
+
+        if (user.getTokenBalance() < goods.getPrice()) {
+            return false;
+        }
+
+        if (hasPurchased(userId, goodsId)) {
+            return true;
+        }
+
         try {
             UserGoodsPurchase record = new UserGoodsPurchase(user, goods);
-
+            user.setTokenBalance(user.getTokenBalance() - goods.getPrice());
             userGoodsPurchaseRepository.save(record);
+            userService.setUserTokenBalance(userId, user.getTokenBalance() - goods.getPrice());
             return true;
         } catch (Exception e) {
             return false;
         }
     }
 
-    public boolean addGoods(String title, String description, String previewImgSrc, int price) {
+    public Goods addGoods(String title, String description, String previewImgSrc, long price) {
         Goods goods = new Goods(title, description, price, previewImgSrc);
 
-        try {
-            goodsRepository.save(goods);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+        return goodsRepository.save(goods);
     }
 
     public boolean removeGoods(long goodsId) {
         return goodsRepository.removeGoodsById(goodsId);
+    }
+
+    public boolean hasPurchased(long userId, long goodsId) {
+        if (userGoodsPurchaseRepository.findByGoodsIdAndUserId(goodsId, userId).isPresent()) {
+            return true;
+        }
+
+        return false;
     }
 }
