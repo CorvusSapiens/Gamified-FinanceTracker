@@ -189,21 +189,17 @@ export const opsAPI = {
     const response = await apiClient.get('/ops/allGoods');
     return response.data;
   }
-}
+};
 
-  // Achievements
-
+export const achievementAPI = {
   checkAchievementUnlocked: async(achievementId: number) => {
-    const response = await apiClient.get(`/achievements/check-unlocked/${achievementId}`, {
-    });
+    const response = await apiClient.get(`/achievements/check-unlocked/${achievementId}`);
     return response.data;
   },
 
   getAchievement: async(achievementId: number) => {
-    const response = await apiClient.get(`/achievements/${achievementId}`, {
-    });
+    const response = await apiClient.get(`/achievements/${achievementId}`);
     return response.data;
   }
-
 };
 
