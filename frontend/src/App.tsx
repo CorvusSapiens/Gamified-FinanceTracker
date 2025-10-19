@@ -13,10 +13,15 @@ import Achievements from './pages/Achievements';
 import Settings from './pages/Settings.js';
 import { Register } from './pages/Register.js';
 
+import { Toaster } from "@/components/ui/toaster"; // your toaster root component
+
+
 function App() {
     return (
         <UserProvider>
             <CurrentLedgerProvider>
+                <Toaster />
+
                 <Routes>
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />

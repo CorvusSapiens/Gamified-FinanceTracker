@@ -10,6 +10,7 @@ import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import com.elec5619p5g1.finance_tracker.Services.AchievementService;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -39,12 +40,16 @@ public class TransactionService {
     @Autowired
     private DataUtils dataUtils;
 
+    @Autowired
+    private AchievementService achievementService;
+
     public CreateTransactionDTO createTransaction(long userId, String name, Category category,
-                                                  Account account, TransactionType type,
-                                                  CurrencyType currency, BigDecimal amount,
-                                                  LocalDate date, Ledger ledger) {
+                                              Account account, TransactionType type,
+                                              CurrencyType currency, BigDecimal amount,
+                                              LocalDate date, Ledger ledger) {
         User user = userService.findById(userId).orElseThrow();
 
+        CreateTransactionDTO dto;
         try {
             Transaction transaction = new Transaction(
                     type,
@@ -57,10 +62,12 @@ public class TransactionService {
                     category,
                     account
             );
+
             transactionRepository.save(transaction);
             ledgerService.updateMoney(ledger, amount, type);
             accountService.updateMoney(account, amount, type);
-            CreateTransactionDTO dto = new CreateTransactionDTO(
+
+            dto = new CreateTransactionDTO(
                     userId,
                     transaction.getId(),
                     ledger.getId(),
@@ -71,11 +78,20 @@ public class TransactionService {
                     LocalDateTime.now()
             );
 
-            return dto;
         } catch (Exception e) {
-            throw new IllegalArgumentException("Invalid transaction arguments");
+            throw new IllegalArgumentException("Invalid transaction arguments", e);
         }
+
+        // achievement check
+        try {
+            achievementService.checkFirstTransaction(userId, true);
+        } catch (Exception ex) {
+            System.err.println("Achievement check failed: " + ex.getMessage());
+        }
+
+        return dto;
     }
+
     public TransactionLogDTO listTransactionLog(long userId, TransactionLogRequest transactionLogRequest) {
         LocalDate beginDate = transactionLogRequest.getBeginDate();
         LocalDate endDate = transactionLogRequest.getEndDate();
