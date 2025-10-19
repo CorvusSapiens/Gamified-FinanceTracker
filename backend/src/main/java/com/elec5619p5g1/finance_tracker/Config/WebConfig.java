@@ -10,7 +10,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Value("${file.upload.path:/var/www/uploads/}")
     String UPLOAD_ROOT_PATH;
 
-    @Value("{file.visit.path:/resources/}")
+    @Value("${file.visit.path:/resources/}")
     String VISIT_PATH;
 
     @Override

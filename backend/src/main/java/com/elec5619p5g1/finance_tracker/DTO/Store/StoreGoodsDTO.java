@@ -8,6 +8,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 public class StoreGoodsDTO {
+    long id;
     String title;
     String description;
     String imgurl;

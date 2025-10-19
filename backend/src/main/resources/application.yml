@@ -45,4 +45,4 @@ file:
   upload:
     path: ${FILE_UPLOAD_PATH:./uploads/}
   visit:
-    path: ${FILE_VISIT_PATH:./resources/}
+    path: ${FILE_VISIT_PATH:/resources/}

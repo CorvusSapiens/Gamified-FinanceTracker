@@ -7,4 +7,8 @@ import java.util.List;
 
 public interface GoodsRepository extends CrudRepository<Goods, Long> {
     boolean removeGoodsById(long goodsId);
+
+    List<Goods> findAllByOrderByCreatedAtDesc();
+    List<Goods> findAllByOrderByCreatedAtAsc();
+
 }

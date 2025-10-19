@@ -8,6 +8,7 @@ import lombok.Setter;
 @Getter
 @AllArgsConstructor
 public class StorePurchaseDTO {
+    long id;
     long tokenBalance;
     boolean purchased;
 }

@@ -2,6 +2,7 @@ package com.elec5619p5g1.finance_tracker.Services;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -16,9 +17,10 @@ public class FileService {
     @Value("${file.upload.path:/var/www/uploads/}")
     String UPLOAD_ROOT_PATH;
 
-    @Value("{file.visit.path:/resources/}")
+    @Value("${file.visit.path:/resources/}")
     String VISIT_PATH;
 
+    @Transactional
     public String saveFile(MultipartFile file, String subDirectoryName) throws IOException {
         if (file.isEmpty()) {
             throw new IOException("File is empty");
@@ -36,6 +38,6 @@ public class FileService {
         Path targetPath = Paths.get(path + newFileName);
         Files.write(targetPath, file.getBytes());
 
-        return VISIT_PATH + newFileName;
+        return VISIT_PATH + subDirectoryName + "/" + newFileName;
     }
 }

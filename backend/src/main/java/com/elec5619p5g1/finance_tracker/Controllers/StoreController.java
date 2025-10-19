@@ -28,7 +28,7 @@ public class StoreController {
     public ResponseEntity<StoreInfoDTO> getStoreGoods() {
         long userId = SecurityUtils.getCurrentUserId();
         try {
-            List<StoreGoodsDTO> goodsDTOS = storeService.getUserStoreGoodsList(userId);
+            List<StoreGoodsDTO> goodsDTOS = storeService.getUserStoreGoodsList(userId, storeService.getAllGoodsOldToNew());
             long tokenBalance = userService.getUserTokenBalance(userId);
             StoreInfoDTO storeInfoDTO = new StoreInfoDTO(goodsDTOS, tokenBalance);
 
@@ -39,13 +39,16 @@ public class StoreController {
     }
 
     @GetMapping("/purchase/{goodsId}")
-    public ResponseEntity<StorePurchaseDTO> getPurchaseGoods(@PathVariable long goodsId) {
+    public ResponseEntity<?> getPurchaseGoods(@PathVariable long goodsId) {
         long userId = SecurityUtils.getCurrentUserId();
+        if(storeService.hasPurchased(userId, goodsId)) {
+            return ResponseEntity.badRequest().body("User has already purchased this item");
+        }
 
         try {
             boolean purchased = storeService.purchaseGoods(userId, goodsId);
             long newTokenBalance = userService.getUserTokenBalance(userId);
-            StorePurchaseDTO dto = new StorePurchaseDTO(newTokenBalance, purchased);
+            StorePurchaseDTO dto = new StorePurchaseDTO(goodsId, newTokenBalance, purchased);
 
             return ResponseEntity.ok(dto);
         } catch (Exception e) {
