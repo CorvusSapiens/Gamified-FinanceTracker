@@ -4,6 +4,7 @@ import { Chart, useChart } from "@chakra-ui/charts";
 import { Cell, Pie, PieChart, Tooltip } from "recharts";
 import SpendingCategory from "./spendingCategory";
 import { useState, useEffect, useMemo } from "react";
+import dayjs from "dayjs";
 
 type SpendingPiechartProps = {
   color?: "white" | "grey";
@@ -60,8 +61,8 @@ const SpendingPiechart = ({ color = "white", startDate, endDate }: SpendingPiech
     async function fetchSpending() {
       const start = startDate || new Date();
       const end = endDate || new Date();
-      const startStr = start.toISOString().split("T")[0]; // yyyy-MM-dd
-      const endStr = end.toISOString().split("T")[0];     // yyyy-MM-dd
+      const startStr = dayjs(start).format("YYYY-MM-DD"); // yyyy-MM-dd
+      const endStr = dayjs(end).format("YYYY-MM-DD");     // yyyy-MM-dd
 
       try {
         const res = await fetch(

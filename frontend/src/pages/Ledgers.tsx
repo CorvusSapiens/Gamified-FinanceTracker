@@ -42,7 +42,7 @@ const Ledgers = () => {
         categories: ["Food", "Delivery", "Gym"],
         note: "Consider reviewing your upcoming expenses and see where you can save.",
         onSave: (newMonthly: number, newDaily: number) => {
-        console.log("Budget updated:", { newMonthly, newDaily });
+        // console.log("Budget updated:", { newMonthly, newDaily });
         }
     };
 
@@ -56,7 +56,7 @@ const Ledgers = () => {
     ];
 
     const handleBudgetSave = (index: number, newBudget: number) => {
-        console.log("Category budget updated:", { index, newBudget });
+        // console.log("Category budget updated:", { index, newBudget });
     };
 
     const [items, setItems] = useState<Transaction[]>([]);

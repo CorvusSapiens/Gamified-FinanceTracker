@@ -82,7 +82,10 @@ export const Login = () => {
           </Card.Footer>
           <Card.Footer>
             <Button w="full" type="button" 
-            onClick={() => { navigate('/register'); console.log('Navigating to register'); }}>Register</Button>
+            onClick={() => { 
+              navigate('/register'); 
+              // console.log('Navigating to register'); 
+            }}>Register</Button>
           </Card.Footer>
         </Card.Root>
       </form>

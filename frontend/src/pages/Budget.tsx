@@ -44,7 +44,7 @@ const Budget = () => {
   const fetchLedgerList = async () => {
     const data = await userAPI.getLedgerList();
     setLedgers(data.ledgersList);
-    console.log("ledgerList response:", data);
+    // console.log("ledgerList response:", data);
     if (data.ledgersList.length > 0) {
       setSelectedLedger(data.ledgersList[0].id);
     }
@@ -80,7 +80,7 @@ const Budget = () => {
       fetchBudgetData(selectedLedger);
     }
   }, [selectedLedger]);
-  console.log("Selected Ledger:", selectedLedger);
+  // console.log("Selected Ledger:", selectedLedger);
 
   const handleSaveOverview = async (newMonthly: number) => {
     if (!selectedLedger) return;

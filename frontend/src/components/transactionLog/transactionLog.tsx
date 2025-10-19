@@ -21,7 +21,7 @@ export function formatLocalDate(date: Date): string {
 
 export function toUiTransactions(dto: any): Transaction[] {
   const list = dto?.transactions ?? [];
-  console.log(list)
+  // console.log(list)
   return list.map((t: any, index: number) => ({
     id: t.id ?? `transaction-${index}`, // Fallback to index-based key if id is undefined
     type: String(t.category.name),                             

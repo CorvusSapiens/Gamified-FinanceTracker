@@ -5,12 +5,14 @@ import CreateTransactionForm from './CreateTransaction';
 import { userAPI } from '@/service/api';
 import { useContext } from 'react';
 import { TransactionsContext } from '@/pages/Home';
+import dayjs from "dayjs";
 import showAchievementToast from '@/components/achievement/achivementToast';
 
 const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen: React.Dispatch<React.SetStateAction<boolean>>}) => {
     const methods = useForm({mode: "all"});
     const [showSubmitButton, setShowSubmitButton] = useState(false);
     const ctx = useContext(TransactionsContext)?.fetchTransactionList;
+    // console.log(dayjs().format("YYYY-MM-DDTHH:mm:ss"))
 
     const handleSubmit = async (data: any) => {
         
@@ -22,15 +24,15 @@ const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsO
             amount: data.amount,
             currency: data.currency,
             category: data.category,
-            date: data.date ? data.date.toISOString().split("T")[0] : null,
+            date: data.date ? dayjs(data.date).format("YYYY-MM-DD") : dayjs().format("YYYY-MM-DD"),
             interval: data.interval,
             unit: data.unit,
             recurrent: data.isRecurrent !== undefined ? data.isRecurrent : false,
             hasEndDate: data.hasEndDate !== undefined ? data.hasEndDate : false,
-            recurStartDate: data.recurStartDate ? data.recurStartDate.toISOString().split("T")[0] : null,
-            recurEndDate: data.recurEndDate ? data.recurEndDate.toISOString().split("T")[0] : null
+            recurStartDate: data.recurStartDate ? dayjs(data.recurStartDate).format("YYYY-MM-DD") : null,
+            recurEndDate: data.recurEndDate ? dayjs(data.recurEndDate).format("YYYY-MM-DD") : null
         }
-        console.log(requestBody);
+        // console.log(requestBody);
 
         // Check if achievement 1 is unlocked
         let unlocked = false;

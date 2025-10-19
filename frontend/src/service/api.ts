@@ -105,7 +105,7 @@ export const userAPI = {
     type: String, account: String, amount: String,
     currency: String, category: String, date: String,
     interval: String, unit: String, recurrent: boolean,
-    hasEndDate: boolean, recurStartDate: String, recurEndDate: String
+    hasEndDate: boolean, recurStartDate: string | null, recurEndDate: string | null
   }) => {
     const response = await apiClient.post('/transaction/create', credentials);
     return response.data;
