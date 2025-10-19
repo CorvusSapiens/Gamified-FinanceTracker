@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Stack } from "@chakra-ui/react";
-import AppLayout from "../components/pageLayout";
+// import AppLayout from "../components/pageLayout";
 import CreateCategoryBudgetDialog from "./modal/CreateBudget/CreateCategoryBudgetDialog";
 import Overview from "@/components/budget/budgetOverview";
 import BudgetCard from "@/components/budget/budgetCard";
 import { userAPI } from "@/service/api";
 import LedgerSelectButton from "@/components/ledgersList/LedgerSelectButton";
-
+import { createPortal } from "react-dom";
+import { useOutletContext } from "react-router-dom";
+import type { LayoutOutletContext } from "@/components/pageLayout";
 
 
 interface BudgetOverview {
@@ -99,48 +101,66 @@ const Budget = () => {
     }
   };
 
+  const { headerHost, middleHost, rightHost } = useOutletContext<LayoutOutletContext>();
+  const middleTitle="Budgets"
+  const middleSubtitle="Get an overview of your budgets and spending goals here."
+
+  const MiddleNode = (
+    <Stack spaceY={4}>
+      {overview && (
+        <>
+          <Overview
+            spent={overview.spent}
+            left={overview.left}
+            monthly={overview.monthly}
+            daily={overview.daily}
+            percentUsed={overview.percentUsed}
+            categories={overview.categories}
+            note="Consider reviewing your upcoming expenses and see where you can save."
+            onSave={handleSaveOverview}
+          />
+          <BudgetCard
+            items={categories}
+            onSave={handleSaveCategory}
+          />
+        </>
+      )}
+    </Stack>
+  );
+
+  const RightNode = (
+    <Stack spaceY={4}>{}</Stack>
+  );
+
+  const HeaderNode = (
+    <>
+      <div>
+        <h1 style={{
+          marginBottom: 4,
+          fontSize: "44px",
+          fontFamily: '"Abril Fatface", serif',
+          color: "var(--text-primary, #404040)"
+        }}>
+          {middleTitle}
+        </h1>
+        <p style={{
+          marginLeft: 4,
+          fontFamily: '"Readex Pro", sans-serif',
+          fontSize: 16,
+          fontWeight: 400,
+          color: "#AEAEAE"
+        }}>
+          {middleSubtitle}
+        </p>
+      </div>
+    </>
+  );
+
   return (
     <>
-      <AppLayout
-
-        middleTitle="Budgets"
-        middleSubtitle="Get an overview of your budgets and spending goals here."
-        OtherComponents={
-          <LedgerSelectButton
-            ledgers={ledgers}
-            selectedLedger={selectedLedger}
-            onSelectLedger={setSelectedLedger}
-          />
-        }
-        onAddClick={() => setOpenNewBudgetDialog(true)}
-        middle={
-          <Stack spaceY={4}>
-
-            {overview && (
-              <>
-
-                <Overview
-                  spent={overview.spent}
-                  left={overview.left}
-                  monthly={overview.monthly}
-                  daily={overview.daily}
-                  percentUsed={overview.percentUsed}
-                  categories={overview.categories}
-                  note="Consider reviewing your upcoming expenses and see where you can save."
-                  onSave={handleSaveOverview}
-                />
-
-
-                <BudgetCard
-                  items={categories}
-                  onSave={handleSaveCategory}
-                />
-              </>
-            )}
-          </Stack>
-        }
-        right={<Stack spaceY={4}>{}</Stack>}
-      />
+      {headerHost && createPortal(HeaderNode, headerHost)}
+      {middleHost && createPortal(MiddleNode, middleHost)}
+      {rightHost  && createPortal(RightNode,  rightHost)}
       <CreateCategoryBudgetDialog isOpen={openNewBudgetDialog} onClose={() => setOpenNewBudgetDialog(false)} ledgerId={selectedLedger} onSuccess={()=> fetchBudgetData(selectedLedger!)} />
     </>
   );

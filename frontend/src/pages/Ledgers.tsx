@@ -1,5 +1,5 @@
 import { Stack } from "@chakra-ui/react";
-import AppLayout from "../components/pageLayout";
+// import AppLayout from "../components/pageLayout";
 import CreateLedgerDialog from "./modal/CreateLedger/CreateLedgerDialog";
 import { createContext, useEffect, useState } from "react"
 import type { LedgerListItem } from "@/components/ledgersList/LedgersCard";
@@ -10,6 +10,9 @@ import type { LedgersInvitationListItemData } from "@/components/ledgersInvitati
 import OverviewCard from "@/components/budget/budgetOverview";
 import BudgetCard from "@/components/budget/budgetCard";
 import TransactionTable, { type Transaction, formatLocalDate, toUiTransactions } from "@/components/transactionLog/transactionLog";
+import { createPortal } from "react-dom";
+import { useOutletContext } from "react-router-dom";
+import type { LayoutOutletContext } from "@/components/pageLayout";
 
 interface LedgersContextType {                                                              
     fetchLedgerList: () => Promise<void>;
@@ -99,28 +102,55 @@ const Ledgers = () => {
         fetchLedgerList();
     }, [])
 
+    const { headerHost, middleHost, rightHost } = useOutletContext<LayoutOutletContext>();
+    const middleTitle="Ledgers"
+    const middleSubtitle="Get an overview of your ledgers and manage sharing here."
+
+    const MiddleNode = (
+        <Stack spaceY={4}>
+            <LedgerList data={ledgerList} />
+        </Stack>
+    );
+
+    const RightNode = (
+        <Stack spaceY={4}>
+            <OverviewCard {...overviewData} />
+            <BudgetCard items={budgetItems} onSave={handleBudgetSave} />
+            <TransactionTable items={items}/>
+        </Stack>
+    );
+
+    const HeaderNode = (
+        <>
+        <div>
+            <h1 style={{
+            marginBottom: 4,
+            fontSize: "44px",
+            fontFamily: '"Abril Fatface", serif',
+            color: "var(--text-primary, #404040)"
+            }}>
+            {middleTitle}
+            </h1>
+            <p style={{
+            marginLeft: 4,
+            fontFamily: '"Readex Pro", sans-serif',
+            fontSize: 16,
+            fontWeight: 400,
+            color: "#AEAEAE"
+            }}>
+            {middleSubtitle}
+            </p>
+        </div>
+        </>
+    );
+
     return (
         <LedgersContext.Provider value={contextValue}>
             <CreateLedgerDialog isOpen={openNewLedgerDialog} setIsOpen={setOpenNewLedgerDialog} />
             <TransactionsContext.Provider value={{fetchTransactionList}}>
-                <AppLayout
-                    middleTitle="Ledgers"
-                    middleSubtitle="Get an overview of your ledgers and manage sharing here."
-                    OtherComponents={<LedgersInvitationButton />}
-                    onAddClick={() => setOpenNewLedgerDialog(true)}
-                    middle={
-                        <Stack spaceY={4}>
-                            <LedgerList data={ledgerList} />
-                        </Stack>
-                    }
-                    right={
-                        <Stack spaceY={4}>
-                            <OverviewCard {...overviewData} />
-                            <BudgetCard items={budgetItems} onSave={handleBudgetSave} />
-                            <TransactionTable items={items}/>
-                        </Stack>
-                    }
-                />
+                {headerHost && createPortal(HeaderNode, headerHost)}
+                {middleHost && createPortal(MiddleNode, middleHost)}
+                {rightHost  && createPortal(RightNode,  rightHost)}
             </TransactionsContext.Provider>
         </LedgersContext.Provider>
     );

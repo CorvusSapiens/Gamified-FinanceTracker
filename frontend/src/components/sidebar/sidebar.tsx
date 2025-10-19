@@ -55,7 +55,8 @@ interface SideBarProps {
     testMode?: boolean;
     catEvent?: void;
     props?: React.ReactNode;
-    showCat?: boolean; 
+    showCat?: boolean;
+    hasTheme?: boolean;
 }
 
 const SideBar = ({
@@ -68,16 +69,25 @@ const SideBar = ({
     const [currentPath, setCurrentPath] = useState('/');
 
     return (
-        <div className={`${className? className : ''} h-full flex flex-col justify-between`}>
-            <div id='top' className='w-full h-fit flex flex-col gap-4'>
+        <div className={`${className? className : ''} h-full grid grid-rows-[0.7fr_0.3fr]`}>
+            <div id='top' className="w-full grid auto-rows-[1fr] gap-3 px-2">
+                {/* <div> LOGO </div> */}
                 {
                     MainItems.map((item, index) => (
-                        <MenuItem key={index} item={{ text: item.title, icon: item.icon, link: item.link }} testMode={testMode} onNavigate={testMode ? ()=>setCurrentPath(item.link) : undefined} currentPath={testMode ? currentPath : undefined}/>
+                        <div key={item.link ?? index} className="min-h-0">
+                            <MenuItem
+                            idx={index}
+                            item={{ text: item.title, icon: item.icon, link: item.link }}
+                            testMode={testMode}
+                            onNavigate={testMode ? () => setCurrentPath(item.link) : undefined}
+                            currentPath={testMode ? currentPath : undefined}
+                            />
+                        </div>
                     ))
                 }
             </div>
 
-            <div id='bottom' className='w-full h-fit flex flex-col gap-4'>
+            <div id='bottom' className="w-full grid gap-4 px-2">
                 {showCat && <NewTransactionButton />}  
                 {
                     // MiscItems.map((item, index) => (

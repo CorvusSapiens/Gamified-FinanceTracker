@@ -156,5 +156,10 @@ export const userAPI = {
     return response.data;
   },
 
+  // Settings
+  getTheme: async () => {
+    const response = await apiClient.get('/settings/themes');
+    return response.data;
+  },
   
 };
