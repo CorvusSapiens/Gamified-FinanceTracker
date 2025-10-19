@@ -28,7 +28,7 @@ import { userAPI } from "@/service/api";
 
 interface AppLayoutProps {
     middle: React.ReactNode;
-    right: React.ReactNode;
+    right?: React.ReactNode;
     middleTitle?: string;
     middleSubtitle?: string;
     OtherComponents?: React.ReactNode;
@@ -239,7 +239,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({OtherComponents, onAddClick}) => {
     }
 
 
-    return (
+return (
         <ThemesContext.Provider value={themeContextValue}>
             <Flex minH="100vh">
             {/* Sidebar */}
@@ -256,7 +256,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({OtherComponents, onAddClick}) => {
                 bgPos={ themed(`${sidebarPosX} center`) }
                 ref={sidebarRef}
             >
-                <SideBar hasTheme={hasTheme}/>
+                <SideBar hasTheme={hasTheme} showCat={localStorage.getItem("role") == "USER"}/>
             </Box>
 
             {/* Middle */}

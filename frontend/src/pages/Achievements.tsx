@@ -5,6 +5,7 @@ import AchievementCard from "@/components/achievement/achivementCard";
 import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
+import Store from "@/components/store/Store";
 
 const Achievements = () => {
     const { headerHost, middleHost, rightHost } = useOutletContext<LayoutOutletContext>();
@@ -36,7 +37,7 @@ const Achievements = () => {
 
     const RightNode = (
         <Stack spaceY={4}>
-
+            <Store />
         </Stack>
     );
 
