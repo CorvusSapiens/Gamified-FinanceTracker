@@ -12,6 +12,8 @@ import Budget from './pages/Budget'
 import Achievements from './pages/Achievements';
 import Settings from './pages/Settings.js';
 import { Register } from './pages/Register.js';
+import StoreManagement from './pages/ops/StoreManagement.js';
+import Unauthorised from './pages/Unauthorised.js';
 
 function App() {
     return (
@@ -40,6 +42,17 @@ function App() {
                     } />
                     <Route path="/settings" element={
                         <ProtectedRoute><Settings /></ProtectedRoute>
+                    } />
+                    <Route path="/unauthorised" element={
+                        <ProtectedRoute><Unauthorised /></ProtectedRoute>
+                    } />
+
+                    {/* Ops Routes */}
+                    
+                    <Route path="/store-ops" element={
+                        <ProtectedRoute requiredRole={["ADMIN"]}>
+                            <StoreManagement />
+                        </ProtectedRoute>
                     } />
                 
                     {/* Default: go to /login if no token, else home */}
