@@ -157,11 +157,13 @@ export const userAPI = {
     );
     return response.data;
   },
+  
+    
+  // Shop
   getAllGoods: async() => {
     const response = await apiClient.get('/store');
     return response.data;
   },
-
   purchaseGoods: async(goodsId: number) => {
     const response = await apiClient.get('/store/purchase/' + goodsId);
     return response.data;
@@ -188,3 +190,20 @@ export const opsAPI = {
     return response.data;
   }
 }
+
+  // Achievements
+
+  checkAchievementUnlocked: async(achievementId: number) => {
+    const response = await apiClient.get(`/achievements/check-unlocked/${achievementId}`, {
+    });
+    return response.data;
+  },
+
+  getAchievement: async(achievementId: number) => {
+    const response = await apiClient.get(`/achievements/${achievementId}`, {
+    });
+    return response.data;
+  }
+
+};
+
