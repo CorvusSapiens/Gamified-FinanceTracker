@@ -18,7 +18,7 @@ const Settings = () => {
             <Button onClick={() => signout()}>
                 Sign out
             </Button>
-        } right={<></>}/>
+        }/>
     )
 }
 
