@@ -256,7 +256,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({OtherComponents, onAddClick}) => {
                 bgPos={ themed(`${sidebarPosX} center`) }
                 ref={sidebarRef}
             >
-                <SideBar hasTheme={hasTheme}/>
+                <SideBar hasTheme={hasTheme}  showCat={localStorage.getItem("role") == "USER"}/>
             </Box>
 
             {/* Middle */}
