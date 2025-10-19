@@ -2,10 +2,36 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import Goods from './Goods';
 import type { GoodsDetail } from './Goods'
+import { StoreContext } from './Store';
+
+const contextValue = {
+  token: 50,
+  setToken: ()=>{}
+}
+
+const Wrapper = ({children}:{children:React.ReactNode})=>{
+  return(
+    <StoreContext value={contextValue}>
+      {children}
+    </StoreContext>
+  )
+}
 
 const meta = {
   component: Goods,
-} satisfies Meta<typeof Goods>;
+  parameters: {
+    layout: "centered"
+  },
+  decorators:[
+    (Story, context) => {
+      return(
+        <Wrapper>
+          <Story {...context} />
+        </Wrapper>
+      )
+    }
+  ]
+}
 
 export default meta;
 
@@ -29,6 +55,7 @@ const purchasedMock: GoodsDetail = {
 export const Default: Story = {
   args: {
     detail: mock,
+    isMockMode: true,
     className: "w-50"
   }
 };
@@ -36,8 +63,16 @@ export const Default: Story = {
 export const Purchased: Story = {
   args: {
     detail: purchasedMock,
+    isMockMode: true,
     className: "w-50"
   }
 };
 
-export { mock }
+export const Ops: Story = {
+  args: {
+    detail: mock,
+    className: "w-50",
+    isMockMode: true,
+    isOpsMode: true
+  }
+};

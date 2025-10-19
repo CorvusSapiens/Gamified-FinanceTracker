@@ -1,12 +1,44 @@
 import { Grid, Heading } from "@chakra-ui/react";
 import Token from "./Token";
 import Goods from "./Goods";
-import { mock } from "./Goods.stories";
+import type { GoodsDetail } from "./Goods";
+import { createContext, useEffect, useState } from "react";
+import { userAPI } from "@/service/api";
+
+interface StoreContextType {
+    token: number,
+    setToken: React.Dispatch<React.SetStateAction<number>>
+}
+
+export const StoreContext = createContext<StoreContextType | undefined>(
+    {
+        token: 0,
+        setToken: () => {}
+    }
+);
 
 const Store = () => {
+    const [storeInfo, setStoreInfo] = useState<{tokenBalance:number, storeGoods: GoodsDetail[]}>();
+    const [token, setToken] = useState(0);
+
+    const fetchGoodsList = async () => {
+        const data = await userAPI.getAllGoods();
+        setStoreInfo(data);
+        setToken(data.tokenBalance ?? 0);
+    }
+
+    useEffect(() => {
+        fetchGoodsList();
+    }, [])
+
+    const contextValue = {
+        token,
+        setToken,
+    }
 
     return (
-        <div className="flex flex-col w-full h-full gap-10">
+        <StoreContext value={contextValue}>
+            <div className="flex flex-col w-full h-full gap-10">
             <div className="flex justify-between">
                 <Heading
                     mb={1}
@@ -16,12 +48,23 @@ const Store = () => {
                 >
                     Store
                 </Heading>
-                <Token value={20} />
+                <Token value={token} />
             </div>
-            <Grid templateColumns={"repeat(2, 1fr)"} gap={5}>
-                <Goods detail={mock} />
+            <Grid templateColumns={{
+                base: "repeat(1, 1fr)",
+                sm: "repeat(1, 1fr)",
+                lg: "repeat(2, 1fr)",
+                "2xl": "repeat(3, 1fr)"
+            }}>
+                {
+                    storeInfo &&
+                    storeInfo?.storeGoods.map((item, index) => (
+                        <Goods detail={item} key={item.id} />
+                    ))
+                }
             </Grid>
         </div>
+        </StoreContext>
     )
 }
 
