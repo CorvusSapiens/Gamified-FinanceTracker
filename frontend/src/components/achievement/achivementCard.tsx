@@ -11,8 +11,8 @@ type AchievementCardProps = {
 const AchievementCard: React.FC<AchievementCardProps> = ({ icon, title, description }) => (
   <Card.Root flexDirection="row" 
   size="sm" 
-  borderRadius="xl" 
-  boxShadow="md"  
+  // borderRadius="xl" 
+  // boxShadow="md"  
   bg="white" 
   p={4}
   width="100%"

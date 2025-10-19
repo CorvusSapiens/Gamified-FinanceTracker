@@ -281,6 +281,7 @@ return (
                 justify="space-between"
                 position="sticky"
                 top="0"
+                bg="#F2F2F2"
                 bgImage={ themed(`url(${sidebarBg})`) }
                 bgRepeat={ themed("no-repeat") }
                 bgSize={ themed("auto") }

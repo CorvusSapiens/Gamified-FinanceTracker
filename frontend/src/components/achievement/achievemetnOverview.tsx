@@ -13,7 +13,7 @@ const AchievementOverview: React.FC = () => {
   const remaining = nextLevelXP - currentXP;
 
   return (
-    <Card.Root size="sm" borderRadius="xl" boxShadow="md"  bg="white" p={4}>
+    <Card.Root size="sm" bg="white" p={4}>
       <Card.Header>
             <Text fontSize="1xl" fontWeight="bold" color="black">👑 Level {level}</Text>
             <Text fontSize="sm" color="gray.500"> {remaining} XP to next level </Text>
