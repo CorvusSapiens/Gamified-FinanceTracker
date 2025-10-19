@@ -13,7 +13,7 @@ const ProtectedRoute = ({ children, requiredRole }: ProtectedRouteProps) => {
 
     const userRole = localStorage.getItem('role') ?? '';
     if (requiredRole && !requiredRole.includes(userRole)){
-        return <Navigate to='/login' />;
+        return <Navigate to='/unauthorised' />;
     }
 
     return children;

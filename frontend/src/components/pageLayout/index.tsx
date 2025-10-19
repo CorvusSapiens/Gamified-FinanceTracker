@@ -21,7 +21,7 @@ import "./style.css";
 
 interface AppLayoutProps {
     middle: React.ReactNode;
-    right: React.ReactNode;
+    right?: React.ReactNode;
     middleTitle?: string;
     middleSubtitle?: string;
     OtherComponents?: React.ReactNode;
@@ -82,7 +82,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                     </Drawer.Root>
 
                     {/* Right Button */}
-                    <Drawer.Root size="xl">
+                    {right && (<Drawer.Root size="xl">
                         <Drawer.Trigger asChild>
                             <IconButton
                                 aria-label="right panel"
@@ -113,7 +113,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                                 </Drawer.Content>
                             </Drawer.Positioner>
                         </Portal>
-                    </Drawer.Root>
+                    </Drawer.Root>)}
                 </Flex>
 
                 {/* Middle */}
@@ -175,11 +175,11 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                     </Flex>
                     {middle}
                     <div>
-                        <NewTransactionButton
+                        {localStorage.getItem("role") == "USER" && (<NewTransactionButton
                             classNameAll="fixed bottom-0 right-4/11 w-[200px] h-[200px]"
                             classNameCat="bottom-[6vh] left-11/17 -translate-x-11/17"
                             classNamePen="bottom-[4vh] left-10/17 -translate-x-10/17"
-                        />
+                        />)}
                     </div>
                 </Box>
             </Flex>
@@ -190,89 +190,96 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         <Flex minH="100vh">
             {/* Sidebar */}
             <Box
-                flex="0.35"
+
                 bg="white"
                 p={4}
                 position="
                 sticky"
                 top={0}
                 h="100vh"
+                w="300px"
             >
-                <SideBar />
+                <SideBar showCat={localStorage.getItem("role") == "USER"}/>
             </Box>
-
-            {/* Middle */}
-            <Box
-                flex="1"
-                bg="#F2F2F2"
-                px={6}
-                pt={0}
-                h="100vh"
-                overflowY="auto"
-                className="hide-scrollbar"
-            >
-                {/* Header */}
-                <Flex
-                    align="center"
-                    justify="space-between"
-                    position="sticky"
-                    top="0"
+            <Flex w="full">
+                {/* Middle */}
+                <Box
+                    flex={1}
                     bg="#F2F2F2"
-                    zIndex={10}
-                    pt={37}
-                    pb={4}
-                    mb={0}
+                    px={6}
+                    pt={0}
+                    h="100vh"
+                    overflowY="auto"
+                    className="hide-scrollbar"
                 >
-                    <Box>
-                        {middleTitle && (
-                            <Heading
-                                mb={1}
-                                fontSize="44px"
-                                fontFamily='"Abril Fatface", serif'
-                                color="var(--text-primary, #404040)"
-                            >
-                                {middleTitle}
-                            </Heading>
-                        )}
-                        {middleSubtitle && (
-                            <Text
-                                ml={1}
-                                fontFamily='"Readex Pro", sans-serif'
-                                fontSize="16px"
-                                fontWeight="400"
-                                fontStyle="normal"
-                                color="#AEAEAE"
-                            >
-                                {middleSubtitle}
-                            </Text>
-                        )}
-                    </Box>
+                    {/* Header */}
+                    <Flex
+                        align="center"
+                        justify="space-between"
+                        position="sticky"
+                        top="0"
+                        bg="#F2F2F2"
+                        zIndex={10}
+                        pt={37}
+                        pb={4}
+                        mb={0}
+                    >
+                        <Box>
+                            {middleTitle && (
+                                <Heading
+                                    mb={1}
+                                    fontSize="44px"
+                                    fontFamily='"Abril Fatface", serif'
+                                    color="var(--text-primary, #404040)"
+                                >
+                                    {middleTitle}
+                                </Heading>
+                            )}
+                            {middleSubtitle && (
+                                <Text
+                                    ml={1}
+                                    fontFamily='"Readex Pro", sans-serif'
+                                    fontSize="16px"
+                                    fontWeight="400"
+                                    fontStyle="normal"
+                                    color="#AEAEAE"
+                                >
+                                    {middleSubtitle}
+                                </Text>
+                            )}
+                        </Box>
 
-                    <HStack>
-                        {OtherComponents}
-                        {/* Add button */}
-                        {onAddClick && (
-                            <IconButton
-                                aria-label="add action"
-                                variant="ghost"
-                                onClick={onAddClick}
-                                rounded="full"
-                                size="2xl"
-                                _hover={{ bg: "transparent" }}
-                            >
-                                <IoMdAddCircle />
-                            </IconButton>
-                        )}
-                    </HStack>
+                        <HStack>
+                            {OtherComponents}
+                            {/* Add button */}
+                            {onAddClick && (
+                                <IconButton
+                                    aria-label="add action"
+                                    variant="ghost"
+                                    onClick={onAddClick}
+                                    rounded="full"
+                                    size="2xl"
+                                    _hover={{ bg: "transparent" }}
+                                >
+                                    <IoMdAddCircle />
+                                </IconButton>
+                            )}
+                        </HStack>
 
-                </Flex>
-                {middle}
-            </Box>
+                    </Flex>
+                    {middle}
+                </Box>
 
-            {/* Right */}
-            <Box flex="0.77" bg="white" p={6} h="100vh" overflowY="auto" className="hide-scrollbar">
-                {right}
-            </Box>
+                {/* Right */}
+                {
+                    right && (
+                        <Box flex="1" bg="white" p={6} h="100vh" overflowY="auto" className="hide-scrollbar">
+                            {right}
+                        </Box>
+                    )
+                }
+            </Flex>
+
         </Flex>
     )
 }
