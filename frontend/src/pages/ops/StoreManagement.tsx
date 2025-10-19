@@ -18,7 +18,7 @@ export const StoreManagementContext = createContext<StoreManagementContextType |
 const StoreManagement = () => {
     const [goodsList, setGoodsList] = useState<GoodsDetail[]>();
     const [dialogOpen, setDialogOpen] = useState<boolean>(false);
-    const { headerHost, middleHost, rightHost } = useOutletContext<LayoutOutletContext>();
+    const { headerHost, middleHost } = useOutletContext<LayoutOutletContext>();
 
     const fetchGoodsList = async () => {
         const data = await opsAPI.getAllGoods();

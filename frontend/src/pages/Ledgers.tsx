@@ -104,8 +104,6 @@ const Ledgers = () => {
     }, [])
 
     const { headerHost, middleHost, rightHost, setRightVisible } = useOutletContext<LayoutOutletContext>();
-    const middleTitle="Ledgers"
-    const middleSubtitle="Get an overview of your ledgers and manage sharing here."
 
     const MiddleNode = (
         <Stack spaceY={4}>

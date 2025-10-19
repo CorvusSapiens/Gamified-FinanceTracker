@@ -60,11 +60,13 @@ function App() {
 
                     {/* Ops Routes */}
                     
-                    <Route path="/store-ops" element={
+                    <Route element={
                         <ProtectedRoute requiredRole={["ADMIN"]}>
-                            <StoreManagement />
+                            <AppLayout />
                         </ProtectedRoute>
-                    } />
+                    }>
+                        <Route path="/store-ops" element={<StoreManagement />} />
+                    </Route>
                 
                     {/* Default: go to /login if no token, else home */}
                     <Route

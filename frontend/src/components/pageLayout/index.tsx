@@ -27,7 +27,7 @@ import { background } from "storybook/internal/theming";
 import { userAPI } from "@/service/api";
 
 interface AppLayoutProps {
-    middle: React.ReactNode;
+    middle?: React.ReactNode;
     right?: React.ReactNode;
     middleTitle?: string;
     middleSubtitle?: string;
@@ -60,7 +60,7 @@ interface ThemesContextType {
 };
 export const ThemesContext = createContext<ThemesContextType | undefined>(undefined);
 
-const AppLayout: React.FC<AppLayoutProps> = ({ OtherComponents, onAddClick }) => {
+const AppLayout: React.FC<AppLayoutProps> = () => {
     const [isRightVisible, setRightVisible] = useState(false);
     const isMobile = useIsMobile(900);
 

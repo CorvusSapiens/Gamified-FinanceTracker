@@ -80,7 +80,7 @@ const SideBar = ({
 
     return (
         <div className={`${className? className : ''} h-full grid grid-rows-[0.7fr_0.3fr]`}>
-            <div id='top' className="w-full grid auto-rows-[1fr] gap-3 px-2">
+            <div id='top' className={`w-full ${localStorage.getItem("role") == "ADMIN" ? 'flex flex-col' : 'grid auto-rows-[1fr]'} gap-3 px-2`}>
                 {/* <div> LOGO </div> */}
                 {
                     localStorage.getItem('role') == 'USER' ?
@@ -96,7 +96,7 @@ const SideBar = ({
                         </div>
                     )) :
                     OpsItems.map((item, index) => (
-                        <div key={item.link ?? index} className="min-h-0">
+                        <div key={item.link ?? index} className="h-18">
                         <MenuItem key={index} item={{ text: item.title, icon: item.icon, link: item.link }} testMode={testMode} onNavigate={testMode ? ()=>setCurrentPath(item.link) : undefined} currentPath={testMode ? currentPath : undefined}/>
                         </div>
                     ))
