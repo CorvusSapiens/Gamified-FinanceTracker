@@ -1,5 +1,6 @@
 import { BiLineChart, BiListUl, BiSolidBookBookmark, BiSolidMedal, BiSolidPieChartAlt, BiCreditCard } from 'react-icons/bi';
 import { BsGear } from 'react-icons/bs';
+import { BiStore } from 'react-icons/bi';
 import type React from 'react';
 
 import MenuItem from './menuitem';
@@ -46,8 +47,17 @@ const MainItems = [
     }
 ]
 
-const MiscItems = [
-    
+const OpsItems = [
+    {
+        title: 'Store Management',
+        icon: BiStore,
+        link: '/store-ops'
+    },
+    {
+        title: 'Settings',
+        icon: BsGear,
+        link: '/settings'
+    }
 ]
 
 interface SideBarProps {
@@ -73,6 +83,7 @@ const SideBar = ({
             <div id='top' className="w-full grid auto-rows-[1fr] gap-3 px-2">
                 {/* <div> LOGO </div> */}
                 {
+                    localStorage.getItem('role') == 'USER' ?
                     MainItems.map((item, index) => (
                         <div key={item.link ?? index} className="min-h-0">
                             <MenuItem
@@ -83,6 +94,9 @@ const SideBar = ({
                             currentPath={testMode ? currentPath : undefined}
                             />
                         </div>
+                    )) :
+                    OpsItems.map((item, index) => (
+                        <MenuItem key={index} item={{ text: item.title, icon: item.icon, link: item.link }} testMode={testMode} onNavigate={testMode ? ()=>setCurrentPath(item.link) : undefined} currentPath={testMode ? currentPath : undefined}/>
                     ))
                 }
             </div>

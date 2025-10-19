@@ -36,6 +36,7 @@ public class User {
     private String lastName;
     private LocalDate dateOfBirth;
     private Role role = Role.USER;
+    private long tokenBalance = 0;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
@@ -63,6 +64,9 @@ public class User {
 
     @OneToMany(mappedBy="user", cascade=CascadeType.ALL, fetch=FetchType.LAZY)
     private List<UserCategoryAvailability> categoryAvailabilities = new ArrayList<>();
+
+    @OneToMany(mappedBy="user", cascade=CascadeType.ALL, fetch=FetchType.LAZY)
+    private List<UserGoodsPurchase>  userGoodsPurchases = new ArrayList<>();
 
     public User() {}
 

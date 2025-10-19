@@ -10,7 +10,7 @@ const CreateLedgerDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen: 
     const { fetchLedgerList } = useContext(LedgersContext)!;
 
     const handleSubmit = async (data: any) => {
-        console.log('Form data:', data);
+        // console.log('Form data:', data);
         try {
             const requestBody = {
                 name: data.name,
