@@ -274,7 +274,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({ OtherComponents, onAddClick }) =>
                             align="center"
                             justify="space-between"
                             top="0"
-                            bgImage={themed(`url(${sidebarBg})`)}
+                            bg="#F2F2F2"
+                bgImage={themed(`url(${sidebarBg})`)}
                             bgRepeat={themed("no-repeat")}
                             bgSize={themed("auto")}
                             bgPos={themed(`${-333}px`)}

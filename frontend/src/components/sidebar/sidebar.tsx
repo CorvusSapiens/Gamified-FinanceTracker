@@ -96,7 +96,9 @@ const SideBar = ({
                         </div>
                     )) :
                     OpsItems.map((item, index) => (
+                        <div key={item.link ?? index} className="min-h-0">
                         <MenuItem key={index} item={{ text: item.title, icon: item.icon, link: item.link }} testMode={testMode} onNavigate={testMode ? ()=>setCurrentPath(item.link) : undefined} currentPath={testMode ? currentPath : undefined}/>
+                        </div>
                     ))
                 }
             </div>
