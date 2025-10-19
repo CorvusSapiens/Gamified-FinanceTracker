@@ -65,7 +65,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({OtherComponents, onAddClick}) => {
     //Theme
     const [theme, setTheme] = useState<UserTheme | null>(null);
     // const hasTheme = !!theme;
-    const hasTheme = true; //测试用 默认有主题
+    // const hasTheme = true; //测试用 默认有主题
+    const hasTheme = false; //测试用
     const fetchTheme = async() => {
     const theme = await userAPI.getTheme();
         setTheme(theme);
