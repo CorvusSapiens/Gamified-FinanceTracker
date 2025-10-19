@@ -12,6 +12,7 @@ import Budget from './pages/Budget'
 import Achievements from './pages/Achievements';
 import Settings from './pages/Settings.js';
 import { Register } from './pages/Register.js';
+import AppLayout from './components/pageLayout/index.js';
 import StoreManagement from './pages/ops/StoreManagement.js';
 import Unauthorised from './pages/Unauthorised.js';
 
@@ -22,7 +23,7 @@ function App() {
                 <Routes>
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
-                    <Route path="/" element={
+                    {/* <Route path="/" element={
                         <ProtectedRoute><Home /></ProtectedRoute>
                     } />
                     <Route path="/insights" element={
@@ -42,7 +43,17 @@ function App() {
                     } />
                     <Route path="/settings" element={
                         <ProtectedRoute><Settings /></ProtectedRoute>
-                    } />
+                    } /> */}
+                    <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+                        <Route path="/" element={<Home />} />
+                        <Route path="/insights" element={<Insights />} />
+                        <Route path="/accounts" element={<Accounts />} />
+                        <Route path="/ledgers" element={<Ledgers />} />
+                        <Route path="/budgets" element={<Budget />} />
+                        <Route path="/achievements" element={<Achievements />} />
+                        <Route path="/settings" element={<Settings />} />
+                    </Route>
+
                     <Route path="/unauthorised" element={
                         <ProtectedRoute><Unauthorised /></ProtectedRoute>
                     } />

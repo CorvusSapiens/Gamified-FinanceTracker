@@ -157,7 +157,6 @@ export const userAPI = {
     );
     return response.data;
   },
-
   getAllGoods: async() => {
     const response = await apiClient.get('/store');
     return response.data;
@@ -166,7 +165,13 @@ export const userAPI = {
   purchaseGoods: async(goodsId: number) => {
     const response = await apiClient.get('/store/purchase/' + goodsId);
     return response.data;
-  }
+  },
+    
+  // Settings
+  getTheme: async () => {
+    const response = await apiClient.get('/settings/themes');
+    return response.data;
+  },
 };
 
 export const opsAPI = {
