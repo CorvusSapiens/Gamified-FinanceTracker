@@ -14,6 +14,8 @@ services:
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
       JWT_SECRET: financetrackerTestJWTSecret2025!123456
+      FILE_UPLOAD_PATH: /var/www/uploads/avatars/
+      FILE_VISIT_PATH: /resources/
     depends_on:
       mysql:
         condition: service_healthy
