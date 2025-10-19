@@ -13,6 +13,7 @@ import TransactionTable, { type Transaction, formatLocalDate, toUiTransactions }
 import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
+import HeaderNode from "@/components/layoutNodes/HeaderNode";
 
 interface LedgersContextType {                                                              
     fetchLedgerList: () => Promise<void>;
@@ -102,7 +103,7 @@ const Ledgers = () => {
         fetchLedgerList();
     }, [])
 
-    const { headerHost, middleHost, rightHost } = useOutletContext<LayoutOutletContext>();
+    const { headerHost, middleHost, rightHost, setRightVisible } = useOutletContext<LayoutOutletContext>();
     const middleTitle="Ledgers"
     const middleSubtitle="Get an overview of your ledgers and manage sharing here."
 
@@ -120,35 +121,18 @@ const Ledgers = () => {
         </Stack>
     );
 
-    const HeaderNode = (
-        <>
-        <div>
-            <h1 style={{
-            marginBottom: 4,
-            fontSize: "44px",
-            fontFamily: '"Abril Fatface", serif',
-            color: "var(--text-primary, #404040)"
-            }}>
-            {middleTitle}
-            </h1>
-            <p style={{
-            marginLeft: 4,
-            fontFamily: '"Readex Pro", sans-serif',
-            fontSize: 16,
-            fontWeight: 400,
-            color: "#AEAEAE"
-            }}>
-            {middleSubtitle}
-            </p>
-        </div>
-        </>
-    );
+    const headerNode = (<HeaderNode middleTitle="Ledgers" middleSubtitle="Get an overview of your ledgers and manage sharing here. "
+        OtherComponents={<LedgersInvitationButton />}
+        onAddClick={() => setOpenNewLedgerDialog(true)} />
+    )
+
+    setRightVisible(true);
 
     return (
         <LedgersContext.Provider value={contextValue}>
             <CreateLedgerDialog isOpen={openNewLedgerDialog} setIsOpen={setOpenNewLedgerDialog} />
             <TransactionsContext.Provider value={{fetchTransactionList}}>
-                {headerHost && createPortal(HeaderNode, headerHost)}
+                {headerHost && createPortal(headerNode, headerHost)}
                 {middleHost && createPortal(MiddleNode, middleHost)}
                 {rightHost  && createPortal(RightNode,  rightHost)}
             </TransactionsContext.Provider>

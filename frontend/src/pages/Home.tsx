@@ -9,6 +9,7 @@ import { createContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
+import HeaderNode from "@/components/layoutNodes/HeaderNode";
 
 interface TransactionsContextType {                                                              
     fetchTransactionList: () => Promise<void>;
@@ -34,9 +35,7 @@ const Home = () => {
     fetchTransactionList();
   }, []);
 
-  const { headerHost, middleHost, rightHost } = useOutletContext<LayoutOutletContext>();
-  const middleTitle = "Week Expense";
-  const middleSubtitle = "Get summary of your weekly online transactions here.";
+  const { headerHost, middleHost, rightHost, setRightVisible } = useOutletContext<LayoutOutletContext>();
 
   const MiddleNode = (
     <Stack spaceY={4}>
@@ -52,33 +51,13 @@ const Home = () => {
     </Stack>
   );
 
-  const HeaderNode = (
-    <>
-      <div>
-        <h1 style={{
-          marginBottom: 4,
-          fontSize: "44px",
-          fontFamily: '"Abril Fatface", serif',
-          color: "var(--text-primary, #404040)"
-        }}>
-          {middleTitle}
-        </h1>
-        <p style={{
-          marginLeft: 4,
-          fontFamily: '"Readex Pro", sans-serif',
-          fontSize: 16,
-          fontWeight: 400,
-          color: "#AEAEAE"
-        }}>
-          {middleSubtitle}
-        </p>
-      </div>
-    </>
-  );
+  const headerNode = (<HeaderNode middleTitle="Week Expense" middleSubtitle="Get summary of your weekly online transactions here. " />)
+
+  setRightVisible(true);
 
   return (
     <TransactionsContext.Provider value={{fetchTransactionList}}>
-      {headerHost && createPortal(HeaderNode, headerHost)}
+      {headerHost && createPortal(headerNode, headerHost)}
       {middleHost && createPortal(MiddleNode, middleHost)}
       {rightHost  && createPortal(RightNode,  rightHost)}
     </TransactionsContext.Provider>

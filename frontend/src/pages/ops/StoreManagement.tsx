@@ -1,10 +1,13 @@
-import AppLayout from "@/components/pageLayout";
+import AppLayout, { type LayoutOutletContext } from "@/components/pageLayout";
 import type { GoodsDetail } from '@/components/store/Goods'
 import Goods from "@/components/store/Goods";
 import { opsAPI } from "@/service/api";
 import { Flex, Grid } from "@chakra-ui/react";
 import { createContext, useEffect, useState } from "react";
 import CreateStoreGoodsDialog from "../modal/CreateStoreGoods/CreateStoreGoodsDialog";
+import HeaderNode from "@/components/layoutNodes/HeaderNode";
+import { createPortal } from "react-dom";
+import { useOutletContext } from "react-router-dom";
 
 interface StoreManagementContextType {
     fetchGoodsList: () => Promise<void>;
@@ -15,6 +18,7 @@ export const StoreManagementContext = createContext<StoreManagementContextType |
 const StoreManagement = () => {
     const [goodsList, setGoodsList] = useState<GoodsDetail[]>();
     const [dialogOpen, setDialogOpen] = useState<boolean>(false);
+    const { headerHost, middleHost, rightHost } = useOutletContext<LayoutOutletContext>();
 
     const fetchGoodsList = async () => {
         const data = await opsAPI.getAllGoods();
@@ -29,11 +33,10 @@ const StoreManagement = () => {
         fetchGoodsList
     }
 
-    return (
-        <StoreManagementContext value={contextValue}>
-            <CreateStoreGoodsDialog isOpen={dialogOpen} setIsOpen={setDialogOpen} />
-            <AppLayout middleTitle="Store Goods Management" middle={
-                <Grid templateColumns={{
+    const headerNode = (<HeaderNode middleTitle="Store Goods Management" onAddClick={()=>setDialogOpen(true)} />);
+
+    const middleNode = (
+        <Grid templateColumns={{
                     base: "repeat(1, 1fr)",
                     sm: "repeat(2, 1fr)",
                     md: "repeat(2, 1fr)",
@@ -47,9 +50,14 @@ const StoreManagement = () => {
                         ))
                     }
                 </Grid>
-            } 
-            onAddClick={()=>setDialogOpen(true)}
-            />
+    );
+
+    return (
+        <StoreManagementContext value={contextValue}>
+            <CreateStoreGoodsDialog isOpen={dialogOpen} setIsOpen={setDialogOpen} />
+            {headerHost && createPortal(headerNode, headerHost)}
+            {middleHost && createPortal(middleNode, middleHost)}
+            
         </StoreManagementContext>
     )
 }

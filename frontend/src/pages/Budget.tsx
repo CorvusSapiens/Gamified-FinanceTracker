@@ -9,6 +9,7 @@ import LedgerSelectButton from "@/components/ledgersList/LedgerSelectButton";
 import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
+import HeaderNode from "@/components/layoutNodes/HeaderNode";
 
 
 interface BudgetOverview {
@@ -101,7 +102,7 @@ const Budget = () => {
     }
   };
 
-  const { headerHost, middleHost, rightHost } = useOutletContext<LayoutOutletContext>();
+  const { headerHost, middleHost, rightHost, setRightVisible } = useOutletContext<LayoutOutletContext>();
   const middleTitle="Budgets"
   const middleSubtitle="Get an overview of your budgets and spending goals here."
 
@@ -132,33 +133,18 @@ const Budget = () => {
     <Stack spaceY={4}>{}</Stack>
   );
 
-  const HeaderNode = (
-    <>
-      <div>
-        <h1 style={{
-          marginBottom: 4,
-          fontSize: "44px",
-          fontFamily: '"Abril Fatface", serif',
-          color: "var(--text-primary, #404040)"
-        }}>
-          {middleTitle}
-        </h1>
-        <p style={{
-          marginLeft: 4,
-          fontFamily: '"Readex Pro", sans-serif',
-          fontSize: 16,
-          fontWeight: 400,
-          color: "#AEAEAE"
-        }}>
-          {middleSubtitle}
-        </p>
-      </div>
-    </>
-  );
+  const ledgerSelectButton = (<LedgerSelectButton
+            ledgers={ledgers}
+            selectedLedger={selectedLedger}
+            onSelectLedger={setSelectedLedger}
+          />)
+
+  const headerNode = (<HeaderNode middleTitle={"Budgets"} middleSubtitle={"Get an overview of your budgets and spending goals here. "} OtherComponents={ledgerSelectButton} onAddClick={() => setOpenNewBudgetDialog(true)} /> )
+  setRightVisible(true);
 
   return (
     <>
-      {headerHost && createPortal(HeaderNode, headerHost)}
+      {headerHost && createPortal(headerNode, headerHost)}
       {middleHost && createPortal(MiddleNode, middleHost)}
       {rightHost  && createPortal(RightNode,  rightHost)}
       <CreateCategoryBudgetDialog isOpen={openNewBudgetDialog} onClose={() => setOpenNewBudgetDialog(false)} ledgerId={selectedLedger} onSuccess={()=> fetchBudgetData(selectedLedger!)} />

@@ -39,27 +39,29 @@ const IMG_X_side = 333;
 const IMG_X_main = 1223;
 
 export type LayoutOutletContext = {
-  headerHost: HTMLDivElement | null;
-  middleHost: HTMLDivElement | null;
-  rightHost: HTMLDivElement | null;
+    headerHost: HTMLDivElement | null;
+    middleHost: HTMLDivElement | null;
+    rightHost: HTMLDivElement | null;
+    setRightVisible: (visible: boolean) => void;
 };
 
 type UserTheme = {
-  bgImage?: string;
-  createIcon?: string;
-  itemIcons?: string[];
+    bgImage?: string;
+    createIcon?: string;
+    itemIcons?: string[];
 };
 
-interface ThemesContextType  {
-  theme: UserTheme | null;
-  hasTheme: boolean;
-  setTheme: React.Dispatch<React.SetStateAction<UserTheme | null>>;
-  fetchTheme: () => Promise<void>;
-  themed: <T,>(v: T) => T | undefined;
+interface ThemesContextType {
+    theme: UserTheme | null;
+    hasTheme: boolean;
+    setTheme: React.Dispatch<React.SetStateAction<UserTheme | null>>;
+    fetchTheme: () => Promise<void>;
+    themed: <T, >(v: T) => T | undefined;
 };
 export const ThemesContext = createContext<ThemesContextType | undefined>(undefined);
 
-const AppLayout: React.FC<AppLayoutProps> = ({OtherComponents, onAddClick}) => {
+const AppLayout: React.FC<AppLayoutProps> = ({ OtherComponents, onAddClick }) => {
+    const [isRightVisible, setRightVisible] = useState(false);
     const isMobile = useIsMobile(900);
 
     //Theme
@@ -67,8 +69,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({OtherComponents, onAddClick}) => {
     // const hasTheme = !!theme;
     // const hasTheme = true; //测试用 默认有主题
     const hasTheme = false; //测试用
-    const fetchTheme = async() => {
-    const theme = await userAPI.getTheme();
+    const fetchTheme = async () => {
+        const theme = await userAPI.getTheme();
         setTheme(theme);
     }
     useEffect(() => {
@@ -125,194 +127,189 @@ const AppLayout: React.FC<AppLayoutProps> = ({OtherComponents, onAddClick}) => {
         headerHost: null,
         middleHost: null,
         rightHost: null,
+        setRightVisible
     });
 
     const headerHostCB = useCallback((el: HTMLDivElement | null) => {
-        if (el) setHosts((h) => ({ ...h, headerHost: el }));
+        setHosts((h) => ({ ...h, headerHost: el }));
     }, []);
+
     const middleHostCB = useCallback((el: HTMLDivElement | null) => {
-        if (el) setHosts((h) => ({ ...h, middleHost: el }));
+        setHosts((h) => ({ ...h, middleHost: el }));
     }, []);
+
     const rightHostCB = useCallback((el: HTMLDivElement | null) => {
-        if (el) setHosts((h) => ({ ...h, rightHost: el }));
+        setHosts((h) => ({ ...h, rightHost: el }));
     }, []);
 
     if (isMobile) {
         return (
-        <ThemesContext.Provider value={themeContextValue}>
-        <Flex direction="column" minH="100vh">
-            {/* Toolbar */}
-            <Flex p={2} justify="flex-start" align="center" shadow="none">
-            {/* Sidebar Button */}
-            <Drawer.Root placement="start" unmountOnExit={false}>
-                <Drawer.Trigger asChild>
-                <IconButton
-                    aria-label="menu"
-                    justifyContent="flex-start"
-                    flex="1"
-                    variant="ghost"
-                    _hover={{ bg: "transparent" }}
-                    p={2}
-                >
-                    <IoMenu />
-                    Menu
-                </IconButton>
-                </Drawer.Trigger>
-                <Portal>
-                <Drawer.Backdrop />
-                <Drawer.Positioner>
-                    <Drawer.Content w="45vw" maxWidth={250}>
-                    <Drawer.Body pt="10" data-slot="sidebar">
-                        <SideBar showCat={false} hasTheme={hasTheme}/>
-                    </Drawer.Body>
-                    <Drawer.CloseTrigger asChild>
-                        <CloseButton size="sm" _hover={{ bg: "transparent" }} />
-                    </Drawer.CloseTrigger>
-                    </Drawer.Content>
-                </Drawer.Positioner>
-                </Portal>
-            </Drawer.Root>
+            <ThemesContext.Provider value={themeContextValue}>
+                <Flex direction="column" h="100vh">
+                    {/* Toolbar */}
+                    <Flex p={2} justify="flex-start" align="center" shadow="none">
+                        {/* Sidebar Button */}
+                        <Drawer.Root placement="start" unmountOnExit={false}>
+                            <Drawer.Trigger asChild focusRing={"none"}>
+                                <IconButton
+                                    aria-label="menu"
+                                    justifyContent="flex-start"
+                                    flex="1"
+                                    variant="ghost"
+                                    _hover={{ bg: "transparent" }}
+                                    p={2}
+                                >
+                                    <IoMenu />
+                                    Menu
+                                </IconButton>
+                            </Drawer.Trigger>
+                            <Portal>
+                                <Drawer.Backdrop />
+                                <Drawer.Positioner>
+                                    <Drawer.Content w="45vw" maxWidth={250}>
+                                        <Drawer.Body pt="10" data-slot="sidebar">
+                                            <SideBar showCat={false} hasTheme={hasTheme} />
+                                        </Drawer.Body>
+                                        <Drawer.CloseTrigger asChild>
+                                            <CloseButton size="sm" _hover={{ bg: "transparent" }} />
+                                        </Drawer.CloseTrigger>
+                                    </Drawer.Content>
+                                </Drawer.Positioner>
+                            </Portal>
+                        </Drawer.Root>
 
-            {/* Right Button */}
-            <Drawer.Root size="xl" unmountOnExit={false}>
-                <Drawer.Trigger asChild>
-                <IconButton aria-label="right panel" variant="ghost" p={2} _hover={{ bg: "transparent" }}>
-                    More Data
-                    <RiMenuUnfold3Line className="transform -scale-x-100" />
-                </IconButton>
-                </Drawer.Trigger>
-                <Portal>
-                <Drawer.Backdrop />
-                <Drawer.Positioner>
-                    <Drawer.Content maxW="500px">
-                    <Drawer.Body pt="10" data-slot="right">
-                        <div ref={rightHostCB} style={{ minHeight: "60vh" }} />
-                    </Drawer.Body>
-                    <Drawer.Footer />
-                    <Drawer.CloseTrigger asChild>
-                        <CloseButton size="sm" _hover={{ bg: "transparent" }} />
-                    </Drawer.CloseTrigger>
-                    </Drawer.Content>
-                </Drawer.Positioner>
-                </Portal>
-            </Drawer.Root>
-            </Flex>
+                        {/* Right Button */}
+                        {
+                            isRightVisible && (<Drawer.Root size="xl" unmountOnExit={false}>
+                                <Drawer.Trigger asChild>
+                                    <IconButton aria-label="right panel" variant="ghost" p={2} _hover={{ bg: "transparent" }}>
+                                        More Data
+                                        <RiMenuUnfold3Line className="transform -scale-x-100" />
+                                    </IconButton>
+                                </Drawer.Trigger>
+                                <Portal>
+                                    <Drawer.Backdrop />
+                                    <Drawer.Positioner>
+                                        <Drawer.Content maxW="500px">
+                                            <Drawer.Body pt="10" data-slot="right">
+                                                <div ref={rightHostCB} style={{ minHeight: "60vh" }} />
+                                            </Drawer.Body>
+                                            <Drawer.Footer />
+                                            <Drawer.CloseTrigger asChild>
+                                                <CloseButton size="sm" _hover={{ bg: "transparent" }} />
+                                            </Drawer.CloseTrigger>
+                                        </Drawer.Content>
+                                    </Drawer.Positioner>
+                                </Portal>
+                            </Drawer.Root>)
+                        }
 
-            {/* Middle */}
-            <Box flex="1" bg="#F2F2F2" p={4} overflowY="auto" className="hide-scrollbar">
-            <Flex align="center" justify="space-between" position="sticky" top="0" zIndex={10} pb={4} mb={0}>
-                <div ref={headerHostCB} />
-                <HStack>
-                    {/* Other Components */}
-                    {OtherComponents}
+                    </Flex>
 
-                    {/* Add button */}
-                    {onAddClick && (
-                        <Button
-                            aria-label="add action"
-                            variant="ghost"
-                            onClick={onAddClick}
-                            rounded="full"
-                            size="2xl"
-                            _hover={{ bg: "transparent" }}
-                        >
-                            <IoMdAddCircle />
-                        </Button>
-                    )}
-                </HStack>
-            </Flex>
+                    {/* Middle */}
+                    <Box flex="1" bg="#F2F2F2" p={4} overflowY="hidden" className="hide-scrollbar" display={"flex"} flexDirection={"column"}>
+                        <Flex align="center" justify="space-between" top="0" zIndex={10} pb={4} mb={0}>
+                            <div ref={headerHostCB} className="w-full"/>
+                        </Flex>
 
-            <div ref={middleHostCB} />
+                        <div ref={middleHostCB} className="flex-1 overflow-scroll"/>
 
-            <div>
-                <NewTransactionButton
-                classNameAll="fixed bottom-0 right-4/11 w-[200px] h-[200px]"
-                classNameCat="bottom-[6vh] left-11/17 -translate-x-11/17"
-                classNamePen="bottom-[4vh] left-10/17 -translate-x-10/17"
-                />
-            </div>
-            </Box>
+                        <div>
+                            <NewTransactionButton
+                                classNameAll="fixed bottom-0 right-4/11 w-[200px] h-[200px]"
+                                classNameCat="bottom-[6vh] left-11/17 -translate-x-11/17"
+                                classNamePen="bottom-[4vh] left-10/17 -translate-x-10/17"
+                            />
+                        </div>
+                    </Box>
 
-            <Outlet context={hosts} />
-        </Flex>
-        </ThemesContext.Provider>
+                    <Outlet context={hosts} />
+                </Flex>
+            </ThemesContext.Provider>
         );
     }
 
 
-return (
+    return (
         <ThemesContext.Provider value={themeContextValue}>
             <Flex minH="100vh">
-            {/* Sidebar */}
-            <Box
-                flex="0.35"
-                bg="white"
-                p={4}
-                position="sticky"
-                top={0}
-                h="100vh"
-                bgImage={ themed(`url(${ theme?.bgImage ?? sidebarBg })`) }
-                bgRepeat={ themed("no-repeat") }
-                bgSize={ themed("auto 100%") }
-                bgPos={ themed(`${sidebarPosX} center`) }
-                ref={sidebarRef}
-            >
-                <SideBar hasTheme={hasTheme} showCat={localStorage.getItem("role") == "USER"}/>
-            </Box>
-
-            {/* Middle */}
-            <Box
-                flex="1"
-                bg="#F2F2F2"
-                px={6}
-                pt={0}
-                h="100vh"
-                overflowY="auto"
-                className="hide-scrollbar"
-                bgImage={ themed(`url(${ theme?.bgImage ?? sidebarBg })`) }
-                bgRepeat={ themed("no-repeat") }
-                bgSize={ themed("auto 100%") }
-                bgPos={ themed(`${mainPosX} center`) }
-                ref={mainRef}
-            >
-                {/* Header */}
-                <Flex
-                align="center"
-                justify="space-between"
-                position="sticky"
-                top="0"
-                bgImage={ themed(`url(${sidebarBg})`) }
-                bgRepeat={ themed("no-repeat") }
-                bgSize={ themed("auto") }
-                bgPos={ themed(`${-333}px`) }
-                zIndex={10}
-                pt={37}
-                pb={4}
-                mb={0}
+                {/* Sidebar */}
+                <Box
+                    w={"300px"}
+                    bg="white"
+                    p={4}
+                    position="sticky"
+                    top={0}
+                    h="100vh"
+                    bgImage={themed(`url(${theme?.bgImage ?? sidebarBg})`)}
+                    bgRepeat={themed("no-repeat")}
+                    bgSize={themed("auto 100%")}
+                    bgPos={themed(`${sidebarPosX} center`)}
+                    ref={sidebarRef}
                 >
-                <div ref={headerHostCB} />
+                    <SideBar hasTheme={hasTheme} showCat={localStorage.getItem("role") == "USER"} />
+                </Box>
+
+                <Flex flex={1}>
+                    {/* Middle */}
+                    <Box
+                        flex="1"
+                        bg="#F2F2F2"
+                        px={6}
+                        pt={0}
+                        maxH="100vh"
+                        minH="100vh"
+                        display="flex"
+                        flexDirection="column"
+                        overflow="hidden" 
+                        className="hide-scrollbar"
+                        bgImage={themed(`url(${theme?.bgImage ?? sidebarBg})`)}
+                        bgRepeat={themed("no-repeat")}
+                        bgSize={themed("auto 100%")}
+                        bgPos={themed(`${mainPosX} center`)}
+                        ref={mainRef}
+                    >
+                        {/* Header */}
+                        <Flex
+                            align="center"
+                            justify="space-between"
+                            top="0"
+                            bgImage={themed(`url(${sidebarBg})`)}
+                            bgRepeat={themed("no-repeat")}
+                            bgSize={themed("auto")}
+                            bgPos={themed(`${-333}px`)}
+                            zIndex={10}
+                            pt={37}
+                            pb={4}
+                            mb={0}
+                            w={"full"}
+                            minW={"full"}
+                        >
+                            <div ref={headerHostCB} className="w-full"/>
+                        </Flex>
+                        <div ref={middleHostCB} className="overflow-scroll !pb-6" />
+                    </Box>
+
+                    {/* Right */}
+
+                    {isRightVisible && (<Box
+                        flex="1"
+                        bg="white"
+                        p={6}
+                        h="100vh"
+                        overflowY="auto"
+                        className="hide-scrollbar"
+                        bgImage={themed(`url(${sidebarBg})`)}
+                        bgRepeat={themed("no-repeat")}
+                        bgSize={themed("auto 100%")}
+                        bgPos={themed(`${-X_css_main}px center`)}
+                    >
+                        <div ref={rightHostCB} className="h-full" />
+                    </Box>)}
                 </Flex>
 
-                <div ref={middleHostCB} />
-            </Box>
 
-            {/* Right */}
-            <Box
-                flex="0.77"
-                bg="white"
-                p={6}
-                h="100vh"
-                overflowY="auto"
-                className="hide-scrollbar"
-                bgImage={ themed(`url(${sidebarBg})`) }
-                bgRepeat={ themed("no-repeat") }
-                bgSize={ themed("auto 100%") }
-                bgPos={ themed(`${-X_css_main}px center`) }
-            >
-                <div ref={rightHostCB} className="h-full" />
-            </Box>
-
-            <Outlet context={hosts} />
+                <Outlet context={hosts} />
             </Flex>
         </ThemesContext.Provider>
     );
