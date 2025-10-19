@@ -158,6 +158,18 @@ export const userAPI = {
     return response.data;
   },
   
+    // Achievements
+
+  checkAchievementUnlocked: async(achievementId: number) => {
+    const response = await apiClient.get(`/achievements/check-unlocked/${achievementId}`);
+    return response.data;
+  },
+
+  getAchievement: async(achievementId: number) => {
+    const response = await apiClient.get(`/achievements/${achievementId}`);
+    return response.data;
+  },
+
     
   // Shop
   getAllGoods: async() => {
@@ -191,15 +203,6 @@ export const opsAPI = {
   }
 };
 
-export const achievementAPI = {
-  checkAchievementUnlocked: async(achievementId: number) => {
-    const response = await apiClient.get(`/achievements/check-unlocked/${achievementId}`);
-    return response.data;
-  },
+  
 
-  getAchievement: async(achievementId: number) => {
-    const response = await apiClient.get(`/achievements/${achievementId}`);
-    return response.data;
-  }
-};
 
