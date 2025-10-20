@@ -11,3 +11,7 @@
 svg:focus, g:focus, path:focus {
   outline: none
 }
+
+@utility no-scrollbar {
+  @apply [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
+}

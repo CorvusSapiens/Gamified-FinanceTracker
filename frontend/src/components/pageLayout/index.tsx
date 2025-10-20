@@ -251,7 +251,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                             <div ref={headerHostCB} className="w-full"/>
                         </Flex>
 
-                        <div ref={middleHostCB} className="flex-1 overflow-scroll"/>
+                        <div ref={middleHostCB} className="flex-1 overflow-scroll no-scrollbar" />
 
                         <div>
                             <NewTransactionButton
@@ -326,7 +326,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                         >
                             <div ref={headerHostCB} className="w-full"/>
                         </Flex>
-                        <div ref={middleHostCB} className="overflow-scroll !pb-6" />
+                        <div ref={middleHostCB} className="overflow-scroll no-scrollbar !pb-6" />
                     </Box>
 
                     {/* Right */}
