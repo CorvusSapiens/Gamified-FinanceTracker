@@ -5,22 +5,22 @@ export const userAPI = {
     const response = await apiClient.post('/auth/login', credentials);
     return response.data;
   },
-  
+
   // Analytics
-  getWeeklyReport: async(ledgerId: number) => {
+  getWeeklyReport: async (ledgerId: number) => {
     const response = await apiClient.get(`/analytics/barchart/${ledgerId}`);
     return response.data;
   },
 
   // Ledgers
 
-  getLedgerList: async() => {
+  getLedgerList: async () => {
     const response = await apiClient.get('/ledger/');
     return response.data;
   },
 
-  toggleLedgerActivation: async(id: number) => {
-    const response = await apiClient.put('/ledger/toggleActivation',{},{
+  toggleLedgerActivation: async (id: number) => {
+    const response = await apiClient.put('/ledger/toggleActivation', {}, {
       params: {
         ledgerId: id
       }
@@ -28,11 +28,11 @@ export const userAPI = {
     return response.data;
   },
 
-  getPreCreateLedgerContext: async() => {
+  getPreCreateLedgerContext: async () => {
     const response = await apiClient.get('/ledger/create-context');
     return response.data;
   },
-  
+
   createLedgerCheckInvitingUserAvailability: async (email: string) => {
     const response = await apiClient.get('/ledger/check-user-available', {
       params: {
@@ -42,22 +42,22 @@ export const userAPI = {
     return response.data;
   },
 
-  createLedger: async(credentials: {name: String, type: String, budget: String, currency: String, invitedUsers: String[]}) => {
+  createLedger: async (credentials: { name: String, type: String, budget: String, currency: String, invitedUsers: String[] }) => {
     const response = await apiClient.post('/ledger/create', credentials);
     return response.data;
   },
 
-  getLedgersInvitationBadge: async() => {
+  getLedgersInvitationBadge: async () => {
     const response = await apiClient.get('ledger/invitation-badge');
     return response.data;
   },
 
-  getLedgersInvitationList: async() => {
+  getLedgersInvitationList: async () => {
     const response = await apiClient.get('/ledger/invitations');
     return response.data;
   },
 
-  respondToLedgersInvitation: async(id: number, isAccept: boolean) => {
+  respondToLedgersInvitation: async (id: number, isAccept: boolean) => {
     const response = await apiClient.put('/ledger/respond-to-invitations', {}, {
       params: {
         invitationId: id,
@@ -69,13 +69,13 @@ export const userAPI = {
 
   //Accounts
 
-  getAccountList: async() => {
+  getAccountList: async () => {
     const response = await apiClient.get('/account/');
     return response.data;
   },
 
-  toggleAccountActivation: async(id: number) => {
-    const response = await apiClient.put('/account/toggleActivation',{},{
+  toggleAccountActivation: async (id: number) => {
+    const response = await apiClient.put('/account/toggleActivation', {}, {
       params: {
         AccountId: id
       }
@@ -83,33 +83,35 @@ export const userAPI = {
     return response.data;
   },
 
-  getPreCreateAccountContext: async() => {
+  getPreCreateAccountContext: async () => {
     const response = await apiClient.get('/account/create-context');
     return response.data;
   },
 
-  createAccount: async(credentials: {name: String, balance: String, currency: String, isCard: boolean, cardNumber?: String}) => {
+  createAccount: async (credentials: { name: String, balance: String, currency: String, isCard: boolean, cardNumber?: String }) => {
     const response = await apiClient.post('/account/create', credentials);
     return response.data;
   },
 
   // Transactions
 
-  getNewTransactionContext: async() => {
+  getNewTransactionContext: async () => {
     const response = await apiClient.get('/transaction/options');
     return response.data;
-  }, 
-
-  createNewTransaction: async(credentials: {name: String, ledger: String, 
-    type: String, account: String, amount: String, 
-    currency: String, category: String, date: String, 
-    interval: String, unit: String, recurrent: boolean, 
-    hasEndDate: boolean, recurStartDate: String, recurEndDate: String}) => {
-      const response = await apiClient.post('/transaction/create', credentials);
-      return response.data;
   },
 
-  getTransactionLog: async(beginDate?: String, endDate?: String, selectedAccountId?: number) => {
+  createNewTransaction: async (credentials: {
+    name: String, ledger: String,
+    type: String, account: String, amount: String,
+    currency: String, category: String, date: String,
+    interval: String, unit: String, recurrent: boolean,
+    hasEndDate: boolean, recurStartDate: string | null, recurEndDate: string | null
+  }) => {
+    const response = await apiClient.post('/transaction/create', credentials);
+    return response.data;
+  },
+
+  getTransactionLog: async (beginDate?: String, endDate?: String, selectedAccountId?: number) => {
     const response = await apiClient.get('/transaction/list', {
       params: {
         beginDate: beginDate,
@@ -121,13 +123,13 @@ export const userAPI = {
   },
 
   // Budgets
-  getBudget: async(ledgerId: number) => {
+  getBudget: async (ledgerId: number) => {
     const response = await apiClient.get(`/budget/${ledgerId}`);
     return response.data;
   },
 
 
-  getCategoryBudgets: async(ledgerId: number) => {
+  getCategoryBudgets: async (ledgerId: number) => {
     const response = await apiClient.get(`/budget/${ledgerId}/category`);
     return response.data;
   },
@@ -138,7 +140,7 @@ export const userAPI = {
     });
     return response.data;
   },
-  
+
   updateCategoryBudget: async (
     ledgerId: number,
     categoryId: number,
@@ -147,14 +149,60 @@ export const userAPI = {
     const response = await apiClient.post(
       `/budget/${ledgerId}/categories/${categoryId}`,
       {
-      ledgerId,
-      categoryId,
-      budget: newBudget,
+        ledgerId,
+        categoryId,
+        budget: newBudget,
       },
       { headers: { "Content-Type": "application/json" } }
     );
     return response.data;
   },
+  
+    // Achievements
+
+  checkAchievementUnlocked: async(achievementId: number) => {
+    const response = await apiClient.get(`/achievements/check-unlocked/${achievementId}`);
+    return response.data;
+  },
+
+  getAchievement: async(achievementId: number) => {
+    const response = await apiClient.get(`/achievements/${achievementId}`);
+    return response.data;
+  },
+
+    
+  // Shop
+  getAllGoods: async() => {
+    const response = await apiClient.get('/store');
+    return response.data;
+  },
+  purchaseGoods: async(goodsId: number) => {
+    const response = await apiClient.get('/store/purchase/' + goodsId);
+    return response.data;
+  },
+    
+  // Settings
+  getTheme: async () => {
+    const response = await apiClient.get('/settings/themes');
+    return response.data;
+  },
+};
+
+export const opsAPI = {
+  uploadGoods: async (formdata: FormData) => {
+    const response = await apiClient.post('/ops/newGoods', formdata, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  },
+  getAllGoods: async() => {
+    const response = await apiClient.get('/ops/allGoods');
+    return response.data;
+  }
+};
 
   
-};
+
+

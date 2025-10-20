@@ -10,7 +10,7 @@ const CreateAccountDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen:
     const { fetchAccountList } = useContext(AccountsContext)!;
 
     const handleSubmit = async (data: any) => {
-        console.log('Form data:', data);
+        // console.log('Form data:', data);
         try {
             const requestBody = {
                 name: data.name,

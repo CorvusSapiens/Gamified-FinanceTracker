@@ -48,7 +48,7 @@ export const Register = () => {
     
     } catch (error: any) {
       if (error?.response) {
-        console.log(error.response.data)
+        console.error(error.response.data)
         setErrorResponse(error.response.data.error || "Unknown error")
       } else if (error?.code === "ERR_NETWORK") {
         setErrorResponse(error.message)

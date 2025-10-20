@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { Stack } from "@chakra-ui/react";
-import AppLayout from "../components/pageLayout";
+// import AppLayout from "../components/pageLayout";
 import CreateCategoryBudgetDialog from "./modal/CreateBudget/CreateCategoryBudgetDialog";
 import Overview from "@/components/budget/budgetOverview";
 import BudgetCard from "@/components/budget/budgetCard";
 import { userAPI } from "@/service/api";
 import LedgerSelectButton from "@/components/ledgersList/LedgerSelectButton";
-
+import { createPortal } from "react-dom";
+import { useOutletContext } from "react-router-dom";
+import type { LayoutOutletContext } from "@/components/pageLayout";
+import HeaderNode from "@/components/layoutNodes/HeaderNode";
 
 
 interface BudgetOverview {
@@ -41,7 +44,7 @@ const Budget = () => {
   const fetchLedgerList = async () => {
     const data = await userAPI.getLedgerList();
     setLedgers(data.ledgersList);
-    console.log("ledgerList response:", data);
+    // console.log("ledgerList response:", data);
     if (data.ledgersList.length > 0) {
       setSelectedLedger(data.ledgersList[0].id);
     }
@@ -77,7 +80,7 @@ const Budget = () => {
       fetchBudgetData(selectedLedger);
     }
   }, [selectedLedger]);
-  console.log("Selected Ledger:", selectedLedger);
+  // console.log("Selected Ledger:", selectedLedger);
 
   const handleSaveOverview = async (newMonthly: number) => {
     if (!selectedLedger) return;
@@ -99,48 +102,51 @@ const Budget = () => {
     }
   };
 
-  return (
-    <>
-      <AppLayout
+  const { headerHost, middleHost, rightHost, setRightVisible } = useOutletContext<LayoutOutletContext>();
+  const middleTitle="Budgets"
+  const middleSubtitle="Get an overview of your budgets and spending goals here."
 
-        middleTitle="Budgets"
-        middleSubtitle="Get an overview of your budgets and spending goals here."
-        OtherComponents={
-          <LedgerSelectButton
+  const MiddleNode = (
+    <Stack spaceY={4}>
+      {overview && (
+        <>
+          <Overview
+            spent={overview.spent}
+            left={overview.left}
+            monthly={overview.monthly}
+            daily={overview.daily}
+            percentUsed={overview.percentUsed}
+            categories={overview.categories}
+            note="Consider reviewing your upcoming expenses and see where you can save."
+            onSave={handleSaveOverview}
+          />
+          <BudgetCard
+            items={categories}
+            onSave={handleSaveCategory}
+          />
+        </>
+      )}
+    </Stack>
+  );
+
+  const RightNode = (
+    <Stack spaceY={4}>{}</Stack>
+  );
+
+  const ledgerSelectButton = (<LedgerSelectButton
             ledgers={ledgers}
             selectedLedger={selectedLedger}
             onSelectLedger={setSelectedLedger}
-          />
-        }
-        onAddClick={() => setOpenNewBudgetDialog(true)}
-        middle={
-          <Stack spaceY={4}>
+          />)
 
-            {overview && (
-              <>
+  const headerNode = (<HeaderNode middleTitle={"Budgets"} middleSubtitle={"Get an overview of your budgets and spending goals here. "} OtherComponents={ledgerSelectButton} onAddClick={() => setOpenNewBudgetDialog(true)} /> )
+  setRightVisible(true);
 
-                <Overview
-                  spent={overview.spent}
-                  left={overview.left}
-                  monthly={overview.monthly}
-                  daily={overview.daily}
-                  percentUsed={overview.percentUsed}
-                  categories={overview.categories}
-                  note="Consider reviewing your upcoming expenses and see where you can save."
-                  onSave={handleSaveOverview}
-                />
-
-
-                <BudgetCard
-                  items={categories}
-                  onSave={handleSaveCategory}
-                />
-              </>
-            )}
-          </Stack>
-        }
-        right={<Stack spaceY={4}>{}</Stack>}
-      />
+  return (
+    <>
+      {headerHost && createPortal(headerNode, headerHost)}
+      {middleHost && createPortal(MiddleNode, middleHost)}
+      {rightHost  && createPortal(RightNode,  rightHost)}
       <CreateCategoryBudgetDialog isOpen={openNewBudgetDialog} onClose={() => setOpenNewBudgetDialog(false)} ledgerId={selectedLedger} onSuccess={()=> fetchBudgetData(selectedLedger!)} />
     </>
   );

@@ -5,42 +5,68 @@ import CreateTransactionForm from './CreateTransaction';
 import { userAPI } from '@/service/api';
 import { useContext } from 'react';
 import { TransactionsContext } from '@/pages/Home';
+import dayjs from "dayjs";
+import showAchievementToast from '@/components/achievement/achivementToast';
 
 const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen: React.Dispatch<React.SetStateAction<boolean>>}) => {
     const methods = useForm({mode: "all"});
     const [showSubmitButton, setShowSubmitButton] = useState(false);
     const ctx = useContext(TransactionsContext)?.fetchTransactionList;
+    // console.log(dayjs().format("YYYY-MM-DDTHH:mm:ss"))
 
     const handleSubmit = async (data: any) => {
-        try {
-            const requestBody = {
-                name: data.name,
-                ledger: data.ledger,
-                type: data.type ?? "Expense",
-                account: data.account,
-                amount: data.amount,
-                currency: data.currency,
-                category: data.category,
-                date: data.date ? data.date.toISOString().split("T")[0] : null,
-                interval: data.interval,
-                unit: data.unit,
-                recurrent: data.isRecurrent !== undefined ? data.isRecurrent : false,
-                hasEndDate: data.hasEndDate !== undefined ? data.hasEndDate : false,
-                recurStartDate: data.recurStartDate ? data.recurStartDate.toISOString().split("T")[0] : null,
-                recurEndDate: data.recurEndDate ? data.recurEndDate.toISOString().split("T")[0] : null
-            }
-            console.log(requestBody);
-            const response = await userAPI.createNewTransaction(requestBody);
-            setIsOpen(false);
-            if (ctx) {
-                await ctx();
-            }
-        } catch (error) {
-            const errorResponse = error.response.data;
-            
-            methods.setError(errorResponse.field, {message: errorResponse.message});
-            console.log(error);
+        
+        const requestBody = {
+            name: data.name,
+            ledger: data.ledger,
+            type: data.type ?? "Expense",
+            account: data.account,
+            amount: data.amount,
+            currency: data.currency,
+            category: data.category,
+            date: data.date ? dayjs(data.date).format("YYYY-MM-DD") : dayjs().format("YYYY-MM-DD"),
+            interval: data.interval,
+            unit: data.unit,
+            recurrent: data.isRecurrent !== undefined ? data.isRecurrent : false,
+            hasEndDate: data.hasEndDate !== undefined ? data.hasEndDate : false,
+            recurStartDate: data.recurStartDate ? dayjs(data.recurStartDate).format("YYYY-MM-DD") : null,
+            recurEndDate: data.recurEndDate ? dayjs(data.recurEndDate).format("YYYY-MM-DD") : null
         }
+        // console.log(requestBody);
+
+        // Check if achievement 1 is unlocked
+        let unlocked = false;
+        try {
+            unlocked = await userAPI.checkAchievementUnlocked(1);
+        } catch (error) {
+            console.warn("Failed to check if achievement is unlocked:", error);
+        }
+
+        let transactionResponse;
+        try {
+            transactionResponse = await userAPI.createNewTransaction(requestBody);
+        } catch (error) {
+            console.error("Failed to create transaction:", error);
+            return; 
+        }
+
+        if (!unlocked) {
+            try {
+                const achievement = await userAPI.getAchievement(1);
+                showAchievementToast(achievement);
+                console.log("Achievement unlocked:", achievement.name);
+            } catch (error) {
+                console.warn("Failed to fetch or display achievement:", error);
+            }
+        } else {
+            console.log("Achievement already unlocked");
+        }
+
+        setIsOpen(false);
+        if (ctx) {
+            await ctx();
+        }
+      
     }
 
     const handleErrors = (errors: any) => {

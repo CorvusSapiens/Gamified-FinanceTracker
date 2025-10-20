@@ -1,8 +1,25 @@
-import AppLayout from "@/components/pageLayout";
+// import AppLayout from "@/components/pageLayout";
 import { Button } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
+import { createPortal } from "react-dom";
+import { useOutletContext } from "react-router-dom";
+import type { LayoutOutletContext } from "@/components/pageLayout";
+import HeaderNode from "@/components/layoutNodes/HeaderNode";
 
 const Settings = () => {
+    const { headerHost, middleHost, rightHost } = useOutletContext<LayoutOutletContext>();
+    const MiddleNode = (
+        <Button onClick={() => signout()}>
+            Sign out
+        </Button>
+    );
+
+    const RightNode = (
+        <></>
+    );
+
+    const headerNode = (<HeaderNode middleTitle={"Settings"} middleSubtitle={"All the preferences you would like to alter are here. "} />)
+
     const navigate = useNavigate();
 
     const signout = () => {
@@ -11,14 +28,10 @@ const Settings = () => {
     }
 
     return (
-        <AppLayout
-        middleTitle="Settings"
-        middleSubtitle="All the preferences you would like to alter are here. "
-        middle={
-            <Button onClick={() => signout()}>
-                Sign out
-            </Button>
-        } right={<></>}/>
+        <>
+        {headerHost && createPortal(headerNode, headerHost)}
+        {middleHost && createPortal(MiddleNode, middleHost)}
+        </>
     )
 }
 

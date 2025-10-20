@@ -9,7 +9,6 @@ export const apiClient: AxiosInstance = axios.create({
   },
 });
 
-
 export const authClient = axios.create({
   baseURL: API_CONFIG.FULL_URL,
   timeout: API_CONFIG.TIMEOUT,
@@ -17,6 +16,7 @@ export const authClient = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
 apiClient.interceptors.request.use(config => {
     const token = localStorage.getItem('token');
     if (token) {

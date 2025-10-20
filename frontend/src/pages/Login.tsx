@@ -41,7 +41,7 @@ export const Login = () => {
       localStorage.setItem('role', data.role);
       await refreshUserInfo();
    
-      navigate('/')
+      data.role === "ADMIN" ? navigate('/store-ops') : navigate('/')
     } catch (error: any) {
       if (error?.code === 'ERR_NETWORK') setErrorResponse(error.message);
       else if (error?.response?.data) setErrorResponse(error.response.data.error || error.response.data.errors?.[0] || 'Unknown error');
@@ -82,7 +82,10 @@ export const Login = () => {
           </Card.Footer>
           <Card.Footer>
             <Button w="full" type="button" 
-            onClick={() => { navigate('/register'); console.log('Navigating to register'); }}>Register</Button>
+            onClick={() => { 
+              navigate('/register'); 
+              // console.log('Navigating to register'); 
+            }}>Register</Button>
           </Card.Footer>
         </Card.Root>
       </form>

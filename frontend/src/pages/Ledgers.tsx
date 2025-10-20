@@ -1,5 +1,5 @@
 import { Stack } from "@chakra-ui/react";
-import AppLayout from "../components/pageLayout";
+// import AppLayout from "../components/pageLayout";
 import CreateLedgerDialog from "./modal/CreateLedger/CreateLedgerDialog";
 import { createContext, useEffect, useState } from "react"
 import type { LedgerListItem } from "@/components/ledgersList/LedgersCard";
@@ -10,6 +10,10 @@ import type { LedgersInvitationListItemData } from "@/components/ledgersInvitati
 import OverviewCard from "@/components/budget/budgetOverview";
 import BudgetCard from "@/components/budget/budgetCard";
 import TransactionTable, { type Transaction, formatLocalDate, toUiTransactions } from "@/components/transactionLog/transactionLog";
+import { createPortal } from "react-dom";
+import { useOutletContext } from "react-router-dom";
+import type { LayoutOutletContext } from "@/components/pageLayout";
+import HeaderNode from "@/components/layoutNodes/HeaderNode";
 
 interface LedgersContextType {                                                              
     fetchLedgerList: () => Promise<void>;
@@ -38,7 +42,7 @@ const Ledgers = () => {
         categories: ["Food", "Delivery", "Gym"],
         note: "Consider reviewing your upcoming expenses and see where you can save.",
         onSave: (newMonthly: number, newDaily: number) => {
-        console.log("Budget updated:", { newMonthly, newDaily });
+        // console.log("Budget updated:", { newMonthly, newDaily });
         }
     };
 
@@ -52,13 +56,13 @@ const Ledgers = () => {
     ];
 
     const handleBudgetSave = (index: number, newBudget: number) => {
-        console.log("Category budget updated:", { index, newBudget });
+        // console.log("Category budget updated:", { index, newBudget });
     };
 
     const [items, setItems] = useState<Transaction[]>([]);
 
     const fetchTransactionList = async() => {
-        const data = await userAPI.getTransactionLog(begin, end);
+        const data = await userAPI.getTransactionLog();
         setItems(toUiTransactions(data));
     }
 
@@ -99,28 +103,36 @@ const Ledgers = () => {
         fetchLedgerList();
     }, [])
 
+    const { headerHost, middleHost, rightHost, setRightVisible } = useOutletContext<LayoutOutletContext>();
+
+    const MiddleNode = (
+        <Stack spaceY={4}>
+            <LedgerList data={ledgerList} />
+        </Stack>
+    );
+
+    const RightNode = (
+        <Stack spaceY={4}>
+            <OverviewCard {...overviewData} />
+            <BudgetCard items={budgetItems} onSave={handleBudgetSave} />
+            <TransactionTable items={items}/>
+        </Stack>
+    );
+
+    const headerNode = (<HeaderNode middleTitle="Ledgers" middleSubtitle="Get an overview of your ledgers and manage sharing here. "
+        OtherComponents={<LedgersInvitationButton />}
+        onAddClick={() => setOpenNewLedgerDialog(true)} />
+    )
+
+    setRightVisible(true);
+
     return (
         <LedgersContext.Provider value={contextValue}>
             <CreateLedgerDialog isOpen={openNewLedgerDialog} setIsOpen={setOpenNewLedgerDialog} />
             <TransactionsContext.Provider value={{fetchTransactionList}}>
-                <AppLayout
-                    middleTitle="Ledgers"
-                    middleSubtitle="Get an overview of your ledgers and manage sharing here."
-                    OtherComponents={<LedgersInvitationButton />}
-                    onAddClick={() => setOpenNewLedgerDialog(true)}
-                    middle={
-                        <Stack spaceY={4}>
-                            <LedgerList data={ledgerList} />
-                        </Stack>
-                    }
-                    right={
-                        <Stack spaceY={4}>
-                            <OverviewCard {...overviewData} />
-                            <BudgetCard items={budgetItems} onSave={handleBudgetSave} />
-                            <TransactionTable items={items}/>
-                        </Stack>
-                    }
-                />
+                {headerHost && createPortal(headerNode, headerHost)}
+                {middleHost && createPortal(MiddleNode, middleHost)}
+                {rightHost  && createPortal(RightNode,  rightHost)}
             </TransactionsContext.Provider>
         </LedgersContext.Provider>
     );

@@ -150,4 +150,15 @@ public class UserService {
 
         return user.getOwnedLedgers();
     }
+
+    public long setUserTokenBalance(long id, long tokenBalance) {
+        User user = userRepository.findById(id).orElseThrow();
+        user.setTokenBalance(tokenBalance);
+        return userRepository.save(user).getTokenBalance();
+    }
+
+    public long getUserTokenBalance(long id) {
+        User user = userRepository.findById(id).orElseThrow();
+        return user.getTokenBalance();
+    }
 }

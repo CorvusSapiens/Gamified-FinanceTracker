@@ -1,12 +1,16 @@
 import { Stack } from "@chakra-ui/react";
-import AppLayout from "../components/pageLayout";
+// import AppLayout from "../components/pageLayout";
 import CreateAccountDialog from "./modal/CreateAccount/CreateAccountDialog";
 import { createContext, useEffect, useState } from "react"
 import type { AccountListItem } from "@/components/accountsList/AccountsCard";
 import { userAPI } from "@/service/api";
 import AccountList from "@/components/accountsList/AccountsList";
-import TransactionTable, { toUiTransactions } from "@/components/transactionLog/transactionLog";
+import TransactionTable, { type Transaction, toUiTransactions } from "@/components/transactionLog/transactionLog";
 import { FaRegEye } from "react-icons/fa";
+import { createPortal } from "react-dom";
+import { useOutletContext } from "react-router-dom";
+import type { LayoutOutletContext } from "@/components/pageLayout";
+import HeaderNode from "@/components/layoutNodes/HeaderNode";
 
 interface AccountsContextType {                                                              
     fetchAccountList: () => Promise<void>;
@@ -45,36 +49,44 @@ const Accounts = () => {
         getActTransactionLogList();
     }, [selectedAccountId]);
 
+    const { headerHost, middleHost, rightHost, setRightVisible } = useOutletContext<LayoutOutletContext>();
+
+    const headerNode = (<HeaderNode middleTitle="Ledgers" middleSubtitle="Get an overview of your ledgers and manage sharing here. "
+        onAddClick={() => setOpenNewAccountDialog(true)} />
+    )
+
+    setRightVisible(true);
+
+    const MiddleNode = (
+        <Stack spaceY={4}>
+        <AccountList
+            data={accountList}
+            selectedId={selectedAccountId}
+            onSelect={(id) => setSelectedAccountId(id)}
+        />
+        </Stack>
+    );
+    const RightNode = (
+        <Stack spaceY={4} h={"full"}>
+            {selectedAccountId ?
+                <TransactionTable items={items} color="grey" showNote={false}/>
+                : (
+                <div className="h-full flex flex-row items-center justify-center gap-3 select-none">
+                    <FaRegEye></FaRegEye>
+                    <div className="mt-3 text-gray-700 font-medium">
+                        Select an account to see transactions
+                    </div>
+                </div>
+            )}
+        </Stack>
+    );
+
     return (
         <AccountsContext.Provider value={contextValue}>
             <CreateAccountDialog isOpen={openNewAccountDialog} setIsOpen={setOpenNewAccountDialog} />
-            <AppLayout
-                middleTitle="Accounts"
-                middleSubtitle="Get an overview of your Accounts and manage sharing here."
-                onAddClick={() => setOpenNewAccountDialog(true)}
-                middle={
-                    <Stack spaceY={4}>
-                        <AccountList 
-                            data={accountList} 
-                            selectedId={selectedAccountId} 
-                            onSelect={(id) => setSelectedAccountId(id)}
-                        />
-                    </Stack>
-                }
-                right={
-                    <Stack spaceY={4} h={"full"}>
-                        {selectedAccountId ?
-                            <TransactionTable items={items} color="grey" showNote={false}/>
-                            : (
-                            <div className="h-full flex flex-row items-center justify-center gap-3 select-none">
-                                <FaRegEye></FaRegEye>
-                                <div className="mt-3 text-gray-700 font-medium">
-                                    Select an account to see transactions
-                                </div>
-                            </div>)}
-                    </Stack>
-                }
-            />
+            {headerHost && createPortal(headerNode, headerHost)}
+            {middleHost && createPortal(MiddleNode, middleHost)}
+            {rightHost  && createPortal(RightNode,  rightHost)}
         </AccountsContext.Provider>
     );
 };
