@@ -49,13 +49,16 @@ const Accounts = () => {
         getActTransactionLogList();
     }, [selectedAccountId]);
 
-    const { headerHost, middleHost, rightHost, setRightVisible } = useOutletContext<LayoutOutletContext>();
+    const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick} = useOutletContext<LayoutOutletContext>();
 
-    const headerNode = (<HeaderNode middleTitle="Ledgers" middleSubtitle="Get an overview of your ledgers and manage sharing here. "
+    useEffect(() => {
+        setRightVisible(true)
+        setShowSwitchClick?.(false) 
+    }, [setRightVisible, setShowSwitchClick])
+
+    const headerNode = (<HeaderNode middleTitle="Accounts" middleSubtitle="Get an overview of your accounts and balances here. "
         onAddClick={() => setOpenNewAccountDialog(true)} />
     )
-
-    setRightVisible(true);
 
     const MiddleNode = (
         <Stack spaceY={4}>

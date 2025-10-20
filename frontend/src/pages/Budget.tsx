@@ -73,8 +73,6 @@ const Budget = () => {
     fetchLedgerList();
   }, []);
 
-
-
   useEffect(() => {
     if (selectedLedger !== null) {
       fetchBudgetData(selectedLedger);
@@ -102,7 +100,13 @@ const Budget = () => {
     }
   };
 
-  const { headerHost, middleHost, rightHost, setRightVisible } = useOutletContext<LayoutOutletContext>();
+    const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick} = useOutletContext<LayoutOutletContext>();
+
+    useEffect(() => {
+        setRightVisible(true)
+        setShowSwitchClick?.(true) 
+    }, [setRightVisible, setShowSwitchClick])
+
   const middleTitle="Budgets"
   const middleSubtitle="Get an overview of your budgets and spending goals here."
 
@@ -140,7 +144,6 @@ const Budget = () => {
           />)
 
   const headerNode = (<HeaderNode middleTitle={"Budgets"} middleSubtitle={"Get an overview of your budgets and spending goals here. "} OtherComponents={ledgerSelectButton} onAddClick={() => setOpenNewBudgetDialog(true)} /> )
-  setRightVisible(true);
 
   return (
     <>

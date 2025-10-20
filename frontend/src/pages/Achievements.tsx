@@ -7,9 +7,10 @@ import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
 import Store from "@/components/store/Store";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
+import { useEffect } from "react";
 
 const Achievements = () => {
-    const { headerHost, middleHost, rightHost, setRightVisible } = useOutletContext<LayoutOutletContext>();
+    const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
 
     const MiddleNode = (
         <Stack spaceY={4} pb={6} overflow={"scroll"}>
@@ -41,7 +42,11 @@ const Achievements = () => {
     );
 
     const headerNode = (<HeaderNode middleTitle="Achievements" middleSubtitle="Get an overview of your achievements and rewards here. " />)
-    setRightVisible(true);
+    
+    useEffect(() => {
+        setRightVisible(true);
+        setShowSwitchClick?.(false);
+    }, [setRightVisible, setShowSwitchClick]);
 
     return (
         <>

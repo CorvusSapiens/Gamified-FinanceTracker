@@ -20,6 +20,7 @@ import sidebarBg from '../../assets/theme/chikawa/background.png' //static for t
 import { Outlet } from "react-router-dom";
 import "./style.css";
 import { useBoxSize } from "@/hook/useBoxSize";
+import { useCurrentLedger } from "@/service/currentLedgerContext";
 
 interface Ledger {
     id: number;
@@ -44,6 +45,7 @@ export type LayoutOutletContext = {
     middleHost: HTMLDivElement | null;
     rightHost: HTMLDivElement | null;
     setRightVisible: (visible: boolean) => void;
+    setShowSwitchClick?: (v: boolean) => void
 };
 
 type UserTheme = {
@@ -71,11 +73,13 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     showSwitchClick=true,
 }) => {
     const [isRightVisible, setRightVisible] = useState(false);
+    const [showSwitch, setShowSwitch] = useState(showSwitchClick ?? true);
     const isMobile = useIsMobile(900);
 
     // Ledger switching functionality
     const [ledgers, setLedgers] = useState<Ledger[]>([]);
     const [selectedLedger, setSelectedLedger] = useState<number | null>(null);
+    const { setCurrentLedgerId } = useCurrentLedger();
 
     useEffect(() => {
         const fetchLedgers = async () => {
@@ -94,7 +98,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     }, []);
 
     const onSwitchClick = (ledgerId: number) => {
-        console.log("Switched ledger:", ledgerId)
+        console.log("Switched ledger:", ledgerId);
+        setCurrentLedgerId(ledgerId);
     }
 
     //Theme
@@ -160,7 +165,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         headerHost: null,
         middleHost: null,
         rightHost: null,
-        setRightVisible
+        setRightVisible,
+        setShowSwitchClick: setShowSwitch
     });
 
     const headerHostCB = useCallback((el: HTMLDivElement | null) => {
@@ -338,7 +344,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                             bgPos={themed(`${-X_css_main}px center`)}
                         >
                             {/* Ledger Switch Button */}
-                            {showSwitchClick && (
+                            {showSwitch && (
                                 <Flex align="center" justify="end" position="sticky" top={0} bg="white" zIndex={10} pt={6} mb={4}>
                                     <Menu.Root closeOnSelect>
                                         <Menu.Trigger asChild>

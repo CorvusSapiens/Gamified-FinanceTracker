@@ -31,7 +31,7 @@ const Insights = () => {
     getTransactionLogList();
   }, [range]);
 
-  const { headerHost, middleHost, rightHost, setRightVisible } = useOutletContext<LayoutOutletContext>();
+  const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
 
   const MiddleNode = (
     <Stack spaceY={4}>
@@ -52,7 +52,10 @@ const Insights = () => {
 
   const headerNode = (<HeaderNode middleTitle="Insights" middleSubtitle="Get a summary of your overall financial activities here. " /> )
 
-  setRightVisible(true);
+  useEffect(() => {
+    setRightVisible(true);
+    setShowSwitchClick?.(true);
+  }, [setRightVisible, setShowSwitchClick]);
 
   return (
     <>

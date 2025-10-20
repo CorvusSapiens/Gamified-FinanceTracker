@@ -103,7 +103,7 @@ const Ledgers = () => {
         fetchLedgerList();
     }, [])
 
-    const { headerHost, middleHost, rightHost, setRightVisible } = useOutletContext<LayoutOutletContext>();
+    const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
 
     const MiddleNode = (
         <Stack spaceY={4}>
@@ -124,7 +124,10 @@ const Ledgers = () => {
         onAddClick={() => setOpenNewLedgerDialog(true)} />
     )
 
-    setRightVisible(true);
+    useEffect(() => {
+        setRightVisible(true);
+        setShowSwitchClick?.(false);
+    }, [setRightVisible, setShowSwitchClick]);
 
     return (
         <LedgersContext.Provider value={contextValue}>

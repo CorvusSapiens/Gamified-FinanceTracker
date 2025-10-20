@@ -5,9 +5,10 @@ import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
+import { useEffect } from "react";
 
 const Settings = () => {
-    const { headerHost, middleHost, rightHost } = useOutletContext<LayoutOutletContext>();
+    const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
     const MiddleNode = (
         <Button onClick={() => signout()}>
             Sign out
@@ -19,6 +20,11 @@ const Settings = () => {
     );
 
     const headerNode = (<HeaderNode middleTitle={"Settings"} middleSubtitle={"All the preferences you would like to alter are here. "} />)
+
+    useEffect(() => {
+        setRightVisible(false);
+        setShowSwitchClick?.(false);
+    }, [setRightVisible, setShowSwitchClick]);
 
     const navigate = useNavigate();
 
