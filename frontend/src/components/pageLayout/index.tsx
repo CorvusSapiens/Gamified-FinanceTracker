@@ -1,30 +1,31 @@
 import {
     Flex,
-    Button,
     Box,
-    Heading,
     Text,
     IconButton,
     CloseButton,
     Portal,
     Drawer,
-    HStack,
-    List,
+    Menu
 } from "@chakra-ui/react"
-import { IoMdAddCircle } from "react-icons/io";
 import { RiMenuUnfold3Line } from "react-icons/ri";
 import { IoMenu } from "react-icons/io5";
+import { GoArrowSwitch } from "react-icons/go";
 import SideBar from "../sidebar/sidebar";
 import NewTransactionButton from "../sidebar/NewTransactionButton";
+import React, { createContext, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { userAPI } from "@/service/api"; 
 import { useIsMobile } from "@/hook/useIsMobile"
-import Draggable from 'react-draggable'
 import sidebarBg from '../../assets/theme/chikawa/background.png' //static for test
 import { Outlet } from "react-router-dom";
 import "./style.css";
-import { createContext, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useBoxSize } from "@/hook/useBoxSize";
-import { background } from "storybook/internal/theming";
-import { userAPI } from "@/service/api";
+import { useCurrentLedger } from "@/service/currentLedgerContext";
+
+interface Ledger {
+    id: number;
+    title: string;
+}
 
 interface AppLayoutProps {
     middle?: React.ReactNode;
@@ -33,6 +34,7 @@ interface AppLayoutProps {
     middleSubtitle?: string;
     OtherComponents?: React.ReactNode;
     onAddClick?: () => void;
+    showSwitchClick?: boolean;
 }
 
 const IMG_X_side = 333;
@@ -43,6 +45,7 @@ export type LayoutOutletContext = {
     middleHost: HTMLDivElement | null;
     rightHost: HTMLDivElement | null;
     setRightVisible: (visible: boolean) => void;
+    setShowSwitchClick?: (v: boolean) => void
 };
 
 type UserTheme = {
@@ -60,9 +63,44 @@ interface ThemesContextType {
 };
 export const ThemesContext = createContext<ThemesContextType | undefined>(undefined);
 
-const AppLayout: React.FC<AppLayoutProps> = () => {
+const AppLayout: React.FC<AppLayoutProps> = ({
+    middle,
+    right,
+    middleTitle,
+    middleSubtitle,
+    OtherComponents,
+    onAddClick,
+    showSwitchClick=true,
+}) => {
     const [isRightVisible, setRightVisible] = useState(false);
+    const [showSwitch, setShowSwitch] = useState(showSwitchClick ?? true);
     const isMobile = useIsMobile(900);
+
+    // Ledger switching functionality
+    const [ledgers, setLedgers] = useState<Ledger[]>([]);
+    const [selectedLedger, setSelectedLedger] = useState<number | null>(null);
+    const { setCurrentLedgerId } = useCurrentLedger();
+
+    useEffect(() => {
+        const fetchLedgers = async () => {
+            try {
+                const data = await userAPI.getLedgerList();
+                setLedgers(data.ledgersList);
+                if (data.ledgersList.length > 0) {
+                    setSelectedLedger(data.ledgersList[0].id);
+                }
+            } catch (error) {
+                console.error("Failed to fetch ledgers:", error);
+            }
+        };
+
+        fetchLedgers();
+    }, []);
+
+    const onSwitchClick = (ledgerId: number) => {
+        console.log("Switched ledger:", ledgerId);
+        setCurrentLedgerId(ledgerId);
+    }
 
     //Theme
     const [theme, setTheme] = useState<UserTheme | null>(null);
@@ -127,7 +165,8 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
         headerHost: null,
         middleHost: null,
         rightHost: null,
-        setRightVisible
+        setRightVisible,
+        setShowSwitchClick: setShowSwitch
     });
 
     const headerHostCB = useCallback((el: HTMLDivElement | null) => {
@@ -192,7 +231,7 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
                                     <Drawer.Positioner>
                                         <Drawer.Content maxW="500px">
                                             <Drawer.Body pt="10" data-slot="right">
-                                                <div ref={rightHostCB} style={{ minHeight: "60vh" }} />
+                                                <div ref={rightHostCB} className="min-h-[60vh]" />
                                             </Drawer.Body>
                                             <Drawer.Footer />
                                             <Drawer.CloseTrigger asChild>
@@ -228,7 +267,6 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
             </ThemesContext.Provider>
         );
     }
-
 
     return (
         <ThemesContext.Provider value={themeContextValue}>
@@ -275,7 +313,7 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
                             justify="space-between"
                             top="0"
                             bg="#F2F2F2"
-                bgImage={themed(`url(${sidebarBg})`)}
+                            bgImage={themed(`url(${sidebarBg})`)}
                             bgRepeat={themed("no-repeat")}
                             bgSize={themed("auto")}
                             bgPos={themed(`${-333}px`)}
@@ -292,23 +330,70 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
                     </Box>
 
                     {/* Right */}
+                    {isRightVisible && (
+                        <Box
+                            flex="1"
+                            bg="white"
+                            p={6}
+                            h="100vh"
+                            overflowY="auto"
+                            className="hide-scrollbar"
+                            bgImage={themed(`url(${sidebarBg})`)}
+                            bgRepeat={themed("no-repeat")}
+                            bgSize={themed("auto 100%")}
+                            bgPos={themed(`${-X_css_main}px center`)}
+                        >
+                            {/* Ledger Switch Button */}
+                            {showSwitch && (
+                                <Flex align="center" justify="end" position="sticky" top={0} bg="white" zIndex={10} pt={6} mb={4}>
+                                    <Menu.Root closeOnSelect>
+                                        <Menu.Trigger asChild>
+                                            <IconButton
+                                                p={0}
+                                                aria-label="switch ledger"
+                                                variant="ghost"
+                                                size="xl"
+                                                focusRing={"none"}
+                                                backgroundColor={"transparent"}
+                                                _hover={{ bg: "transparent" }}
+                                            >
+                                                <Flex align="center" gap={2}>
+                                                    <Text fontSize={14}>
+                                                        {ledgers.find(l => l.id === selectedLedger)?.title || "Select Ledger"}
+                                                    </Text>
+                                                    <GoArrowSwitch />
+                                                </Flex>
+                                            </IconButton>
+                                        </Menu.Trigger>
 
-                    {isRightVisible && (<Box
-                        flex="1"
-                        bg="white"
-                        p={6}
-                        h="100vh"
-                        overflowY="auto"
-                        className="hide-scrollbar"
-                        bgImage={themed(`url(${sidebarBg})`)}
-                        bgRepeat={themed("no-repeat")}
-                        bgSize={themed("auto 100%")}
-                        bgPos={themed(`${-X_css_main}px center`)}
-                    >
-                        <div ref={rightHostCB} className="h-full" />
-                    </Box>)}
+                                        <Portal>
+                                            <Menu.Positioner>
+                                                <Menu.Content maxH="200px" minW="10rem" overflowY="auto">
+                                                    <Menu.RadioItemGroup
+                                                        value={selectedLedger !== null ? selectedLedger.toString() : undefined}
+                                                        onValueChange={(e) => {
+                                                            const ledgerId = Number(e.value)
+                                                            setSelectedLedger(Number(e.value))
+                                                            onSwitchClick(ledgerId)
+                                                        }}
+                                                    >
+                                                        {ledgers.map((ledger) => (
+                                                            <Menu.RadioItem key={ledger.id} value={ledger.id.toString()}>
+                                                                {ledger.title}
+                                                                <Menu.ItemIndicator />
+                                                            </Menu.RadioItem>
+                                                        ))}
+                                                    </Menu.RadioItemGroup>
+                                                </Menu.Content>
+                                            </Menu.Positioner>
+                                        </Portal>
+                                    </Menu.Root>
+                                </Flex>
+                            )}
+                            <div ref={rightHostCB} className="h-full" />
+                        </Box>
+                    )}
                 </Flex>
-
 
                 <Outlet context={hosts} />
             </Flex>

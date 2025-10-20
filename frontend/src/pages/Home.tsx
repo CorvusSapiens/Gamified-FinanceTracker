@@ -35,7 +35,12 @@ const Home = () => {
     fetchTransactionList();
   }, []);
 
-  const { headerHost, middleHost, rightHost, setRightVisible } = useOutletContext<LayoutOutletContext>();
+  const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick} = useOutletContext<LayoutOutletContext>();
+
+  useEffect(() => {
+    setRightVisible(true)
+    setShowSwitchClick?.(true) 
+  }, [setRightVisible, setShowSwitchClick])
 
   const MiddleNode = (
     <Stack spaceY={4}>
@@ -52,8 +57,6 @@ const Home = () => {
   );
 
   const headerNode = (<HeaderNode middleTitle="Week Expense" middleSubtitle="Get summary of your weekly online transactions here. " />)
-
-  setRightVisible(true);
 
   return (
     <TransactionsContext.Provider value={{fetchTransactionList}}>
