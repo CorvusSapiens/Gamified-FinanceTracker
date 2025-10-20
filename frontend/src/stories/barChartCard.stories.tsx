@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import BarChartCard from '@/components/barChartCard';
+import { SimpleBarChartCard as BarChartCard } from '@/components/barChartCards';
 
 const meta: Meta<typeof BarChartCard> = {
   title: "Components/BarChartCard",

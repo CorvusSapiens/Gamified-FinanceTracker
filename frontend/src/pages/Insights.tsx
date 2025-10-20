@@ -3,6 +3,7 @@ import { Stack } from "@chakra-ui/react";
 import DateSelector from "@/components/dateSelector/dateSelector";
 import SpendTrend from "@/components/SpendingTrend/spendTrend";
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
+import { SmartBarChartCard } from "@/components/barChartCards";
 import TransactionTable, { type Transaction, formatLocalDate, toUiTransactions } from "@/components/transactionLog/transactionLog";
 import { userAPI } from "@/service/api";
 import { useEffect, useState, useCallback } from "react";
@@ -36,6 +37,11 @@ const Insights = () => {
   const MiddleNode = (
     <Stack spaceY={4}>
       <DateSelector onChange={onRangeChange}/>
+      <SmartBarChartCard 
+        startDate={range?.begin} 
+        endDate={range?.end}
+        color="white"
+      />
       <SpendTrend />
       <SpendingPieChart 
         startDate={range?.begin} 

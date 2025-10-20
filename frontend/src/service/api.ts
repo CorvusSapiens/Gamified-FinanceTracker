@@ -12,6 +12,27 @@ export const userAPI = {
     return response.data;
   },
 
+  getMonthlyReport: async (ledgerId: number, year: number, month: number) => {
+    const response = await apiClient.get(`/analytics/monthly/${ledgerId}`, {
+      params: { year, month }
+    });
+    return response.data;
+  },
+
+  getYearlyReport: async (ledgerId: number, year: number) => {
+    const response = await apiClient.get(`/analytics/yearly/${ledgerId}`, {
+      params: { year }
+    });
+    return response.data;
+  },
+
+  getCustomRangeReport: async (ledgerId: number, startDate: string, endDate: string) => {
+    const response = await apiClient.get(`/analytics/custom/${ledgerId}`, {
+      params: { startDate, endDate }
+    });
+    return response.data;
+  },
+
   // Ledgers
 
   getLedgerList: async () => {
