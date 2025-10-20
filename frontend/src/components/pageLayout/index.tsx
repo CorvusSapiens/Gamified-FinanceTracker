@@ -9,15 +9,23 @@ import {
     Portal,
     Drawer,
     HStack,
+    Menu
 } from "@chakra-ui/react"
 import { IoMdAddCircle } from "react-icons/io";
 import { RiMenuUnfold3Line } from "react-icons/ri";
 import { IoMenu } from "react-icons/io5";
+import { GoArrowSwitch } from "react-icons/go";
 import SideBar from "../sidebar/sidebar";
 import NewTransactionButton from "../sidebar/NewTransactionButton";
+import React, { useEffect, useState } from "react";
+import { userAPI } from "@/service/api"; 
 import { useIsMobile } from "@/hook/useIsMobile"
-import Draggable from 'react-draggable'
 import "./style.css";
+
+interface Ledger {
+    id: number;
+    title: string;
+}
 
 interface AppLayoutProps {
     middle: React.ReactNode;
@@ -26,6 +34,7 @@ interface AppLayoutProps {
     middleSubtitle?: string;
     OtherComponents?: React.ReactNode;
     onAddClick?: () => void;
+    showSwitchClick?: boolean;
 }
 
 const AppLayout: React.FC<AppLayoutProps> = ({
@@ -35,8 +44,32 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     middleSubtitle,
     OtherComponents,
     onAddClick,
+    showSwitchClick=true,
 }) => {
     const isMobile = useIsMobile(900);
+
+    const [ledgers, setLedgers] = useState<Ledger[]>([]);
+    const [selectedLedger, setSelectedLedger] = useState<number | null>(null);
+
+    useEffect(() => {
+    const fetchLedgers = async () => {
+        try {
+            const data = await userAPI.getLedgerList();
+            setLedgers(data.ledgersList);
+            if (data.ledgersList.length > 0) {
+            setSelectedLedger(data.ledgersList[0].id);
+            }
+        } catch (error) {
+            console.error("Failed to fetch ledgers:", error);
+        }
+        };
+
+        fetchLedgers();
+    }, []);
+
+    const onSwitchClick = (ledgerId: number) => {
+        console.log("Switched ledger:", ledgerId)
+    }
 
     if (isMobile) {
         return (
@@ -63,6 +96,26 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                                 Menu
                             </IconButton>
                         </Drawer.Trigger>
+                        {showSwitchClick && <Flex
+                            top={0}
+                            flex="1"
+                            bg="white"
+                            pr={8}
+                        >
+                            <IconButton
+                                p={0}
+                                aria-label="add action"
+                                variant="ghost"
+                                onClick={onSwitchClick}
+                                rounded="full"
+                                _hover={{ bg: "transparent" }}
+                            >
+                                <Text fontSize={14}>
+                                        Daily Ldeger
+                                </Text>
+                                <GoArrowSwitch />
+                            </IconButton>
+                        </Flex>}
                         <Portal>
                             <Drawer.Backdrop />
                             <Drawer.Positioner>
@@ -193,8 +246,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                 flex="0.35"
                 bg="white"
                 p={4}
-                position="
-                sticky"
+                position="sticky"
                 top={0}
                 h="100vh"
             >
@@ -270,7 +322,55 @@ const AppLayout: React.FC<AppLayoutProps> = ({
             </Box>
 
             {/* Right */}
-            <Box flex="0.77" bg="white" p={6} h="100vh" overflowY="auto" className="hide-scrollbar">
+            <Box flex="0.77" bg="white" pt={0} pb={6} px={6} h="100vh" overflowY="auto" className="hide-scrollbar">
+                {!showSwitchClick && <Flex pt={6}></Flex>}
+                {showSwitchClick && (
+                    <Flex align="center" justify="end" position="sticky" top={0} bg="white" zIndex={10} pt={6}>
+                        <Menu.Root closeOnSelect >
+                            <Menu.Trigger asChild>
+                                <IconButton
+                                p={0}
+                                aria-label="switch ledger"
+                                variant="ghost"
+                                size="xl"
+                                focusRing={"none"}
+                                backgroundColor={"transparent"}
+
+                                _hover={{ bg: "transparent" }}
+                                >
+                                <Flex align="center" gap={2}>
+                                    <Text fontSize={14}>
+                                    {ledgers.find(l => l.id === selectedLedger)?.title || "Select Ledger"}
+                                    </Text>
+                                    <GoArrowSwitch />
+                                </Flex>
+                                </IconButton>
+                            </Menu.Trigger>
+
+                        <Portal>
+                            <Menu.Positioner>
+                            <Menu.Content maxH="200px" minW="10rem" overflowY="auto">
+                                <Menu.RadioItemGroup
+                                value={selectedLedger !== null ? selectedLedger.toString() : undefined}
+                                onValueChange={(e) => {
+                                    const ledgerId = Number(e.value)
+                                    setSelectedLedger(Number(e.value))
+                                    onSwitchClick(ledgerId)
+                                }}
+                                >
+                                {ledgers.map((ledger) => (
+                                    <Menu.RadioItem key={ledger.id} value={ledger.id.toString()}>
+                                    {ledger.title}
+                                    <Menu.ItemIndicator />
+                                    </Menu.RadioItem>
+                                ))}
+                                </Menu.RadioItemGroup>
+                            </Menu.Content>
+                            </Menu.Positioner>
+                        </Portal>
+                        </Menu.Root>
+                    </Flex>
+                    )}
                 {right}
             </Box>
         </Flex>
