@@ -3,7 +3,7 @@ import { Stack } from "@chakra-ui/react";
 import TransactionTable, { type Transaction, formatLocalDate, toUiTransactions } from "@/components/transactionLog/transactionLog";
 import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
-import BarChartCard from "@/components/barChartCard";
+import { SimpleBarChartCard as BarChartCard } from "@/components/barChartCards";
 import { userAPI } from "@/service/api";
 import { createContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";

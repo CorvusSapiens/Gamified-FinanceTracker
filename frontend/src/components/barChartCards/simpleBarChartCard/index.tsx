@@ -62,7 +62,7 @@ const RoundedBar = (props: RectangleProps) => {
 // ================== Component ==================
 const weekDays = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 
-const BarChartCard = ({ report: propReport, color = "white", ledgerId }: BarChartCardProps) => {
+const SimpleBarChartCard = ({ report: propReport, color = "white", ledgerId }: BarChartCardProps) => {
   const { currentLedgerId } = useCurrentLedger();
   const [report, setReport] = useState<ReportResponse | null>(propReport || null);
   const [isLoading, setIsLoading] = useState(!propReport);
@@ -183,7 +183,7 @@ const BarChartCard = ({ report: propReport, color = "white", ledgerId }: BarChar
               Overview
             </Card.Title>
             {showWeeklyFloat && (
-              `${'$'} report.dailyBudget`
+              <Heading size="sm">${report.dailyBudget}</Heading>
             )}
             {UpOrDown && (
               <Box display="flex" alignItems="center" mr="1" ml="4">
@@ -249,4 +249,4 @@ const BarChartCard = ({ report: propReport, color = "white", ledgerId }: BarChar
   );
 };
 
-export default BarChartCard;
+export default SimpleBarChartCard;

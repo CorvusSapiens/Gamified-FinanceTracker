@@ -1,17 +1,17 @@
 package com.elec5619p5g1.finance_tracker.Repository;
 
-import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionLogVO;
-import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionSummary;
-import com.elec5619p5g1.finance_tracker.Entity.Transaction;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.time.LocalDate;
+import java.util.List;
+
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDate;
-import java.util.List;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionLogVO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionSummary;
+import com.elec5619p5g1.finance_tracker.Entity.Transaction;
 
 @Repository
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
@@ -65,5 +65,52 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
           @Param("startDate") LocalDate startDate,
           @Param("endDate") LocalDate endDate
       );
+
+    // Monthly report queries
+    @Query("""
+        SELECT t.transactionDate AS date, SUM(t.amount) AS totalSpent
+        FROM Transaction t
+        WHERE t.ledger.id = :ledgerId
+          AND t.type = com.elec5619p5g1.finance_tracker.Enum.TransactionType.EXPENSE
+          AND t.transactionDate BETWEEN :startDate AND :endDate
+        GROUP BY t.transactionDate
+        ORDER BY t.transactionDate
+        """)
+    List<Object[]> findDailyExpensesByLedgerAndMonth(
+            @Param("ledgerId") Long ledgerId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
+
+    // Yearly report queries
+    @Query("""
+        SELECT MONTH(t.transactionDate) AS month, SUM(t.amount) AS totalSpent
+        FROM Transaction t
+        WHERE t.ledger.id = :ledgerId
+          AND t.type = com.elec5619p5g1.finance_tracker.Enum.TransactionType.EXPENSE
+          AND YEAR(t.transactionDate) = :year
+        GROUP BY MONTH(t.transactionDate)
+        ORDER BY MONTH(t.transactionDate)
+        """)
+    List<Object[]> findMonthlyExpensesByLedgerAndYear(
+            @Param("ledgerId") Long ledgerId,
+            @Param("year") int year
+    );
+
+    // Custom range report queries
+    @Query("""
+        SELECT t.transactionDate AS date, SUM(t.amount) AS totalSpent
+        FROM Transaction t
+        WHERE t.ledger.id = :ledgerId
+          AND t.type = com.elec5619p5g1.finance_tracker.Enum.TransactionType.EXPENSE
+          AND t.transactionDate BETWEEN :startDate AND :endDate
+        GROUP BY t.transactionDate
+        ORDER BY t.transactionDate
+        """)
+    List<Object[]> findDailyExpensesByLedgerAndCustomRange(
+            @Param("ledgerId") Long ledgerId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
     
 }
