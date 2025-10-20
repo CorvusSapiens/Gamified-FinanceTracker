@@ -48,7 +48,20 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             @Param("endDate") LocalDate endDate
     );
 
-
+    @Query("""
+    SELECT t.transactionDate AS date, SUM(t.amount) AS totalIncome
+    FROM Transaction t
+    WHERE t.ledger.id = :ledgerId
+      AND t.type = com.elec5619p5g1.finance_tracker.Enum.TransactionType.INCOME
+      AND t.transactionDate BETWEEN :startDate AND :endDate
+    GROUP BY t.transactionDate
+    ORDER BY t.transactionDate
+    """)
+    List<Object[]> findDailyIncomesByLedgerAndDateRange(
+            @Param("ledgerId") Long ledgerId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
     @Query("""
         SELECT new com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionSummary(
             t.category.name, SUM(t.amount)

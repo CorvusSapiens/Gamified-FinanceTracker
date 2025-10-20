@@ -19,6 +19,8 @@ import com.elec5619p5g1.finance_tracker.DTO.Analytics.MonthlyDataDTO;
 import com.elec5619p5g1.finance_tracker.DTO.Analytics.MonthlyReportDTO;
 import com.elec5619p5g1.finance_tracker.DTO.Analytics.WeeklyReportDTO;
 import com.elec5619p5g1.finance_tracker.DTO.Analytics.YearlyReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.DailyIncomeReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.WeeklyIncomeReportDTO;
 import com.elec5619p5g1.finance_tracker.Entity.Ledger;
 import com.elec5619p5g1.finance_tracker.Repository.TransactionRepository;
 
@@ -26,7 +28,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class AnalyticsService {
+public class  AnalyticsService {
     private final TransactionRepository transactionRepository;
     private final LedgerService ledgerService;
 
@@ -84,6 +86,46 @@ public class AnalyticsService {
                 today.format(DateTimeFormatter.ISO_DATE),
                 weeklyFloat,
                 dailyBudget,
+                daily
+        );
+    }
+
+
+    public WeeklyIncomeReportDTO getWeeklyIncomeTrend(Long ledgerId) {
+        LocalDate today = LocalDate.now();
+        LocalDate startOfWeek = today.with(DayOfWeek.MONDAY);
+        LocalDate endOfWeek = startOfWeek.plusDays(6);
+
+        List<Object[]> rows = transactionRepository.findDailyIncomesByLedgerAndDateRange(
+                ledgerId, startOfWeek, endOfWeek
+        );
+
+        Map<LocalDate, BigDecimal> incomeByDate = new HashMap<>();
+        for (Object[] row : rows) {
+
+            incomeByDate.put((LocalDate) row[0], (BigDecimal) row[1]);
+        }
+
+        BigDecimal totalIncome = BigDecimal.ZERO;
+        List<DailyIncomeReportDTO> daily = new ArrayList<>();
+
+        for (int i = 0; i < 7; i++) {
+            LocalDate date = startOfWeek.plusDays(i);
+            BigDecimal income = incomeByDate.getOrDefault(date, BigDecimal.ZERO);
+            totalIncome = totalIncome.add(income);
+
+
+            daily.add(new DailyIncomeReportDTO(
+                    date.format(DateTimeFormatter.ISO_DATE),
+                    date.getDayOfWeek().name().substring(0, 3),
+                    income
+            ));
+        }
+
+
+        return new WeeklyIncomeReportDTO(
+                today.format(DateTimeFormatter.ISO_DATE),
+                totalIncome,
                 daily
         );
     }
