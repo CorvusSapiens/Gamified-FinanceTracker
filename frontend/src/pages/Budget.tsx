@@ -173,7 +173,7 @@ const Budget = () => {
       {headerHost && createPortal(headerNode, headerHost)}
       {middleHost && createPortal(MiddleNode, middleHost)}
       {rightHost  && createPortal(RightNode,  rightHost)}
-      <CreateCategoryBudgetDialog isOpen={openNewBudgetDialog} onClose={() => setOpenNewBudgetDialog(false)} ledgerId={currentLedgerId} onSuccess={()=> fetchBudgetData(selectedLedger!)} />
+      <CreateCategoryBudgetDialog isOpen={openNewBudgetDialog} onClose={() => setOpenNewBudgetDialog(false)} ledgerId={currentLedgerId} onSuccess={()=> fetchBudgetData(currentLedgerId!)} />
     </>
   );
 };
