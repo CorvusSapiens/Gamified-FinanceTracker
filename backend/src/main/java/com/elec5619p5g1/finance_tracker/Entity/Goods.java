@@ -13,6 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 public class Goods {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     String title;

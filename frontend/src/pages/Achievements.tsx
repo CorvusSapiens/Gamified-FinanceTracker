@@ -1,4 +1,4 @@
-import { Stack, Flex} from "@chakra-ui/react";
+import { Stack, Flex, Box,Image} from "@chakra-ui/react";
 // import AppLayout from "../components/pageLayout";
 import AchievementOverview from "@/components/achievement/achievemetnOverview";
 import AchievementCard from "@/components/achievement/achivementCard";
@@ -7,10 +7,16 @@ import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
 import Store from "@/components/store/Store";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
-import { useEffect } from "react";
+import { useEffect, useState, useLayoutEffect, useRef } from "react";
+import CatBG from "@/assets/shops/cat_bg.svg";
 
 const Achievements = () => {
     const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
+
+    const rightRef = useRef<HTMLDivElement | null>(null)
+    const imgRef = useRef<HTMLImageElement | null>(null)
+    const [imgHeight, setImgHeight] = useState(0)
+    const [imgWidth, setImgWidth] = useState(0)
 
     const MiddleNode = (
         <Stack spaceY={4} pb={6} overflow={"scroll"}>
@@ -35,10 +41,54 @@ const Achievements = () => {
         </Stack>
     );
 
+    useLayoutEffect(() => {
+        const updateHeight = () => {
+            if (imgRef.current) {
+                setImgHeight(imgRef.current.getBoundingClientRect().height)
+            }
+        }
+        updateHeight()
+
+        window.addEventListener("resize", updateHeight)
+        return () => window.removeEventListener("resize", updateHeight)
+    }, [])
+
+    useLayoutEffect(() => {
+        const updateWidth = () => {
+            if (imgRef.current) {
+                setImgWidth(imgRef.current.getBoundingClientRect().width)
+            }
+        }
+        updateWidth()
+
+        window.addEventListener("resize", updateWidth)
+        return () => window.removeEventListener("resize", updateWidth)
+    }, [])
+
     const RightNode = (
-        <Stack spaceY={4}>
-            <Store />
-        </Stack>
+        <Box position="relative" ref={rightRef}>
+            <Image
+            ref={imgRef}
+            src={CatBG}
+            alt="Background"
+            position="absolute"
+            top={0}
+            left={0}
+            w="full"
+            objectFit="cover"
+            onLoad={() => {
+                if (imgRef.current) {
+                    setImgHeight(imgRef.current.getBoundingClientRect().height)
+                    setImgWidth(imgRef.current.getBoundingClientRect().width)
+            }}}
+            />
+            <Stack spaceY={4} zIndex={1}>
+            <Store 
+                imgHeight={imgHeight}
+                imgWidth={imgWidth} 
+                />
+            </Stack>
+        </Box>
     );
 
     const headerNode = (<HeaderNode middleTitle="Achievements" middleSubtitle="Get an overview of your achievements and rewards here. " />)
