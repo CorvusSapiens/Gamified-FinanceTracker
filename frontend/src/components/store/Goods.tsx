@@ -5,6 +5,8 @@ import { useContext, useEffect, useState } from "react"
 import { StoreContext } from "./Store"
 import { userAPI } from "@/service/api"
 import { data } from "react-router-dom"
+import { Small } from "@/stories/Button.stories"
+import COIN from "@/assets/icons/coin.png"
 
 type GoodsDetail = {
     id?: number,
@@ -15,13 +17,11 @@ type GoodsDetail = {
     purchased?: boolean
 }
 
-const PriceIndicator = ({className, price }: {className?:string, price?: number }) => {
+const PriceIndicator = ({ className, price }: { className?: string; price?: number }) => {
     return (
-        <div className={`${className} flex gap-2 h-5 items-center`}>
-            <div className="h-4 aspect-square rounded-full outline-1 outline-gray-400 select-none bg-slate-200 flex flex-col items-center justify-center">
-                <h3 className="!text-xs text-gray-600">
-                    T
-                </h3>
+        <div className={`${className} flex gap-2 items-center`}>
+            <div className="h-4 aspect-square flex items-center justify-center">
+                <Image src={COIN} alt="coin" boxSize="16px" objectFit="contain" />
             </div>
             <h1 className="text-right w-full">
                 {price ?? 0}
@@ -70,26 +70,48 @@ const Goods = ({ detail, className, isMockMode, isOpsMode, ...props }: { detail:
     }
 
     return (
-        <Card.Root size="sm" className={`${className} `}>
-            <Card.Body>
+        <Card.Root 
+            size="sm" 
+            className={`${className} `} 
+            maxHeight="180px"
+            maxWidth="140px"
+            borderRadius={10}
+            >
+            <Card.Body p={0}>
                 {goods!.imgurl != undefined ? (
-                    <Image width={"full"} aspectRatio={"square"} src={isMockMode ? goods!.imgurl : API_CONFIG.BASE_URL + goods!.imgurl} fit={"contain"} alt={goods!.title} />
+                    <Flex justify="center" align="center">
+                        <Image 
+                            w="100%"
+                            maxHeight="100px"
+                            maxWidth="100px"
+                            aspectRatio="square" 
+                            src={isMockMode ? goods!.imgurl : API_CONFIG.BASE_URL + goods!.imgurl} 
+                            fit="contain" 
+                            alt={goods!.title} 
+                        />
+                    </Flex>
                 ) : (<></>)}
             </Card.Body>
-            <Card.Title px={4}>
+            <Card.Title px={4} fontSize={14}>
                 {goods!.title}
             </Card.Title>
-            <Card.Description px={4}>
+            <Card.Description px={4} fontSize={10}>
                 {goods!.description}
             </Card.Description>
-            <Card.Footer pt={4} justifyContent={"right"}>
+            <Card.Footer py={2} px={2} justifyContent={"right"}>
                 {!isOpsMode ?
-                    (<Button disabled={goods!.purchased || token < goods!.price} variant={"surface"} onClick={()=>purchaseGoods({goodsId: goods?.id})}>
+                    (<Button 
+                        disabled={goods!.purchased || token < goods!.price} 
+                        variant={"surface"} 
+                        maxHeight="24px"
+                        maxWidth="70px"
+                        borderRadius={100}
+                        onClick={()=>purchaseGoods({goodsId: goods?.id})}>
                         {goods!.purchased ? "Purchased" : (
                             <PriceIndicator price={goods!.price} />
                         )}</Button>) : (
                         <Flex w={"full"} justifyContent={"space-between"} justifyItems={"center"}>
-                            <PriceIndicator price={goods!.price} />
+                            <PriceIndicator price={goods!.price}/>
                             <Button variant={"surface"} rounded={"full"} p={0} w={5} h={5} gap={0} minW={0} minH={0}>
                                     <IoEllipsisHorizontalSharp className="!w-3 !h-3 !p-0 !m-0" />
                                 </Button>

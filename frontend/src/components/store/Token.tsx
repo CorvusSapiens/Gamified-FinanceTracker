@@ -1,10 +1,31 @@
-const Token = ({ value }: { value?: number }) => {
+import { Image } from "@chakra-ui/react"
+import COIN from "@/assets/icons/coin.png"
+
+interface TokenProps {
+    value?: number
+    imgWidth?: number
+}
+
+const Token = ({ value, imgWidth }: TokenProps) => {
+    const width = imgWidth! /5
+    const height = width /3
     return (
-        <div className="h-8 min-w-0 w-30 rounded-full outline-gray-300 outline-2 !px-2 bg-gray-50 flex justify-between items-center inset-shadow-slate-400 inset-shadow-sm shadow-md shadow-gray-300 select-none">
-            <div className="h-4 aspect-square rounded-full outline-1 outline-gray-400 shadow-sm/50 select-none bg-slate-200 flex flex-col items-center justify-center">
-                <h3 className="!text-xs text-gray-600">
-                    T
-                </h3>
+        <div 
+            style={{ 
+                    width: `${width}px`, 
+                    height: `${height}px`,
+                    minWidth: 12,
+                    minHeight: 4
+            }}
+            className="min-w-0 rounded-full outline-gray-300 outline-2 !px-2 bg-gray-50 flex justify-between items-center select-none">
+            <div className="h-full flex items-center justify-center aspect-square">
+                <Image
+                    src={COIN}
+                    alt="coin"
+                    boxSize={`${height * 0.6}px`}
+                    objectFit="contain"
+                    p={0}
+                />
             </div>
             <h1 className="text-right w-full">
                 {value}

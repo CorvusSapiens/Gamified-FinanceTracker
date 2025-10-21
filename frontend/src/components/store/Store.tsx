@@ -1,4 +1,4 @@
-import { Grid, Heading } from "@chakra-ui/react";
+import { Grid, Flex, Box } from "@chakra-ui/react";
 import Token from "./Token";
 import Goods from "./Goods";
 import type { GoodsDetail } from "./Goods";
@@ -17,7 +17,14 @@ export const StoreContext = createContext<StoreContextType | undefined>(
     }
 );
 
-const Store = () => {
+interface StoreProps {
+    imgHeight?: number
+    imgWidth?: number
+}
+
+const Store = ({imgHeight = 964, imgWidth = 457}: StoreProps) => {
+    const pt = imgHeight / 11
+    const pl = imgWidth / 11
     const [storeInfo, setStoreInfo] = useState<{ tokenBalance: number, storeGoods: GoodsDetail[] }>();
     const [token, setToken] = useState(0);
 
@@ -37,34 +44,39 @@ const Store = () => {
     }
 
     return (
-        <StoreContext value={contextValue}>
-            <div className="flex flex-col w-full h-full gap-10">
-                <div className="flex justify-between !mt-7">
-                    <Heading
-                        mb={1}
-                        fontSize="44px"
-                        fontFamily='"Abril Fatface", serif'
-                        color="var(--text-primary, #404040)"
-                    >
-                        Store
-                    </Heading>
-                    <Token value={token} />
-                </div>
-                <Grid templateColumns={{
-                    base: "repeat(1, 1fr)",
-                    sm: "repeat(1, 1fr)",
-                    lg: "repeat(2, 1fr)",
-                    "2xl": "repeat(3, 1fr)"
-                }}>
-                    {
-                        storeInfo &&
-                        storeInfo?.storeGoods.map((item, index) => (
-                            <Goods detail={item} key={item.id} />
-                        ))
-                    }
-                </Grid>
-            </div>
-        </StoreContext>
+        <StoreContext.Provider value={contextValue}>
+            <Box 
+                w="full" 
+                minH="100vh" 
+                position="relative"
+                >
+                    <Box pt={pt} pb={6} pl={pl}>
+                        <Token 
+                            value={token} 
+                            imgWidth={imgWidth}
+                            />
+                    </Box>
+                <Flex justify="center">
+                    <Grid 
+                        pt={8}
+                        gap={6}
+                        w="85%"
+                        templateColumns={{
+                        base: "repeat(1, 1fr)",
+                        sm: "repeat(2, 1fr)",
+                        lg: "repeat(3, 1fr)",
+                        "2xl": "repeat(4, 1fr)"
+                    }}>
+                        {
+                            storeInfo &&
+                            storeInfo?.storeGoods.map((item, index) => (
+                                <Goods detail={item} key={item.id} />
+                            ))
+                        }
+                    </Grid>
+                </Flex>
+            </Box>
+        </StoreContext.Provider>
     )
 }
 
