@@ -10,7 +10,10 @@ import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
-
+import SpendTrend from "@/components/SpendingTrend/spendTrend";
+import SpendingPiechart from "@/components/spendingPieChart/spendingPieChart";
+import { EnhancedBarChartCard } from "@/components/barChartCards";
+import { useCurrentLedger } from "@/service/currentLedgerContext";
 
 interface BudgetOverview {
   spent: number;
@@ -37,18 +40,20 @@ interface Ledger {
 const Budget = () => {
   const [overview, setOverview] = useState<BudgetOverview | null>(null);
   const [categories, setCategories] = useState<CategoryBudget[]>([]);
-  const [ledgers, setLedgers] = useState<Ledger[]>([]);
-  const [selectedLedger, setSelectedLedger] = useState<number | null>(null);
+  // const [ledgers, setLedgers] = useState<Ledger[]>([]);
+  // const [selectedLedger, setSelectedLedger] = useState<number | null>(null);
   const [openNewBudgetDialog, setOpenNewBudgetDialog] = useState(false);
+  const { currentLedgerId, isLoading: ledgerLoading } = useCurrentLedger();
 
-  const fetchLedgerList = async () => {
-    const data = await userAPI.getLedgerList();
-    setLedgers(data.ledgersList);
-    // console.log("ledgerList response:", data);
-    if (data.ledgersList.length > 0) {
-      setSelectedLedger(data.ledgersList[0].id);
-    }
-  }
+
+  // const fetchLedgerList = async () => {
+  //   const data = await userAPI.getLedgerList();
+  //   setLedgers(data.ledgersList);
+  //   // console.log("ledgerList response:", data);
+  //   if (data.ledgersList.length > 0) {
+  //     setSelectedLedger(data.ledgersList[0].id);
+  //   }
+  // }
 
   const fetchBudgetData = async (ledgerId: number) => {
     try {
@@ -70,31 +75,32 @@ const Budget = () => {
 
 
   useEffect(() => {
-    fetchLedgerList();
-  }, []);
+    // fetchLedgerList();
+    if (!currentLedgerId || ledgerLoading) return;
+  }, [currentLedgerId, ledgerLoading]);
 
   useEffect(() => {
-    if (selectedLedger !== null) {
-      fetchBudgetData(selectedLedger);
+    if (currentLedgerId !== null) {
+      fetchBudgetData(currentLedgerId);
     }
-  }, [selectedLedger]);
+  }, [currentLedgerId]);
   // console.log("Selected Ledger:", selectedLedger);
 
   const handleSaveOverview = async (newMonthly: number) => {
-    if (!selectedLedger) return;
+    if (!currentLedgerId) return;
     try {
-      await userAPI.updateBudget(selectedLedger, newMonthly);
-      fetchBudgetData(selectedLedger);
+      await userAPI.updateBudget(currentLedgerId, newMonthly);
+      fetchBudgetData(currentLedgerId);
     } catch (err) {
       console.error("Failed to update budget:", err);
     }
   };
 
   const handleSaveCategory = async (categoryId: number, newBudget: number) => {
-    if (!selectedLedger) return;
+    if (!currentLedgerId) return;
     try {
-      await userAPI.updateCategoryBudget(selectedLedger, categoryId, newBudget);
-      fetchBudgetData(selectedLedger);
+      await userAPI.updateCategoryBudget(currentLedgerId, categoryId, newBudget);
+      fetchBudgetData(currentLedgerId);
     } catch (err) {
       console.error("Failed to update category budget:", err);
     }
@@ -134,23 +140,38 @@ const Budget = () => {
   );
 
   const RightNode = (
-    <Stack spaceY={4}>{}</Stack>
+    <Stack spaceY={4}>{}
+      <EnhancedBarChartCard
+        color="grey"
+        ledgerId={currentLedgerId ?? undefined}
+        startDate={new Date()}
+        endDate={new Date()}
+      />
+      <SpendTrend color="grey" />
+      <SpendingPiechart 
+        startDate={new Date()}
+        endDate={new Date()}
+        color="grey"
+      />
+    </Stack>
   );
 
-  const ledgerSelectButton = (<LedgerSelectButton
-            ledgers={ledgers}
-            selectedLedger={selectedLedger}
-            onSelectLedger={setSelectedLedger}
-          />)
+  // const ledgerSelectButton = (<LedgerSelectButton
+  //           ledgers={ledgers}
+  //           selectedLedger={selectedLedger}
+  //           onSelectLedger={setSelectedLedger}
+  //         />)
 
-  const headerNode = (<HeaderNode middleTitle={"Budgets"} middleSubtitle={"Get an overview of your budgets and spending goals here. "} OtherComponents={ledgerSelectButton} onAddClick={() => setOpenNewBudgetDialog(true)} /> )
+  // const headerNode = (<HeaderNode middleTitle={"Budgets"} middleSubtitle={"Get an overview of your budgets and spending goals here. "} OtherComponents={ledgerSelectButton} onAddClick={() => setOpenNewBudgetDialog(true)} /> )
+  const headerNode = (<HeaderNode middleTitle={"Budgets"} middleSubtitle={"Get an overview of your budgets and spending goals here. "}  onAddClick={() => setOpenNewBudgetDialog(true)} /> )
+
 
   return (
     <>
       {headerHost && createPortal(headerNode, headerHost)}
       {middleHost && createPortal(MiddleNode, middleHost)}
       {rightHost  && createPortal(RightNode,  rightHost)}
-      <CreateCategoryBudgetDialog isOpen={openNewBudgetDialog} onClose={() => setOpenNewBudgetDialog(false)} ledgerId={selectedLedger} onSuccess={()=> fetchBudgetData(selectedLedger!)} />
+      <CreateCategoryBudgetDialog isOpen={openNewBudgetDialog} onClose={() => setOpenNewBudgetDialog(false)} ledgerId={currentLedgerId} onSuccess={()=> fetchBudgetData(selectedLedger!)} />
     </>
   );
 };
