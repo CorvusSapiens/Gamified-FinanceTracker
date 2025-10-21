@@ -389,7 +389,7 @@ const Settings = () => {
         <>
         {headerHost && createPortal(headerNode, headerHost)}
         {middleHost && createPortal(MiddleNode, middleHost)}
-            {rightHost && createPortal(RightNode, rightHost)}
+        {rightHost && createPortal(RightNode, rightHost)}
         </>
     );
 };

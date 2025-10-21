@@ -36,6 +36,9 @@ public class Goods {
     @OneToMany(mappedBy="goods", fetch= FetchType.LAZY)
     private List<UserGoodsPurchase> userGoodsPurchases = new ArrayList<>();
 
+    @OneToOne(mappedBy = "goods", fetch = FetchType.LAZY, optional = true)
+    private Theme theme;
+
     public Goods(String title, String description, long price, String previewImgSrc) {
         this.title = title;
         this.description = description;
