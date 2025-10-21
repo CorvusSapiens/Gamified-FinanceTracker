@@ -14,7 +14,7 @@ import SpendTrend from "@/components/SpendingTrend/spendTrend";
 import SpendingPiechart from "@/components/spendingPieChart/spendingPieChart";
 import { EnhancedBarChartCard } from "@/components/barChartCards";
 import { useCurrentLedger } from "@/service/currentLedgerContext";
-
+import { SimpleBarChartCard as BarChartCard } from "@/components/barChartCards";
 interface BudgetOverview {
   spent: number;
   left: number;
@@ -141,11 +141,11 @@ const Budget = () => {
 
   const RightNode = (
     <Stack spaceY={4}>{}
-      <EnhancedBarChartCard
+      <BarChartCard
         // color="grey"
-        ledgerId={currentLedgerId ?? undefined}
-        startDate={new Date()}
-        endDate={new Date()}
+        // ledgerId={currentLedgerId ?? undefined}
+        // startDate={new Date()}
+        // endDate={new Date()}
       />
       <SpendTrend 
       // color="grey" 
