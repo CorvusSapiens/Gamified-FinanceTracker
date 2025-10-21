@@ -33,6 +33,11 @@ export const userAPI = {
     return response.data;
   },
 
+  getWeeklySpendingTrend: async (ledgerId: number) => {
+    const response = await apiClient.get(`/analytics/spendtrend/${ledgerId}`);
+    return response.data;
+  },
+
   // Ledgers
 
   getLedgerList: async () => {
