@@ -142,16 +142,18 @@ const Budget = () => {
   const RightNode = (
     <Stack spaceY={4}>{}
       <EnhancedBarChartCard
-        color="grey"
+        // color="grey"
         ledgerId={currentLedgerId ?? undefined}
         startDate={new Date()}
         endDate={new Date()}
       />
-      <SpendTrend color="grey" />
+      <SpendTrend 
+      // color="grey" 
+      />
       <SpendingPiechart 
         startDate={new Date()}
         endDate={new Date()}
-        color="grey"
+        // color="grey"
       />
     </Stack>
   );

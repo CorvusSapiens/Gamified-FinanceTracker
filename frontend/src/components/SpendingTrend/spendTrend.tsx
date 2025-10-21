@@ -95,7 +95,7 @@ const SpendTrend = ({color = "white"}:SpendTrendProps) => {
         >
             <Flex justify="space-between" align="center" mb={2}>
                 <Text fontSize="l" fontWeight="bold">
-                    Category
+                    Spending Trend
                 </Text>
 
             </Flex>
