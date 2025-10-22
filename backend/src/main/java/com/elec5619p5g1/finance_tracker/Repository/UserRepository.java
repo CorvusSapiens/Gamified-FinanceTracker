@@ -17,12 +17,5 @@ public interface UserRepository extends CrudRepository<User, Long> {
     boolean existsByEmail(String email);
     Iterable<User> findAllByRole(com.elec5619p5g1.finance_tracker.Enum.Role role);
     Iterable<User> findByRole(com.elec5619p5g1.finance_tracker.Enum.Role role);
-
-    @Query("""
-        select u.selectedTheme 
-        from User u 
-        where u.id = :id
-    """)
-    Optional<Theme> findSelectedThemeByUserId(Long id);
     
 }

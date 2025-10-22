@@ -15,7 +15,7 @@ interface MenuItemProps {
     link?: string;
 }
 
-const MenuItem = ({ item, idx, currentPath, onNavigate, testMode, ...props }: { item: MenuItemProps, idx?: number, currentPath?: string, onNavigate?: (link?:string)=>void, testMode?: boolean, props?: React.ReactNode}) => {
+const MenuItem = ({ item, idx, currentPath, onNavigate, testMode, ...props }: { item: MenuItemProps, idx: number, currentPath?: string, onNavigate?: (link?:string)=>void, testMode?: boolean, props?: React.ReactNode}) => {
     const navigate = !testMode ? useNavigate() : () => {};
     const location = !testMode ? useLocation() : { pathname: currentPath || '' };
 

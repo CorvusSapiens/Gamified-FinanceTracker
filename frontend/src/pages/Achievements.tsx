@@ -19,7 +19,7 @@ const Achievements = () => {
     const [imgWidth, setImgWidth] = useState(0)
 
     const MiddleNode = (
-        <Stack spaceY={4} pb={6} overflow={"scroll"}>
+        <Stack spaceY={4} pb={6}>
             <AchievementOverview />
             <Flex gap={6} wrap={"wrap"} mt={6}>
                 <AchievementCard

@@ -103,7 +103,7 @@ export const userAPI = {
   toggleAccountActivation: async (id: number) => {
     const response = await apiClient.put('/account/toggleActivation', {}, {
       params: {
-        AccountId: id
+        accountId: id
       }
     });
     return response.data;
@@ -208,8 +208,22 @@ export const userAPI = {
   },
     
   // Settings
+  getAllThemes: async () => {
+    const response = await apiClient.get('/settings/theme/allThemes');
+    return response.data;
+  },
+
+  setTheme: async (themeId: number) => {
+    const response = await apiClient.put('/settings/theme/setTheme', {}, {
+      params: {
+        themeId: themeId
+      }
+    });
+    return response.data;
+  },
+
   getTheme: async () => {
-    const response = await apiClient.get('/settings/themes');
+    const response = await apiClient.get('/settings/theme/selectedTheme');
     return response.data;
   },
 };

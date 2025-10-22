@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { 
     Stack, 
     Card, 
@@ -8,7 +8,11 @@ import {
     Text, 
     Flex,
     Tabs,
-    Box
+    Box,
+    RadioCard,
+    Image,
+    Grid,
+    VStack
 } from "@chakra-ui/react";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
@@ -17,6 +21,29 @@ import type { LayoutOutletContext } from "@/components/pageLayout";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
 import { useUser } from "@/service/userContext";
 import { userAPI } from "@/service/api";
+import { API_CONFIG } from "@/config/api"
+import { ThemesContext } from "@/components/pageLayout";
+
+type GoodsDetail = {
+    id?: number,
+    title: string,
+    imgurl?: string
+}
+
+type UserTheme = {
+    id?: number,
+    name?: string;
+    bgImage?: string;
+    createIcon?: string;
+    itemIcons?: string[];
+    headerColor?: string;
+    subTitleColor?: string;
+};
+
+const DEFAULT_THEME: GoodsDetail = {
+  id: 0,
+  title: "Default",
+};
 
 const Settings = () => {
     const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
@@ -39,6 +66,18 @@ const Settings = () => {
     const [isExporting, setIsExporting] = useState(false);
     const [exportMessage, setExportMessage] = useState("");
 
+    // Personalized theme states
+    const [userThemes, setUserThemes] = useState<GoodsDetail[]>([]);
+    const [userSelectedTheme, setUserSelectedTheme] = useState<UserTheme | null>(null);
+    const {setTheme, setHasTheme} = useContext(ThemesContext)!;
+    const fetchAllTheme = async () => {
+        const themes = await userAPI.getAllThemes();
+        const userSelectedTheme = await userAPI.getTheme();
+        const merged = [DEFAULT_THEME, ...themes];
+        setUserThemes(merged);
+        setUserSelectedTheme(userSelectedTheme);
+    }
+
     useEffect(() => {
         setRightVisible(false);
         setShowSwitchClick?.(false);
@@ -48,6 +87,7 @@ const Settings = () => {
     useEffect(() => {
         if (user) {
             setEmail(user.email || "");
+            fetchAllTheme();
         }
     }, [user]);
 
@@ -177,6 +217,20 @@ const Settings = () => {
         }
     };
 
+    const handleThemeChange = async (nextValue: number) => {
+        if (nextValue === userSelectedTheme?.id) return;            
+        try {
+            const updatedTheme = await userAPI.setTheme(nextValue);
+            setUserSelectedTheme(updatedTheme);
+            setTheme(updatedTheme)
+            setHasTheme(updatedTheme.id != 0)
+            // toast.success('Change successfully');
+        } catch (e) {
+            setUserSelectedTheme(userSelectedTheme);
+            console.error(e);
+        }
+    };
+
     const signout = () => {
         localStorage.clear();
         navigate('/login');
@@ -203,6 +257,12 @@ const Settings = () => {
                         _selected={{ bg: "black", color: "white" }}
                     >
                         Data
+                    </Tabs.Trigger>
+                    <Tabs.Trigger 
+                        value="theme"
+                        _selected={{ bg: "black", color: "white" }}
+                    >
+                        Theme
                     </Tabs.Trigger>
                     <Tabs.Trigger 
                         value="account"
@@ -346,6 +406,63 @@ const Settings = () => {
                                     </Text>
                                 )}
                             </Stack>
+                        </Card.Body>
+                    </Card.Root>
+                </Tabs.Content>
+
+                <Tabs.Content value="theme" pl={0} py={6}>
+                    <Card.Root borderRadius="2xl">
+                        <Card.Header>
+                            <Card.Title>Personalized Dressing</Card.Title>
+                            <Card.Description>Choose your personalized dressing</Card.Description>
+                        </Card.Header>
+                        <Card.Body>
+                            <RadioCard.Root 
+                                value={String(userSelectedTheme? userSelectedTheme.id : 0)}
+                                onValueChange={(val: any) => {
+                                    if (val != null) handleThemeChange(val.value);
+                                }}
+                            >
+                                <RadioCard.Label>Select theme</RadioCard.Label>
+                        
+                                <Grid templateColumns="repeat(auto-fit, minmax(200px, max-content))" gap="4" justifyContent="start">
+                                    {userThemes.map((theme) => (
+                                    <RadioCard.Item key={theme.id} value={String(theme.id)} asChild>
+                                        <Box
+                                        w="220px"
+                                        p="3"
+                                        borderRadius="lg"
+                                        position="relative"
+                                        overflow="hidden"
+                                        as="label" 
+                                        >
+                                        <RadioCard.ItemHiddenInput />
+                        
+                                        <RadioCard.ItemControl position="absolute" top="0" right="0">
+                                        <RadioCard.ItemIndicator />
+                                        </RadioCard.ItemControl>
+                        
+                                        <RadioCard.ItemContent>
+                                            <VStack gap="2" w="100%">
+                                                {theme.imgurl ? (
+                                                    <Image
+                                                        src={API_CONFIG.BASE_URL + theme.imgurl}
+                                                        w="100%"
+                                                        maxHeight="130px"
+                                                        fit="contain"
+                                                        borderRadius="md"/>) : (
+                                                    <Box w="100%" h="130px"/>
+                                                )}
+                                                <RadioCard.ItemText fontWeight="semibold" justifyContent={"center"}>
+                                                {theme.title}
+                                                </RadioCard.ItemText>
+                                            </VStack>
+                                        </RadioCard.ItemContent>
+                                        </Box>
+                                    </RadioCard.Item>
+                                    ))}
+                                </Grid>
+                            </RadioCard.Root>
                         </Card.Body>
                     </Card.Root>
                 </Tabs.Content>

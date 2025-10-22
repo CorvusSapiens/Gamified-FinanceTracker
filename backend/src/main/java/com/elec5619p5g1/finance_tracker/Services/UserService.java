@@ -1,11 +1,15 @@
 package com.elec5619p5g1.finance_tracker.Services;
 
+import com.elec5619p5g1.finance_tracker.DTO.Theme.UserThemeDTO;
 import com.elec5619p5g1.finance_tracker.Entity.*;
 import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerInvitationStatus;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerPermissionType;
 import com.elec5619p5g1.finance_tracker.Enum.Role;
+import com.elec5619p5g1.finance_tracker.Repository.ThemeRepository;
+import com.elec5619p5g1.finance_tracker.Repository.UserGoodsPurchaseRepository;
 import com.elec5619p5g1.finance_tracker.Repository.UserRepository;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,6 +25,12 @@ public class UserService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private UserGoodsPurchaseRepository userGoodsPurchaseRepository;
+
+    @Autowired
+    private ThemeRepository themeRepository;
 
     public User createUser(String username, String email, String password) {
         User newUser = new User();
@@ -160,5 +170,27 @@ public class UserService {
     public long getUserTokenBalance(long id) {
         User user = userRepository.findById(id).orElseThrow();
         return user.getTokenBalance();
+    }
+
+    public UserThemeDTO getUserSelectedTheme(long userId) {
+        User user = userRepository.findById(userId).orElseThrow();
+        Theme theme = user.getSelectedTheme();
+        UserThemeDTO userThemeDTO = new UserThemeDTO();
+        if(theme != null) {
+            BeanUtils.copyProperties(theme, userThemeDTO);
+            userThemeDTO.setId(theme.getId());
+        }
+        return userThemeDTO;
+    }
+
+    public UserThemeDTO setUserSelectedTheme(long userId, long themeId) {
+        User user = userRepository.findById(userId).orElseThrow();
+        if (themeId == 0) {
+            user.setSelectedTheme(null);
+        } else {
+            Theme theme = themeRepository.findById(themeId).orElseThrow();
+            user.setSelectedTheme(theme);
+        }
+        return getUserSelectedTheme(userRepository.save(user).getId());
     }
 }
