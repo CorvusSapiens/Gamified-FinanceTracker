@@ -24,12 +24,14 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
           and (:beginDate is null or t.transactionDate >= :beginDate)
           and (:endDate   is null or t.transactionDate <= :endDate)
           and (:accountId is null or t.account.id = :accountId)
+          and (:ledgerId is null or t.ledger.id = :ledgerId)
         """)
     List<TransactionLogVO> transactionLog(
             @Param("userId") long userId,
             @Param("beginDate") LocalDate beginDate,
             @Param("endDate") LocalDate endDate,
             @Param("accountId") Integer accountId,
+            @Param("ledgerId") Integer ledgerId,
             Sort sort
     );
 

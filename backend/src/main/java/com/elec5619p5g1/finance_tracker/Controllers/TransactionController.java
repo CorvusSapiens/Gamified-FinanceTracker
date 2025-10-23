@@ -239,6 +239,7 @@ public class TransactionController {
     @GetMapping("/list")
     public ResponseEntity<TransactionLogDTO> listTransactionLog(TransactionLogRequest transactionLogRequest) {
         long userId = SecurityUtils.getCurrentUserId();
+        System.out.println(transactionLogRequest);
         try {
             TransactionLogDTO dto = transactionService.listTransactionLog(userId, transactionLogRequest);
 

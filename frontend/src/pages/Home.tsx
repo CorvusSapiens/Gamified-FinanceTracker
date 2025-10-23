@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
+import { useCurrentLedger } from "@/service/currentLedgerContext";
 
 interface TransactionsContextType {                                                              
     fetchTransactionList: () => Promise<void>;
@@ -26,14 +27,17 @@ const Home = () => {
   const end   = formatLocalDate(addDays(startOfWeekMon(new Date()), 6));
   const [items, setItems] = useState<Transaction[]>([]);
 
+  const { currentLedgerId } = useCurrentLedger();
+
   const fetchTransactionList = async() => {
-    const data = await userAPI.getTransactionLog(begin, end);
+    if (!currentLedgerId) {return}
+    const data = await userAPI.getTransactionLog(begin, end, undefined, currentLedgerId);
     setItems(toUiTransactions(data));
   }
 
   useEffect(() => {
     fetchTransactionList();
-  }, []);
+  }, [currentLedgerId]);
 
   const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick} = useOutletContext<LayoutOutletContext>();
 

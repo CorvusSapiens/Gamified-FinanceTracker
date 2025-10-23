@@ -14,4 +14,6 @@ public class TransactionLogRequest {
     private LocalDate endDate;
 
     private Integer selectedAccountId;
+
+    private Integer currentLedgerId;
 }
