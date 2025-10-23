@@ -66,6 +66,14 @@ interface ThemesContextType {
 };
 export const ThemesContext = createContext<ThemesContextType | undefined>(undefined);
 
+//refresh transaction after creation
+interface TransactionsContextType {         
+    register: (fn: () => Promise<void> | void) => void;                                                     
+    refresh: () => void;
+}
+
+export const TransactionsContext = createContext<TransactionsContextType | undefined>(undefined);
+
 const AppLayout: React.FC<AppLayoutProps> = ({
     middle,
     right,
@@ -164,6 +172,15 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         return `${w - X_css_main}px`;
     }, [X_css_main, mainSize.borderWidth, isMobile]);
 
+    //transactionContext
+    const refreshRef = useRef<() => Promise<void> | void>(() => {});
+    const register = (fn: () => Promise<void> | void) => {
+        refreshRef.current = fn;
+    };
+    const refresh = () => {
+        void refreshRef.current?.();
+    };
+
     const [hosts, setHosts] = useState<LayoutOutletContext>({
         headerHost: null,
         middleHost: null,
@@ -186,6 +203,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
 
     if (isMobile) {
         return (
+            <TransactionsContext.Provider value={{ register, refresh }}>
             <ThemesContext.Provider value={themeContextValue}>
                 <Flex direction="column" h="100vh">
                     {/* Toolbar */}
@@ -268,10 +286,12 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                     <Outlet context={hosts} />
                 </Flex>
             </ThemesContext.Provider>
+            </TransactionsContext.Provider>
         );
     }
 
     return (
+        <TransactionsContext.Provider value={{ register, refresh }}>
         <ThemesContext.Provider value={themeContextValue}>
             <Flex minH="100vh">
                 {/* Sidebar */}
@@ -334,8 +354,11 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                             flex="0.77"
                             bg="white"
                             p={6}
-                            h="100vh"
-                            overflowY="auto"
+                            maxH="100vh"
+                            minH="100vh"
+                            display="flex"
+                            flexDirection="column"
+                            overflow="hidden" 
                             className="hide-scrollbar"
                             bgImage={themed(`url(${sidebarBg})`)}
                             bgRepeat={themed("no-repeat")}
@@ -389,7 +412,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                                     </Menu.Root>
                                 </Flex>
                             )}
-                            <div ref={rightHostCB} className="h-full" />
+                            <div ref={rightHostCB} className="overflow-scroll hide-scrollbar"/>
                         </Box>
                     )}
                 {/* </Flex> */}
@@ -397,6 +420,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                 <Outlet context={hosts} />
             </Flex>
         </ThemesContext.Provider>
+        </TransactionsContext.Provider>
     );
 };
 

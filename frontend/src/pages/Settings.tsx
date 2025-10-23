@@ -167,10 +167,11 @@ const Settings = () => {
     };
 
     const exportToCSV = (data: any) => {
+        data = data.transactions;
         const csvContent = "data:text/csv;charset=utf-8," + 
             "Date,Amount,Category,Description\n" +
             data.map((transaction: any) => 
-                `${transaction.date},${transaction.amount},${transaction.category},${transaction.description}`
+                `${transaction.transactionDate},${transaction.amount},${transaction.category.name},${transaction.description}`
             ).join("\n");
         
         const encodedUri = encodeURI(csvContent);
@@ -184,6 +185,7 @@ const Settings = () => {
 
     const exportToPDF = (data: any) => {
         // Simple PDF generation using browser's print functionality
+        data = data.transactions;
         const printWindow = window.open('', '_blank');
         if (printWindow) {
             const htmlContent = `
@@ -201,9 +203,9 @@ const Settings = () => {
                             </tr>
                             ${data.map((transaction: any) => `
                                 <tr>
-                                    <td>${transaction.date}</td>
+                                    <td>${transaction.transactionDate}</td>
                                     <td>${transaction.amount}</td>
-                                    <td>${transaction.category}</td>
+                                    <td>${transaction.category.name}</td>
                                     <td>${transaction.description}</td>
                                 </tr>
                             `).join('')}
