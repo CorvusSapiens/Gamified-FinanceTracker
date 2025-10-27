@@ -36,6 +36,8 @@ export const userAPI = {
   getCustomRangeSpending: async (ledgerId: number, startDate: string, endDate: string) => {
     const response = await apiClient.get(`transaction/summary?startDate=${startDate}&endDate=${endDate}&ledgerId=${ledgerId}`);
     console.log("API response:", response.data);
+
+  },
   getWeeklySpendingTrend: async (ledgerId: number) => {
     const response = await apiClient.get(`/analytics/spendtrend/${ledgerId}`);
     return response.data;
