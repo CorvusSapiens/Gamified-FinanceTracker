@@ -36,6 +36,8 @@ export const userAPI = {
   getCustomRangeSpending: async (ledgerId: number, startDate: string, endDate: string) => {
     const response = await apiClient.get(`transaction/summary?startDate=${startDate}&endDate=${endDate}&ledgerId=${ledgerId}`);
     console.log("API response:", response.data);
+  getWeeklySpendingTrend: async (ledgerId: number) => {
+    const response = await apiClient.get(`/analytics/spendtrend/${ledgerId}`);
     return response.data;
   },
 
@@ -104,7 +106,7 @@ export const userAPI = {
   toggleAccountActivation: async (id: number) => {
     const response = await apiClient.put('/account/toggleActivation', {}, {
       params: {
-        AccountId: id
+        accountId: id
       }
     });
     return response.data;
@@ -138,12 +140,13 @@ export const userAPI = {
     return response.data;
   },
 
-  getTransactionLog: async (beginDate?: String, endDate?: String, selectedAccountId?: number) => {
+  getTransactionLog: async (beginDate?: String, endDate?: String, selectedAccountId?: number, currentLedgerId?: number) => {
     const response = await apiClient.get('/transaction/list', {
       params: {
         beginDate: beginDate,
         endDate: endDate,
         selectedAccountId: selectedAccountId,
+        currentLedgerId: currentLedgerId,
       }
     });
     return response.data;
@@ -213,8 +216,22 @@ export const userAPI = {
   },
     
   // Settings
+  getAllThemes: async () => {
+    const response = await apiClient.get('/settings/theme/allThemes');
+    return response.data;
+  },
+
+  setTheme: async (themeId: number) => {
+    const response = await apiClient.put('/settings/theme/setTheme', {}, {
+      params: {
+        themeId: themeId
+      }
+    });
+    return response.data;
+  },
+
   getTheme: async () => {
-    const response = await apiClient.get('/settings/themes');
+    const response = await apiClient.get('/settings/theme/selectedTheme');
     return response.data;
   },
 };

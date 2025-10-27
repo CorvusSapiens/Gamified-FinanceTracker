@@ -1,6 +1,8 @@
 package com.elec5619p5g1.finance_tracker.Repository;
 
+import com.elec5619p5g1.finance_tracker.Entity.Theme;
 import com.elec5619p5g1.finance_tracker.Entity.User;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 

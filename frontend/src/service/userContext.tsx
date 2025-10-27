@@ -9,6 +9,7 @@ interface User {
     lastName: string
     email?: string
     avatar?: string
+    // theme?: UserTheme
 }
 
 interface UserContextType {

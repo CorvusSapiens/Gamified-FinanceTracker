@@ -10,29 +10,81 @@ import {
     YAxis,
 } from "recharts"
 import { Box, Text, Flex } from "@chakra-ui/react"
+import { useCurrentLedger } from "@/service/currentLedgerContext";
+import {userAPI} from "@/service/api";
+import { useEffect, useState } from "react";
 
 type SpendTrendProps = {
-  color?: "white" | "grey";   // 👈 定义一个可选的颜色属性
+  color?: "white" | "grey";   
 };
+
+interface DailyData {
+  day: string;
+  income: number;
+  expense: number;
+}
 
 const SpendTrend = ({color = "white"}:SpendTrendProps) => {
     const bgColor = color === "grey" ? "#F2F2F2" : "#FFF";
 
-    const chart = useChart({
-        data: [
-            { income: 30, expense: 50, day: "Mon" },
-            { income: 25, expense: 70, day: "Tue" },
-            { income: 35, expense: 65, day: "Wed" },
-            { income: 45, expense: 60, day: "Thu" },
-            { income: 60, expense: 50, day: "Fri" },
-            { income: 70, expense: 40, day: "Sat" },
-            { income: 40, expense: 45, day: "Sun" },
-        ],
-        series: [
-            { name: "income", color: "green.400" },
-            { name: "expense", color: "red.600" },
-        ],
-    })
+    const { currentLedgerId, isLoading: ledgerLoading } = useCurrentLedger();
+
+    const [data, setData] = useState<DailyData[]>([]);
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+    if (!currentLedgerId || ledgerLoading) return;
+
+    const fetchTrend = async () => {
+      setLoading(true);
+      try {
+        
+        const [incomeRes, expenseRes] = await Promise.all([
+          userAPI.getWeeklySpendingTrend(currentLedgerId),
+          userAPI.getWeeklyReport(currentLedgerId),
+        ]);
+          
+        console.log("Income response:", incomeRes);
+        console.log("Expense response:", expenseRes);
+
+        const merged = incomeRes.daily.map((incomeItem: any) => {
+          const expenseItem = expenseRes.daily.find(
+            (e: any) => e.day === incomeItem.day
+          );
+          return {
+            day: incomeItem.day,
+            income: incomeItem.income ?? 0,
+            expense: expenseItem?.spent ?? 0,
+          };
+        });
+
+        setData(merged);
+      } catch (error) {
+        console.error("Failed to load spend trend:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTrend();
+  }, [currentLedgerId, ledgerLoading]);
+
+  const chart = useChart({
+    data,
+    series: [
+      { name: "income", color: "green.400" },
+      { name: "expense", color: "red.600" },
+    ],
+  });
+
+  if (loading || ledgerLoading) {
+    return (
+      <Box p={4} bg={bgColor} borderRadius="2xl" textAlign="center">
+        <Text color="gray.500">Loading trend...</Text>
+      </Box>
+    );
+  }
+
 
     return (
         <Box 
@@ -43,7 +95,7 @@ const SpendTrend = ({color = "white"}:SpendTrendProps) => {
         >
             <Flex justify="space-between" align="center" mb={2}>
                 <Text fontSize="l" fontWeight="bold">
-                    Category
+                    Spending Trend
                 </Text>
 
             </Flex>

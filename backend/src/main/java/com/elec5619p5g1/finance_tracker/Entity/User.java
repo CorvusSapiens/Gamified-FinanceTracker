@@ -68,6 +68,10 @@ public class User {
     @OneToMany(mappedBy="user", cascade=CascadeType.ALL, fetch=FetchType.LAZY)
     private List<UserGoodsPurchase>  userGoodsPurchases = new ArrayList<>();
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "selected_theme_goods_id", foreignKey = @ForeignKey(name="fk_user_selected_theme"))
+    private Theme selectedTheme;
+
     public User() {}
 
     public User(String username, String email, String password){
