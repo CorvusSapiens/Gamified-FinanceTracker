@@ -106,7 +106,7 @@ public class TransactionService {
         return new TransactionLogDTO(list.size(), list);
     }
 
-    public List<TransactionSummary> getExpenseSummaryByDateRange(long userId, LocalDate startDate, LocalDate endDate) {
-        return transactionRepository.expenseSummaryByDateRange(userId, startDate, endDate);
+    public List<TransactionSummary> getExpenseSummaryByDateRange(long userId, LocalDate startDate, LocalDate endDate, long ledgerId) {
+        return transactionRepository.expenseSummaryByDateRange(userId, startDate, endDate, ledgerId);
     }
 }

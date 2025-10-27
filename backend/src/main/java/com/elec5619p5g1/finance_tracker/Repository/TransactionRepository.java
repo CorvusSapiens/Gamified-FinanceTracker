@@ -55,6 +55,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
         )
         FROM Transaction t
         WHERE t.user.id = :userId
+          AND t.ledger.id = :ledgerId
           AND t.type = com.elec5619p5g1.finance_tracker.Enum.TransactionType.EXPENSE
           AND t.transactionDate BETWEEN :startDate AND :endDate
         GROUP BY t.category.name
@@ -63,7 +64,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
       List<TransactionSummary> expenseSummaryByDateRange(
           @Param("userId") long userId,
           @Param("startDate") LocalDate startDate,
-          @Param("endDate") LocalDate endDate
+          @Param("endDate") LocalDate endDate,
+          @Param("ledgerId") long ledgerId
       );
 
     // Monthly report queries

@@ -5,11 +5,14 @@ import { Cell, Pie, PieChart, Tooltip } from "recharts";
 import SpendingCategory from "./spendingCategory";
 import { useState, useEffect, useMemo } from "react";
 import dayjs from "dayjs";
+import { userAPI } from "@/service/api";
+import { useCurrentLedger } from "@/service/currentLedgerContext";
 
 type SpendingPiechartProps = {
   color?: "white" | "grey";
   startDate?: Date;
   endDate?: Date;
+  ledgerId?: number;
 };
 
 interface SpendingData {
@@ -17,13 +20,16 @@ interface SpendingData {
   totalAmount: number;
 }
 
-const SpendingPiechart = ({ color = "white", startDate, endDate }: SpendingPiechartProps) => {
+const SpendingPiechart = ({ color = "white", startDate, endDate, ledgerId }: SpendingPiechartProps) => {
+  const { currentLedgerId } = useCurrentLedger();
   const bgColor = color === "grey" ? "#F2F2F2" : "#FFF";
-
+  const targetLedgerId = ledgerId || currentLedgerId;
   // Default to current week if no dates provided
   const [range, setRange] = useState<{ start: Date; end: Date }>(getCurrentWeekRange());
   const [spendingData, setSpendingData] = useState<SpendingData[]>([]);
-
+  console.log("currentLedgerId:", currentLedgerId);
+  console.log("ledgerId:", ledgerId);
+  console.log("targetLedgerId:", targetLedgerId);
   const chartData = useMemo(
     () =>
       spendingData.map((item, index) => ({
@@ -57,32 +63,25 @@ const SpendingPiechart = ({ color = "white", startDate, endDate }: SpendingPiech
     }
   }, [startDate, endDate]);
 
+
   useEffect(() => {
     async function fetchSpending() {
+
       const start = startDate || new Date();
       const end = endDate || new Date();
       const startStr = dayjs(start).format("YYYY-MM-DD"); // yyyy-MM-dd
       const endStr = dayjs(end).format("YYYY-MM-DD");     // yyyy-MM-dd
+      if (targetLedgerId == null) return; 
 
       try {
-        const res = await fetch(
-          `http://localhost:8080/api/transaction/summary?startDate=${startStr}&endDate=${endStr}`,
-          {
-            headers: {
-              "Authorization": `Bearer ${localStorage.getItem("token")}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data: SpendingData[] = await res.json();
+        const data = await userAPI.getCustomRangeSpending(targetLedgerId!, startStr, endStr);
         setSpendingData(data);
       } catch (err) {
         console.error("Failed to fetch spending data", err);
       }
     }
     fetchSpending();
-  }, [startDate, endDate]);
+  }, [startDate, endDate, targetLedgerId]);
 
   function getColor(index: number) {
     const colors = [

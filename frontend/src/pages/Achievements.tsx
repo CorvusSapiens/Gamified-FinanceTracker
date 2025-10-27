@@ -1,4 +1,4 @@
-import { Stack, Flex} from "@chakra-ui/react";
+import { Stack, Flex, Spinner, Text } from "@chakra-ui/react";
 // import AppLayout from "../components/pageLayout";
 import AchievementOverview from "@/components/achievement/achievemetnOverview";
 import AchievementCard from "@/components/achievement/achivementCard";
@@ -7,32 +7,59 @@ import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
 import Store from "@/components/store/Store";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
-import { useEffect } from "react";
+import { useEffect, useState} from "react";
+import { userAPI } from "@/service/api";
+
+
+interface Achievement {
+  id: number;
+  name: string;
+  description: string;
+}
 
 const Achievements = () => {
     const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
+    const [achievements, setAchievements] = useState<Achievement[]>([]);
+    const [loading, setLoading] = useState(true);
 
+    useEffect(() => {
+        const fetchAchievements = async () => {
+        try {
+            const data = await userAPI.getUnlockedAchievements();
+            setAchievements(data);
+        } catch (error) {
+            console.error("Failed to fetch achievements:", error);
+        } finally {
+            setLoading(false);
+        }
+        };
+
+    fetchAchievements();
+  }, []);
     const MiddleNode = (
-        <Stack spaceY={4} pb={6} overflow={"scroll"}>
-            <AchievementOverview />
-            <Flex gap={6} wrap={"wrap"} mt={6}>
-                <AchievementCard
-                icon={<>📖</>}
-                title="Beginner"
-                description="Log first 3 transactions"
-                />
-                <AchievementCard
-                icon={<>📅</>}
-                title=" 3 Days Streak"
-                description="Log transactions for 3 days in a row"
-                />
-                <AchievementCard
-                icon={<>🐦</>}
-                title="Early Bird"
-                description="Log transactions between 6 AM and 9 AM"
-                />
-            </Flex>
-        </Stack>
+    <Stack spaceY={4} pb={6} overflow={"scroll"}>
+      <AchievementOverview />
+
+      {loading ? (
+        <Flex justify="center" align="center" h="200px">
+          <Spinner size="lg" />
+        </Flex>
+      ) : achievements.length > 0 ? (
+        <Flex gap={6} wrap={"wrap"} mt={6}>
+          {achievements.map((a) => (
+            <AchievementCard
+              key={a.id}
+              title={a.name}
+              description={a.description}
+            />
+          ))}
+        </Flex>
+      ) : (
+        <Text color="gray.500" mt={4} textAlign="center">
+          You haven’t unlocked any achievements yet. Start logging transactions to earn rewards!
+        </Text>
+      )}
+    </Stack>
     );
 
     const RightNode = (

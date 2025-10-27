@@ -33,6 +33,12 @@ export const userAPI = {
     return response.data;
   },
 
+  getCustomRangeSpending: async (ledgerId: number, startDate: string, endDate: string) => {
+    const response = await apiClient.get(`transaction/summary?startDate=${startDate}&endDate=${endDate}&ledgerId=${ledgerId}`);
+    console.log("API response:", response.data);
+    return response.data;
+  },
+
   // Ledgers
 
   getLedgerList: async () => {
@@ -179,7 +185,7 @@ export const userAPI = {
     return response.data;
   },
   
-    // Achievements
+  // Achievements
 
   checkAchievementUnlocked: async(achievementId: number) => {
     const response = await apiClient.get(`/achievements/check-unlocked/${achievementId}`);
@@ -188,6 +194,10 @@ export const userAPI = {
 
   getAchievement: async(achievementId: number) => {
     const response = await apiClient.get(`/achievements/${achievementId}`);
+    return response.data;
+  },
+  getUnlockedAchievements: async() => {
+    const response = await apiClient.get('/achievements/unlocked-list');
     return response.data;
   },
 
