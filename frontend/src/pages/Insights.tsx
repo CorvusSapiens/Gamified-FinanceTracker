@@ -31,7 +31,6 @@ const Insights = () => {
       const data = await userAPI.getTransactionLog(formatLocalDate(begin), formatLocalDate(end));
       setItems(toUiTransactions(data));
       const currentLedgerId  = useCurrentLedger();
-      console.log("currentLedgerId in Insights:", currentLedgerId);
     }
     getTransactionLogList();
   }, [range]);
