@@ -1,14 +1,24 @@
 # main.py
 from fastapi import FastAPI, Query
+from fastapi.middleware.cors import CORSMiddleware
+import uvicorn
 from typing import List
 from datetime import date
 from decimal import Decimal
 
-from app.models import Transaction, Category, ConsumptionAnalysisResult
-from app.analysis import analyze_consumption
-from app.ai_insight import generate_ai_insights
+from models import Transaction, Category, ConsumptionAnalysisResult
+from ai import generate_consumption_insight
 
 app = FastAPI(title="Finance Tracker AI Analysis")
+
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],  # Frontend URLs
+    allow_credentials=True,
+    allow_methods=["*"],  # Allow all methods
+    allow_headers=["*"],  # Allow all headers
+)
 
 # ---------------------------
 # Mock database query functions
@@ -19,10 +29,10 @@ def get_transactions_for_user(user_id: int, start_date: date, end_date: date) ->
     """
     # Mock transactions
     mock_transactions = [
-        Transaction(id=1, name="Lunch", type="EXPENSE", amount=Decimal("20.50"), currency_type="AUD", transaction_date=date.today(), category_id=1, ledger_id=1),
-        Transaction(id=2, name="Movie", type="EXPENSE", amount=Decimal("50.00"), currency_type="AUD", transaction_date=date.today(), category_id=2, ledger_id=1),
-        Transaction(id=3, name="Shoes", type="EXPENSE", amount=Decimal("200.00"), currency_type="AUD", transaction_date=date.today(), category_id=3, ledger_id=1),
-        Transaction(id=4, name="Big Purchase", type="EXPENSE", amount=Decimal("1500.00"), currency_type="AUD", transaction_date=date.today(), category_id=3, ledger_id=1),
+        Transaction(id=1, name="Lunch", type="EXPENSE", amount=Decimal("20.50"), transaction_date=date.today(), category_id=1, ledger_id=1),
+        Transaction(id=2, name="Movie", type="EXPENSE", amount=Decimal("50.00"), transaction_date=date.today(), category_id=2, ledger_id=1),
+        Transaction(id=3, name="Shoes", type="EXPENSE", amount=Decimal("200.00"), transaction_date=date.today(), category_id=3, ledger_id=1),
+        Transaction(id=4, name="Big Purchase", type="EXPENSE", amount=Decimal("1500.00"), transaction_date=date.today(), category_id=3, ledger_id=1),
     ]
     # Filter by date
     return [txn for txn in mock_transactions if start_date <= txn.transaction_date <= end_date]
@@ -50,14 +60,23 @@ def analyze_user_consumption(
     transactions = get_transactions_for_user(user_id, start_date, end_date)
     categories = get_categories_for_user(user_id)
 
-    # Analyze consumption
-    analysis_result: ConsumptionAnalysisResult = analyze_consumption(transactions, categories)
+    # Generate AI insights directly from transactions and categories
+    insights_text = generate_consumption_insight(transactions, categories)
 
-    # Generate AI insights
-    insights_text = generate_ai_insights(analysis_result)
-
-    # Return analysis + AI insights
+    # Return AI insights
     return {
-        "analysis": analysis_result.dict(),
-        "ai_insights": insights_text
+        "ai_insights": insights_text,
+        "transaction_count": len(transactions),
+        "date_range": {
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat()
+        }
     }
+
+
+# ---------------------------
+# Start server
+# ---------------------------
+if __name__ == "__main__":
+    print("🚀 Starting FastAPI server at http://127.0.0.1:8000 ...")
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

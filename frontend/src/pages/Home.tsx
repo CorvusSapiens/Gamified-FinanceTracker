@@ -4,8 +4,9 @@ import TransactionTable, { type Transaction, formatLocalDate, toUiTransactions }
 import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
 import { SimpleBarChartCard as BarChartCard } from "@/components/barChartCards";
+import { AIAnalysisCard } from "@/components/aiAnalysis";
 import { userAPI } from "@/service/api";
-import { createContext, useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
@@ -49,6 +50,7 @@ const Home = () => {
 
   const MiddleNode = (
     <Stack spaceY={4}>
+      <AIAnalysisCard startDate={begin} endDate={end} />
       <BarChartCard />
       <TransactionTable items={items} showNote />
     </Stack>
