@@ -37,6 +37,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
             setUser(userData);
         } catch (err) {
             setError('Network Error')
+            console.error('Failed to fetch user info', err)
         } finally {
             setLoading(false)
         }

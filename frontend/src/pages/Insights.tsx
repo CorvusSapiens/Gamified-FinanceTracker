@@ -16,6 +16,7 @@ import { useCurrentLedger } from "@/service/currentLedgerContext";
 
 
 const Insights = () => {
+  const { currentLedgerId } = useCurrentLedger();
   const [items, setItems] = useState<Transaction[]>([]);
   const [range, setRange] = useState<{ begin: Date; end: Date }>()
   const onRangeChange = useCallback(async (r: { begin: Date; end: Date }) => {
@@ -30,7 +31,7 @@ const Insights = () => {
       const data = await userAPI.getTransactionLog(formatLocalDate(begin), formatLocalDate(end));
       setItems(toUiTransactions(data));
       const currentLedgerId  = useCurrentLedger();
-
+      console.log("currentLedgerId in Insights:", currentLedgerId);
     }
     getTransactionLogList();
   }, [range]);

@@ -65,23 +65,26 @@ const SpendingPiechart = ({ color = "white", startDate, endDate, ledgerId }: Spe
 
 
   useEffect(() => {
-    async function fetchSpending() {
+  async function fetchSpending() {
+    if (!targetLedgerId) return;
 
-      const start = startDate || new Date();
-      const end = endDate || new Date();
-      const startStr = dayjs(start).format("YYYY-MM-DD"); // yyyy-MM-dd
-      const endStr = dayjs(end).format("YYYY-MM-DD");     // yyyy-MM-dd
-      if (targetLedgerId == null) return; 
+    const start = startDate || range.start;
+    const end = endDate || range.end;
 
-      try {
-        const data = await userAPI.getCustomRangeSpending(targetLedgerId!, startStr, endStr);
-        setSpendingData(data);
-      } catch (err) {
-        console.error("Failed to fetch spending data", err);
-      }
+    const startStr = dayjs(start).format("YYYY-MM-DD");
+    const endStr = dayjs(end).format("YYYY-MM-DD");
+
+    try {
+      const data = await userAPI.getCustomRangeSpending(targetLedgerId, startStr, endStr);
+      setSpendingData(data);
+    } catch (err) {
+      console.error("Failed to fetch spending data", err);
     }
-    fetchSpending();
-  }, [startDate, endDate, targetLedgerId]);
+  }
+
+  fetchSpending();
+}, [startDate, endDate, targetLedgerId, range]);
+
 
   function getColor(index: number) {
     const colors = [
