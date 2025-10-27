@@ -1,4 +1,4 @@
-import { Stack, Flex, Spinner, Text } from "@chakra-ui/react";
+import { Stack, Flex, Spinner, Text, Box, Image } from "@chakra-ui/react";
 
 // import AppLayout from "../components/pageLayout";
 import AchievementOverview from "@/components/achievement/achievemetnOverview";
@@ -21,9 +21,13 @@ interface Achievement {
 
 
 const Achievements = () => {
-    const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
-    const [achievements, setAchievements] = useState<Achievement[]>([]);
-    const [loading, setLoading] = useState(true);
+  const rightRef = useRef<HTMLDivElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [imgHeight, setImgHeight] = useState<number>(0);
+  const [imgWidth, setImgWidth] = useState<number>(0);
+  const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
+  const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchAchievements = async () => {
