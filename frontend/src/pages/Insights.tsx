@@ -11,10 +11,12 @@ import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
+import { useCurrentLedger } from "@/service/currentLedgerContext";
 
 
 
 const Insights = () => {
+  const { currentLedgerId } = useCurrentLedger();
   const [items, setItems] = useState<Transaction[]>([]);
   const [range, setRange] = useState<{ begin: Date; end: Date }>()
   const onRangeChange = useCallback(async (r: { begin: Date; end: Date }) => {
@@ -28,6 +30,7 @@ const Insights = () => {
       const end = range.end;
       const data = await userAPI.getTransactionLog(formatLocalDate(begin), formatLocalDate(end));
       setItems(toUiTransactions(data));
+      const currentLedgerId  = useCurrentLedger();
     }
     getTransactionLogList();
   }, [range]);
@@ -46,6 +49,7 @@ const Insights = () => {
       <SpendingPieChart 
         startDate={range?.begin} 
         endDate={range?.end} 
+        ledgerId={currentLedgerId}
       />       
     </Stack>
   );

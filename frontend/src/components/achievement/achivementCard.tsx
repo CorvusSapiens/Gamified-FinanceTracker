@@ -3,12 +3,11 @@ import { Box, Card } from '@chakra-ui/react';
 import React from 'react';
 
 type AchievementCardProps = {
-  icon: React.ReactNode;
   title: string;
   description?: string;
 };
 
-const AchievementCard: React.FC<AchievementCardProps> = ({ icon, title, description }) => (
+const AchievementCard: React.FC<AchievementCardProps> = ({ title, description }) => (
   <Card.Root flexDirection="row" 
   size="sm" 
   // borderRadius="xl" 
@@ -17,9 +16,6 @@ const AchievementCard: React.FC<AchievementCardProps> = ({ icon, title, descript
   p={4}
   width="100%"
   >
-  <Box objectFit="cover" >
-    {icon}
-  </Box>
     <Box>
       <Card.Body>
         <Card.Title mb="2">{title}</Card.Title>
