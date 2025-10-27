@@ -19,7 +19,7 @@ import { userAPI } from "@/service/api";
 import { useCurrentLedger } from "@/service/currentLedgerContext";
 
 // ================== type definitions ==================
-type TimeDimension = "week" | "month" | "year" | "custom";
+type TimeDimension = "week" | "month" | "year";
 
 type BaseExpense = {
   date: string;
@@ -37,10 +37,6 @@ type MonthlyExpense = BaseExpense & {
 
 type YearlyExpense = BaseExpense & {
   month: string; // month name
-};
-
-type CustomExpense = BaseExpense & {
-  period: string; // formatted period
 };
 
 type WeeklyReport = {
@@ -64,14 +60,7 @@ type YearlyReport = {
   monthly: YearlyExpense[];
 };
 
-type CustomReport = {
-  reportDate: string;
-  customFloat: number;
-  dailyBudget: number;
-  daily: CustomExpense[];
-};
-
-type ReportData = WeeklyReport | MonthlyReport | YearlyReport | CustomReport;
+type ReportData = WeeklyReport | MonthlyReport | YearlyReport;
 
 type EnhancedBarChartCardProps = {
   report?: ReportData;
@@ -85,38 +74,20 @@ type EnhancedBarChartCardProps = {
 const getTimeDimension = (startDate: Date, endDate: Date): TimeDimension => {
   const diffTime = endDate.getTime() - startDate.getTime();
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  const diffYears = endDate.getFullYear() - startDate.getFullYear();
   
-  // Check if it's a single month (same year and month)
-  const isSingleMonth = startDate.getFullYear() === endDate.getFullYear() && 
-                       startDate.getMonth() === endDate.getMonth();
-  
-  if (diffDays <= 7) return "week";
-  if (isSingleMonth) return "week"; // Single month displays as weekly periods
-  if (diffDays <= 31) return "month";
-  if (diffYears < 1) return "year";
-  return "custom";
+  if (diffDays > 0 && diffDays <= 7) return "week";
+  if (diffDays > 7 && diffDays <= 31) return "month";
+  return "year";
 };
 
-const formatDateRange = (startDate: Date, endDate: Date, dimension: TimeDimension): string => {
-  // Check if it's a single month displayed as weekly periods
-  const isSingleMonth = startDate.getFullYear() === endDate.getFullYear() && 
-                       startDate.getMonth() === endDate.getMonth();
-  
+const formatDateRange = (startDate: Date, endDate: Date, dimension: TimeDimension): string => {  
   switch (dimension) {
     case "week":
-      if (isSingleMonth) {
-        // Single month displayed as weekly periods
-        return `${startDate.toLocaleDateString("en-GB", { month: "long", year: "numeric" })} (Weekly View)`;
-      } else {
-        return `${startDate.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} - ${endDate.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
-      }
+      return `${startDate.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} - ${endDate.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
     case "month":
       return startDate.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
     case "year":
       return startDate.getFullYear().toString();
-    case "custom":
-      return `${startDate.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} - ${endDate.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
     default:
       return "";
   }
@@ -144,7 +115,7 @@ const RoundedBar = (props: RectangleProps) => {
 
 // ================== Component ==================
 const weekDays = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const monthNumbers = ["1","2","3","4","5","6","7","8","9","10","11","12"];
 
 const EnhancedBarChartCard = ({ 
   report: propReport, 
@@ -182,19 +153,9 @@ const EnhancedBarChartCard = ({
         let data: ReportData;
         const dimension = getTimeDimension(startDate, endDate);
         
-        // Check if it's a single month that should use monthly API but display as weekly
-        const isSingleMonth = startDate.getFullYear() === endDate.getFullYear() && 
-                             startDate.getMonth() === endDate.getMonth();
-        
         switch (dimension) {
           case "week":
-            if (isSingleMonth) {
-              // Single month: use monthly API but display as weekly periods
-              data = await userAPI.getMonthlyReport(targetLedgerId, startDate.getFullYear(), startDate.getMonth() + 1);
-            } else {
-              // Regular week: use weekly API
-              data = await userAPI.getWeeklyReport(targetLedgerId);
-            }
+            data = await userAPI.getWeeklyReport(targetLedgerId);
             break;
           case "month":
             data = await userAPI.getMonthlyReport(targetLedgerId, startDate.getFullYear(), startDate.getMonth() + 1);
@@ -202,18 +163,12 @@ const EnhancedBarChartCard = ({
           case "year":
             data = await userAPI.getYearlyReport(targetLedgerId, startDate.getFullYear());
             break;
-          case "custom":
-            const startDateStr = startDate.toISOString().split('T')[0];
-            const endDateStr = endDate.toISOString().split('T')[0];
-            data = await userAPI.getCustomRangeReport(targetLedgerId, startDateStr, endDateStr);
-            break;
           default:
             throw new Error("Invalid time dimension");
         }
         
         console.log("Fetched report data:", data);
         console.log("Time dimension:", dimension);
-        console.log("Is single month:", isSingleMonth);
         setReport(data);
       } catch (err) {
         console.error("Failed to fetch report:", err);
@@ -275,7 +230,7 @@ const EnhancedBarChartCard = ({
   // Extract budget and float values based on report type
   const getBudgetAndFloat = (report: ReportData) => {
     if ('dailyBudget' in report) {
-      return { budget: report.dailyBudget, float: 'weeklyFloat' in report ? report.weeklyFloat : 'monthlyFloat' in report ? report.monthlyFloat : 'customFloat' in report ? report.customFloat : 0 };
+      return { budget: report.dailyBudget, float: 'weeklyFloat' in report ? report.weeklyFloat : 'monthlyFloat' in report ? report.monthlyFloat : 0 };
     }
     if ('monthlyBudget' in report) {
       return { budget: report.monthlyBudget, float: report.yearlyFloat };
@@ -296,79 +251,36 @@ const EnhancedBarChartCard = ({
       const dailyData = report.daily;
       
       if (timeDimension === "week") {
-        // Check if it's a single month displayed as weekly periods
-        const isSingleMonth = startDate && endDate && 
-          startDate.getFullYear() === endDate.getFullYear() && 
-          startDate.getMonth() === endDate.getMonth();
-        
-        if (isSingleMonth) {
-          // Single month: group data by 7-day periods
-          const daysInMonth = new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0).getDate();
-          const weeksInMonth = Math.ceil(daysInMonth / 7);
-          
-          console.log("Processing single month data:", {
-            daysInMonth,
-            weeksInMonth,
-            dailyData: dailyData.slice(0, 5) // Show first 5 items for debugging
-          });
-          
-          return Array.from({ length: weeksInMonth }, (_, weekIndex) => {
-            const weekStart = weekIndex * 7 + 1;
-            const weekEnd = Math.min(weekStart + 6, daysInMonth);
-            
-            // Calculate total spent for this week
-            let weekSpent = 0;
-            for (let day = weekStart; day <= weekEnd; day++) {
-              const existing = dailyData.find(d => 'day' in d && d.day === day.toString());
-              if (existing) {
-                weekSpent += existing.spent || 0;
-              }
-            }
-            
-            // Calculate ratio based on weekly budget (daily budget * 7)
-            const weeklyBudget = budget * 7;
-            const ratio = weeklyBudget > 0 ? weekSpent / weeklyBudget : 0;
-            
-            return {
-              day: `Week ${weekIndex + 1}`,
-              spent: weekSpent,
-              ratio: ratio
-            };
-          });
-        } else {
-          // Regular weekly view - show days of week
-          return weekDays.map(day => {
-            const dayMapping: { [key: string]: string } = {
-              'Mon': 'MON', 'Tue': 'TUE', 'Wed': 'WED', 'Thu': 'THU',
-              'Fri': 'FRI', 'Sat': 'SAT', 'Sun': 'SUN'
-            };
-            const apiDayName = dayMapping[day];
-            const existing = dailyData.find(d => 'day' in d && d.day === apiDayName);
-            return existing ? { ...existing, day } : { day, spent: 0, ratio: 0 };
-          });
-        }
+        // Week view (<=7 days): show days of week using correct mapping
+        return weekDays.map(day => {
+          const dayMapping: { [key: string]: string } = {
+            'Mon': 'MON', 'Tue': 'TUE', 'Wed': 'WED', 'Thu': 'THU',
+            'Fri': 'FRI', 'Sat': 'SAT', 'Sun': 'SUN'
+          };
+          const apiDayName = dayMapping[day];
+          const existing = dailyData.find(d => 'day' in d && d.day === apiDayName);
+          return existing ? { ...existing, day } : { day, spent: 0, ratio: 0 };
+        });
       } else if (timeDimension === "month") {
-        // Monthly view - show days of month
-        const daysInMonth = new Date(startDate!.getFullYear(), startDate!.getMonth() + 1, 0).getDate();
+        // Month view: show days of the month (1, 2, 3, ..., 31)
+        if (!startDate) return [];
+        
+        const daysInMonth = new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0).getDate();
         return Array.from({ length: daysInMonth }, (_, i) => {
           const day = i + 1;
           const existing = dailyData.find(d => 'day' in d && d.day === day);
           return existing ? { ...existing, day: day.toString() } : { day: day.toString(), spent: 0, ratio: 0 };
         });
-      } else {
-        // Custom view - show periods
-        return dailyData.map(d => ({ 
-          ...d, 
-          day: 'period' in d ? d.period : d.date 
-        }));
       }
     }
     
     if ('monthly' in report) {
-      // Yearly view - show months
-      return monthNames.map(month => {
-        const existing = report.monthly.find(m => m.month === month);
-        return existing ? { ...existing, day: month } : { day: month, spent: 0, ratio: 0 };
+      // Year view: show months (1, 2, 3, ..., 12)
+      return monthNumbers.map((monthNum, index) => {
+        const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        const monthName = monthNames[index];
+        const existing = report.monthly.find(m => m.month === monthName);
+        return existing ? { ...existing, day: monthNum } : { day: monthNum, spent: 0, ratio: 0 };
       });
     }
 
