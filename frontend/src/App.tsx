@@ -16,8 +16,7 @@ import AppLayout from './components/pageLayout/index.js';
 import StoreManagement from './pages/ops/StoreManagement.js';
 import Unauthorised from './pages/Unauthorised.js';
 
-import { Toaster } from "@/components/ui/toaster"; // your toaster root component
-
+import { Toaster } from "@/components/ui/toaster"; 
 
 function App() {
     return (
