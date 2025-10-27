@@ -45,7 +45,7 @@ const SpendingPiechart = ({ color = "white", startDate, endDate, ledgerId }: Spe
 
   function getCurrentWeekRange() {
     const now = new Date();
-    const day = now.getDay(); // 0 (Sun) to 6 (Sat)
+    const day = now.getDay(); 
     const diffToMonday = day === 0 ? -6 : 1 - day; 
     const monday = new Date(now);
     monday.setDate(now.getDate() + diffToMonday);
@@ -59,33 +59,40 @@ const SpendingPiechart = ({ color = "white", startDate, endDate, ledgerId }: Spe
   }
 
   useEffect(() => {
-    if (startDate && endDate) {
-      setRange({ start: startDate, end: endDate });
-    }
+  if (!startDate || !endDate) return;
+
+  setRange(prev => {
+    const sameStart = dayjs(prev.start).isSame(startDate, 'day');
+    const sameEnd = dayjs(prev.end).isSame(endDate, 'day');
+    if (sameStart && sameEnd) return prev;
+    return { start: startDate, end: endDate };
+  });
   }, [startDate, endDate]);
 
 
+
   useEffect(() => {
-    async function fetchSpending() {
-      if (!targetLedgerId) return;
+  if (!targetLedgerId) {
+    return;
+  }
+  async function fetchSpending() {
+    const startStr = dayjs(startDate || range.start).format("YYYY-MM-DD");
+    const endStr = dayjs(endDate || range.end).format("YYYY-MM-DD");
 
-      const start = startDate || range.start;
-      const end = endDate || range.end;
+    try {
+      const data = await userAPI.getCustomRangeSpending(targetLedgerId, startStr, endStr);
 
-      const startStr = dayjs(start).format("YYYY-MM-DD");
-      const endStr = dayjs(end).format("YYYY-MM-DD");
-
-      try {
-        const data = await userAPI.getCustomRangeSpending(targetLedgerId, startStr, endStr);
-        setSpendingData(Array.isArray(data) ? data : []); // sanitize
-      } catch (err) {
-        console.error("Failed to fetch spending data", err);
-        setSpendingData([]); // ensure array on error
-      }
+      if (Array.isArray(data)) setSpendingData(data);
+      else if (Array.isArray(data?.data)) setSpendingData(data.data);
+      else setSpendingData([]);
+    } catch (err) {
+      console.error("Failed to fetch spending data", err);
+      setSpendingData([]);
     }
+  }
 
-    fetchSpending();
-  }, [startDate, endDate, targetLedgerId, range]);
+  fetchSpending();
+  }, [startDate?.getTime(), endDate?.getTime(), targetLedgerId, range.start.getTime(), range.end.getTime()]);
 
 
   function getColor(index: number) {

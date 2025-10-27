@@ -30,7 +30,7 @@ const Insights = () => {
       const end = range.end;
       const data = await userAPI.getTransactionLog(formatLocalDate(begin), formatLocalDate(end));
       setItems(toUiTransactions(data));
-      const currentLedgerId  = useCurrentLedger();
+      //const currentLedgerId  = useCurrentLedger();
     }
     getTransactionLogList();
   }, [range]);
