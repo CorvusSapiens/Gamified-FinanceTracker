@@ -22,6 +22,7 @@ export const Login = () => {
     setErrorResponse('');
     setEmailInvalid(false);
     setPasswordInvalid(false);
+    localStorage.clear();
     clearUserInfo();
 
     if (email.trim() === '' || email.length < 3) {

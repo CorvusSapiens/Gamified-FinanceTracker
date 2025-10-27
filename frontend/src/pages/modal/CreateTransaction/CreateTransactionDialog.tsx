@@ -66,6 +66,8 @@ const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsO
         if (refreshTransactionLog) {
             refreshTransactionLog();
         }
+        window.location.reload();
+
       
     }
 
