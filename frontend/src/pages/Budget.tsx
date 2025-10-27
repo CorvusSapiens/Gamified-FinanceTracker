@@ -113,9 +113,7 @@ const Budget = () => {
         setShowSwitchClick?.(true) 
     }, [setRightVisible, setShowSwitchClick])
 
-  const middleTitle="Budgets"
-  const middleSubtitle="Get an overview of your budgets and spending goals here."
-
+  
   const MiddleNode = (
     <Stack spaceY={4}>
       {overview && (
