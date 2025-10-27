@@ -30,11 +30,12 @@ const SpendingPiechart = ({ color = "white", startDate, endDate, ledgerId }: Spe
   console.log("currentLedgerId:", currentLedgerId);
   console.log("ledgerId:", ledgerId);
   console.log("targetLedgerId:", targetLedgerId);
+
   const chartData = useMemo(
     () =>
-      spendingData.map((item, index) => ({
-        name: item.category,
-        value: Number(item.totalAmount),
+      (spendingData ?? []).map((item, index) => ({
+        name: item?.category ?? "Unknown",
+        value: Number(item?.totalAmount ?? 0),
         color: getColor(index),
       })),
     [spendingData]
@@ -65,25 +66,26 @@ const SpendingPiechart = ({ color = "white", startDate, endDate, ledgerId }: Spe
 
 
   useEffect(() => {
-  async function fetchSpending() {
-    if (!targetLedgerId) return;
+    async function fetchSpending() {
+      if (!targetLedgerId) return;
 
-    const start = startDate || range.start;
-    const end = endDate || range.end;
+      const start = startDate || range.start;
+      const end = endDate || range.end;
 
-    const startStr = dayjs(start).format("YYYY-MM-DD");
-    const endStr = dayjs(end).format("YYYY-MM-DD");
+      const startStr = dayjs(start).format("YYYY-MM-DD");
+      const endStr = dayjs(end).format("YYYY-MM-DD");
 
-    try {
-      const data = await userAPI.getCustomRangeSpending(targetLedgerId, startStr, endStr);
-      setSpendingData(data);
-    } catch (err) {
-      console.error("Failed to fetch spending data", err);
+      try {
+        const data = await userAPI.getCustomRangeSpending(targetLedgerId, startStr, endStr);
+        setSpendingData(Array.isArray(data) ? data : []); // sanitize
+      } catch (err) {
+        console.error("Failed to fetch spending data", err);
+        setSpendingData([]); // ensure array on error
+      }
     }
-  }
 
-  fetchSpending();
-}, [startDate, endDate, targetLedgerId, range]);
+    fetchSpending();
+  }, [startDate, endDate, targetLedgerId, range]);
 
 
   function getColor(index: number) {
@@ -115,14 +117,14 @@ const SpendingPiechart = ({ color = "white", startDate, endDate, ledgerId }: Spe
               label={({ name, value }) => `${name}: ${value}`}
               innerRadius={50}
             >
-              {chart.data.map((item) => (
+             {(chart.data ?? []).map((item) => (
                 <Cell key={item.name} fill={item.color} />
               ))}
             </Pie>
           </PieChart>
         </Chart.Root>
 
-        <SpendingCategory data={spendingData} colors={chartData.map(d => d.color)} />
++        <SpendingCategory data={spendingData ?? []} colors={(chartData ?? []).map(d => d.color)} />
       </>
     )}
   </Box>
