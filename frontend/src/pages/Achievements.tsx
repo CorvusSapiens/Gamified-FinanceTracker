@@ -57,7 +57,7 @@ const Achievements = () => {
   fetchAchievements();
   }, []);
     const MiddleNode = (
-    <Stack spaceY={4} pb={6} overflow={"scroll"}>
+    <Stack spaceY={4} pb={6} overflow={"scroll"} scrollbar={"hidden"}>
       <AchievementOverview />
 
       {loading ? (
