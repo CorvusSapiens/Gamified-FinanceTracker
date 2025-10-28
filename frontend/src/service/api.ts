@@ -194,13 +194,17 @@ export const userAPI = {
   
   // Achievements
 
-  checkAchievementUnlocked: async(achievementId: number) => {
-    const response = await apiClient.get(`/achievements/check-unlocked/${achievementId}`);
+  checkAchievementUnlocked: async(achievementName: string) => {
+    const response = await apiClient.get(`/achievements/check-unlocked/${achievementName}`);
     return response.data;
   },
 
   getAchievement: async(achievementId: number) => {
     const response = await apiClient.get(`/achievements/${achievementId}`);
+    return response.data;
+  },
+  getAchievementbyName: async(achievementName: string) => {
+    const response = await apiClient.get(`/achievements/by-name/${achievementName}`);
     return response.data;
   },
   getUnlockedAchievements: async() => {

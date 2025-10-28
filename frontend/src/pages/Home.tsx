@@ -4,7 +4,7 @@ import TransactionTable, { type Transaction, formatLocalDate, toUiTransactions }
 import SpendingTrend from "@/components/SpendingTrend/spendTrend"
 import SpendingPieChart from "@/components/spendingPieChart/spendingPieChart";
 import { SimpleBarChartCard as BarChartCard } from "@/components/barChartCards";
-import { AIAnalysisCard } from "@/components/aiAnalysis";
+import AIAnalysisCard from "@/components/aiAnalysis";
 import { userAPI } from "@/service/api";
 import { useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -13,6 +13,8 @@ import type { LayoutOutletContext } from "@/components/pageLayout";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
 import { useCurrentLedger } from "@/service/currentLedgerContext";
 import { TransactionsContext } from "@/components/pageLayout"
+import { Button } from "@/stories/Button";
+import showAchievementToast from "@/components/achievement/achivementToast";
 
 const Home = () => {
   const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -31,6 +33,20 @@ const Home = () => {
     const data = await userAPI.getTransactionLog(begin, end, undefined, currentLedgerId);
     setItems(toUiTransactions(data));
   }
+
+  useEffect(() => {
+    const storedAchievements = localStorage.getItem("pendingAchievements");
+    if (storedAchievements) {
+      const achievements = JSON.parse(storedAchievements);
+      achievements.forEach((achievement: any, index: number) => {
+        setTimeout(() => {
+          showAchievementToast(achievement);
+        }, index * 1000);
+      });
+      localStorage.removeItem("pendingAchievements");
+    }
+  }, []);
+
 
   useEffect(() => {
     fetchTransactionList();

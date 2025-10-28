@@ -11,6 +11,7 @@ import HeaderNode from "@/components/layoutNodes/HeaderNode";
 import { userAPI } from "@/service/api";
 import { useEffect, useState, useLayoutEffect, useRef } from "react";
 import CatBG from "@/assets/shops/cat_bg.svg";
+import showAchievementToast from "@/components/achievement/achivementToast";
 
 interface Achievement {
   id: number;
@@ -29,18 +30,31 @@ const Achievements = () => {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const fetchAchievements = async () => {
-        try {
-            const data = await userAPI.getUnlockedAchievements();
-            setAchievements(data);
-        } catch (error) {
-            console.error("Failed to fetch achievements:", error);
-        } finally {
-            setLoading(false);
-        }
-        };
-    fetchAchievements();
+  useEffect(() => {
+    const storedAchievements = localStorage.getItem("pendingAchievements");
+    if (storedAchievements) {
+      const achievements = JSON.parse(storedAchievements);
+      achievements.forEach((achievement: any, index: number) => {
+        setTimeout(() => {
+          showAchievementToast(achievement);
+        }, index * 1000);
+      });
+      localStorage.removeItem("pendingAchievements");
+    }
+  }, []);
+
+  useEffect(() => {
+      const fetchAchievements = async () => {
+      try {
+          const data = await userAPI.getUnlockedAchievements();
+          setAchievements(data);
+      } catch (error) {
+          console.error("Failed to fetch achievements:", error);
+      } finally {
+          setLoading(false);
+      }
+      };
+  fetchAchievements();
   }, []);
     const MiddleNode = (
     <Stack spaceY={4} pb={6} overflow={"scroll"}>

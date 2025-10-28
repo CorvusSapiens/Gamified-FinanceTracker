@@ -37,7 +37,7 @@ const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsO
         // Check if achievement 1 is unlocked
         let unlocked = false;
         try {
-            unlocked = await userAPI.checkAchievementUnlocked(1);
+            unlocked = await userAPI.checkAchievementUnlocked("First Transaction");
         } catch (error) {
             console.warn("Failed to check if achievement is unlocked:", error);
         }
@@ -52,9 +52,10 @@ const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsO
 
         if (!unlocked) {
             try {
-                const achievement = await userAPI.getAchievement(1);
-                showAchievementToast(achievement);
-                console.log("Achievement unlocked:", achievement.name);
+                const achievement = await userAPI.getAchievementbyName("First Transaction");
+                const existingPendingAchievements = JSON.parse(localStorage.getItem("pendingAchievements") || "[]");
+                existingPendingAchievements.push(achievement);
+                localStorage.setItem("pendingAchievements", JSON.stringify(existingPendingAchievements));
             } catch (error) {
                 console.warn("Failed to fetch or display achievement:", error);
             }

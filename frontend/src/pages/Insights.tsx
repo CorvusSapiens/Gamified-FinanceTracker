@@ -12,6 +12,7 @@ import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
 import { useCurrentLedger } from "@/service/currentLedgerContext";
+import showAchievementToast from "@/components/achievement/achivementToast";
 
 
 
@@ -22,6 +23,20 @@ const Insights = () => {
   const onRangeChange = useCallback(async (r: { begin: Date; end: Date }) => {
     setRange(r);
   }, []);
+
+  useEffect(() => {
+    const storedAchievements = localStorage.getItem("pendingAchievements");
+    if (storedAchievements) {
+      const achievements = JSON.parse(storedAchievements);
+      achievements.forEach((achievement: any, index: number) => {
+        setTimeout(() => {
+          showAchievementToast(achievement);
+        }, index * 1000);
+      });
+      localStorage.removeItem("pendingAchievements");
+    }
+  }, []);
+
 
   useEffect(() => {
     async function getTransactionLogList() {

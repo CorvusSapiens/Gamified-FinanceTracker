@@ -23,6 +23,7 @@ import { useUser } from "@/service/userContext";
 import { userAPI } from "@/service/api";
 import { API_CONFIG } from "@/config/api"
 import { ThemesContext } from "@/components/pageLayout";
+import showAchievementToast from "@/components/achievement/achivementToast";
 
 type GoodsDetail = {
     id?: number,
@@ -77,6 +78,20 @@ const Settings = () => {
         setUserThemes(merged);
         setUserSelectedTheme(userSelectedTheme);
     }
+
+    useEffect(() => {
+    const storedAchievements = localStorage.getItem("pendingAchievements");
+    if (storedAchievements) {
+      const achievements = JSON.parse(storedAchievements);
+      achievements.forEach((achievement: any, index: number) => {
+        setTimeout(() => {
+          showAchievementToast(achievement);
+        }, index * 1000);
+      });
+      localStorage.removeItem("pendingAchievements");
+    }
+    }, []);
+
 
     useEffect(() => {
         setRightVisible(false);
