@@ -15,7 +15,10 @@ public class AchievementHistory {
     private Long userId;
 
     @ManyToOne
-    @JoinColumn(name = "achievement_id")
+    @JoinColumns({
+        @JoinColumn(name = "achievement_name", referencedColumnName = "name"),
+        @JoinColumn(name = "achievement_id", referencedColumnName = "id")
+    })
     private Achievement achievement;
 
     private LocalDateTime achievedAt = LocalDateTime.now();

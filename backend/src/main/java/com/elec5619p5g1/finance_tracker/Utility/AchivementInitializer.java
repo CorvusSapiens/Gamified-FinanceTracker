@@ -19,12 +19,11 @@ public class AchivementInitializer implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         // first achievement
-        long id = 1;
-        if (achievementRepository.findById(id).isEmpty()) {
+        if (achievementRepository.findByName("First Transaction").isEmpty()) {
             Achievement firstTransaction = new Achievement();
-            //firstTransaction.setId(id);
             firstTransaction.setName("First Transaction");
             firstTransaction.setDescription("You’ve completed your first transaction!");
+            firstTransaction.setRewardPoints(500L);
             achievementRepository.save(firstTransaction);
             System.out.println("Added default achievement: " + firstTransaction.getName());
         } else {

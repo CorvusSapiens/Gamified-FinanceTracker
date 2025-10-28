@@ -15,15 +15,14 @@ import { Register } from './pages/Register.js';
 import AppLayout from './components/pageLayout/index.js';
 import StoreManagement from './pages/ops/StoreManagement.js';
 import Unauthorised from './pages/Unauthorised.js';
-
 import { Toaster } from "@/components/ui/toaster"; 
 
 function App() {
+   
     return (
         <UserProvider>
             <CurrentLedgerProvider>
-                <Toaster />
-
+               <Toaster />
                 <Routes>
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />

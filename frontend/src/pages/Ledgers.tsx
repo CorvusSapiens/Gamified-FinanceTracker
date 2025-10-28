@@ -14,6 +14,7 @@ import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
+import showAchievementToast from "@/components/achievement/achivementToast";
 
 interface LedgersContextType {                                                              
     fetchLedgerList: () => Promise<void>;
@@ -65,6 +66,20 @@ const Ledgers = () => {
         const data = await userAPI.getTransactionLog();
         setItems(toUiTransactions(data));
     }
+
+    useEffect(() => {
+    const storedAchievements = localStorage.getItem("pendingAchievements");
+    if (storedAchievements) {
+      const achievements = JSON.parse(storedAchievements);
+      achievements.forEach((achievement: any, index: number) => {
+        setTimeout(() => {
+          showAchievementToast(achievement);
+        }, index * 1000);
+      });
+      localStorage.removeItem("pendingAchievements");
+    }
+    }, []);
+
 
     useEffect(() => {
         fetchTransactionList();

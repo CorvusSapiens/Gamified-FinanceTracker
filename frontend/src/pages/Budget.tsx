@@ -15,6 +15,7 @@ import SpendingPiechart from "@/components/spendingPieChart/spendingPieChart";
 import { EnhancedBarChartCard } from "@/components/barChartCards";
 import { useCurrentLedger } from "@/service/currentLedgerContext";
 import { SimpleBarChartCard as BarChartCard } from "@/components/barChartCards";
+import showAchievementToast from "@/components/achievement/achivementToast";
 interface BudgetOverview {
   spent: number;
   left: number;
@@ -73,7 +74,21 @@ const Budget = () => {
     }
   };
 
+  useEffect(() => {
+    const storedAchievements = localStorage.getItem("pendingAchievements");
+    if (storedAchievements) {
+      const achievements = JSON.parse(storedAchievements);
+      achievements.forEach((achievement: any, index: number) => {
+        setTimeout(() => {
+          showAchievementToast(achievement);
+        }, index * 1000);
+      });
+      localStorage.removeItem("pendingAchievements");
+    }
+  }, []);
 
+
+    
   useEffect(() => {
     // fetchLedgerList();
     if (!currentLedgerId || ledgerLoading) return;
