@@ -211,6 +211,10 @@ export const userAPI = {
     const response = await apiClient.get('/achievements/unlocked-list');
     return response.data;
   },
+  getAllAchievements: async() => {
+    const response = await apiClient.get('/achievements/all-list');
+    return response.data;
+  },
 
     
   // Shop

@@ -54,4 +54,10 @@ public class AchievementController {
         long userId = SecurityUtils.getCurrentUserId();
         return achievementHistoryRepository.existsByUserIdAndAchievementName(userId, achievementName);
     }
+
+    // Get all achievements 
+    @GetMapping("/all-list")
+    public List<Achievement> getAllAchievementsAdmin() {
+        return achievementRepository.findAll(); 
+}
 }
