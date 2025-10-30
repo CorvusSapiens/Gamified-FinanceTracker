@@ -52,16 +52,27 @@ type UserTheme = {
     bgImage?: string;
     createIcon?: string;
     itemIcons?: string[];
+    headerColor?: string;
+    subTitleColor?: string;
 };
 
 interface ThemesContextType {
     theme: UserTheme | null;
     hasTheme: boolean;
     setTheme: React.Dispatch<React.SetStateAction<UserTheme | null>>;
+    setHasTheme: (v: boolean) => void;
     fetchTheme: () => Promise<void>;
     themed: <T, >(v: T) => T | undefined;
 };
 export const ThemesContext = createContext<ThemesContextType | undefined>(undefined);
+
+//refresh transaction after creation
+interface TransactionsContextType {         
+    register: (fn: () => Promise<void> | void) => void;                                                     
+    refresh: () => void;
+}
+
+export const TransactionsContext = createContext<TransactionsContextType | undefined>(undefined);
 
 const AppLayout: React.FC<AppLayoutProps> = ({
     middle,
@@ -104,12 +115,11 @@ const AppLayout: React.FC<AppLayoutProps> = ({
 
     //Theme
     const [theme, setTheme] = useState<UserTheme | null>(null);
-    // const hasTheme = !!theme;
-    // const hasTheme = true; //测试用 默认有主题
-    const hasTheme = false; //测试用
+    const [hasTheme, setHasTheme] = useState(false);
     const fetchTheme = async () => {
         const theme = await userAPI.getTheme();
         setTheme(theme);
+        setHasTheme(theme.id !== 0);
     }
     useEffect(() => {
         fetchTheme();
@@ -119,6 +129,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         theme,
         hasTheme,
         setTheme,
+        setHasTheme,
         fetchTheme,
         themed
     };
@@ -161,6 +172,15 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         return `${w - X_css_main}px`;
     }, [X_css_main, mainSize.borderWidth, isMobile]);
 
+    //transactionContext
+    const refreshRef = useRef<() => Promise<void> | void>(() => {});
+    const register = (fn: () => Promise<void> | void) => {
+        refreshRef.current = fn;
+    };
+    const refresh = () => {
+        void refreshRef.current?.();
+    };
+
     const [hosts, setHosts] = useState<LayoutOutletContext>({
         headerHost: null,
         middleHost: null,
@@ -170,19 +190,20 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     });
 
     const headerHostCB = useCallback((el: HTMLDivElement | null) => {
-        setHosts((h) => ({ ...h, headerHost: el }));
+        if(el) setHosts((h) => ({ ...h, headerHost: el }));
     }, []);
 
     const middleHostCB = useCallback((el: HTMLDivElement | null) => {
-        setHosts((h) => ({ ...h, middleHost: el }));
+        if(el) setHosts((h) => ({ ...h, middleHost: el }));
     }, []);
 
     const rightHostCB = useCallback((el: HTMLDivElement | null) => {
-        setHosts((h) => ({ ...h, rightHost: el }));
+        if(el) setHosts((h) => ({ ...h, rightHost: el }));
     }, []);
 
     if (isMobile) {
         return (
+            <TransactionsContext.Provider value={{ register, refresh }}>
             <ThemesContext.Provider value={themeContextValue}>
                 <Flex direction="column" h="100vh">
                     {/* Toolbar */}
@@ -207,7 +228,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                                 <Drawer.Positioner>
                                     <Drawer.Content w="45vw" maxWidth={250}>
                                         <Drawer.Body pt="10" data-slot="sidebar">
-                                            <SideBar showCat={false} hasTheme={hasTheme} />
+                                            <SideBar showCat={false} hasTheme={false} />
                                         </Drawer.Body>
                                         <Drawer.CloseTrigger asChild>
                                             <CloseButton size="sm" _hover={{ bg: "transparent" }} />
@@ -251,7 +272,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                             <div ref={headerHostCB} className="w-full"/>
                         </Flex>
 
-                        <div ref={middleHostCB} className="flex-1 overflow-scroll no-scrollbar" />
+                        <div ref={middleHostCB} className="flex-1 overflow-scroll hide-scrollbar" />
 
                         <div>
                             <NewTransactionButton
@@ -265,15 +286,17 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                     <Outlet context={hosts} />
                 </Flex>
             </ThemesContext.Provider>
+            </TransactionsContext.Provider>
         );
     }
 
     return (
+        <TransactionsContext.Provider value={{ register, refresh }}>
         <ThemesContext.Provider value={themeContextValue}>
             <Flex minH="100vh">
                 {/* Sidebar */}
                 <Box
-                    w={"300px"}
+                    flex={"0.35"}
                     bg="white"
                     p={4}
                     position="sticky"
@@ -288,10 +311,10 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                     <SideBar hasTheme={hasTheme} showCat={localStorage.getItem("role") == "USER"} />
                 </Box>
 
-                <Flex flex={1}>
+                {/* <Flex flex={"1.77"}> */}
                     {/* Middle */}
                     <Box
-                        flex="1"
+                        flex={isRightVisible? "1": "1.84"}
                         bg="#F2F2F2"
                         px={6}
                         pt={0}
@@ -303,8 +326,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                         className="hide-scrollbar"
                         bgImage={themed(`url(${theme?.bgImage ?? sidebarBg})`)}
                         bgRepeat={themed("no-repeat")}
-                        bgSize={themed("auto 100%")}
-                        bgPos={themed(`${mainPosX} center`)}
+                        bgSize={themed(`${isRightVisible ? "auto 100%": "300% 100%"}`)}
+                        bgPos={themed(`${isRightVisible ? mainPosX: "-660px"} center`)}
                         ref={mainRef}
                     >
                         {/* Header */}
@@ -312,11 +335,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                             align="center"
                             justify="space-between"
                             top="0"
-                            bg="#F2F2F2"
-                            bgImage={themed(`url(${sidebarBg})`)}
-                            bgRepeat={themed("no-repeat")}
-                            bgSize={themed("auto")}
-                            bgPos={themed(`${-333}px`)}
+                            // bg="#F2F2F2"
                             zIndex={10}
                             pt={37}
                             pb={4}
@@ -326,17 +345,20 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                         >
                             <div ref={headerHostCB} className="w-full"/>
                         </Flex>
-                        <div ref={middleHostCB} className="overflow-scroll no-scrollbar !pb-6" />
+                        <div ref={middleHostCB} className="overflow-scroll hide-scrollbar !pb-6" />
                     </Box>
 
                     {/* Right */}
                     {isRightVisible && (
                         <Box
-                            flex="1"
+                            flex="0.77"
                             bg="white"
                             p={6}
-                            h="100vh"
-                            overflowY="auto"
+                            maxH="100vh"
+                            minH="100vh"
+                            display="flex"
+                            flexDirection="column"
+                            overflow="hidden" 
                             className="hide-scrollbar"
                             bgImage={themed(`url(${sidebarBg})`)}
                             bgRepeat={themed("no-repeat")}
@@ -345,7 +367,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                         >
                             {/* Ledger Switch Button */}
                             {showSwitch && (
-                                <Flex align="center" justify="end" position="sticky" top={0} bg="white" zIndex={10} pt={6} mb={4}>
+                                <Flex align="center" justify="end" position="sticky" top={0} zIndex={10} mb={4}>
                                     <Menu.Root closeOnSelect>
                                         <Menu.Trigger asChild>
                                             <IconButton
@@ -390,14 +412,15 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                                     </Menu.Root>
                                 </Flex>
                             )}
-                            <div ref={rightHostCB} className="h-full" />
+                            <div ref={rightHostCB} className="overflow-scroll hide-scrollbar"/>
                         </Box>
                     )}
-                </Flex>
+                {/* </Flex> */}
 
                 <Outlet context={hosts} />
             </Flex>
         </ThemesContext.Provider>
+        </TransactionsContext.Provider>
     );
 };
 

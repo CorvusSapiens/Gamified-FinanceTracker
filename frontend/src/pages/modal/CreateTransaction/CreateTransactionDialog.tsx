@@ -4,14 +4,14 @@ import { useState } from 'react';
 import CreateTransactionForm from './CreateTransaction';
 import { userAPI } from '@/service/api';
 import { useContext } from 'react';
-import { TransactionsContext } from '@/pages/Home';
+import { TransactionsContext } from '@/components/pageLayout';
 import dayjs from "dayjs";
 import showAchievementToast from '@/components/achievement/achivementToast';
 
 const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen: React.Dispatch<React.SetStateAction<boolean>>}) => {
     const methods = useForm({mode: "all"});
     const [showSubmitButton, setShowSubmitButton] = useState(false);
-    const ctx = useContext(TransactionsContext)?.fetchTransactionList;
+    const refreshTransactionLog = useContext(TransactionsContext)?.refresh;
     // console.log(dayjs().format("YYYY-MM-DDTHH:mm:ss"))
 
     const handleSubmit = async (data: any) => {
@@ -37,7 +37,7 @@ const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsO
         // Check if achievement 1 is unlocked
         let unlocked = false;
         try {
-            unlocked = await userAPI.checkAchievementUnlocked(1);
+            unlocked = await userAPI.checkAchievementUnlocked("First Transaction");
         } catch (error) {
             console.warn("Failed to check if achievement is unlocked:", error);
         }
@@ -52,9 +52,10 @@ const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsO
 
         if (!unlocked) {
             try {
-                const achievement = await userAPI.getAchievement(1);
-                showAchievementToast(achievement);
-                console.log("Achievement unlocked:", achievement.name);
+                const achievement = await userAPI.getAchievementbyName("First Transaction");
+                const existingPendingAchievements = JSON.parse(localStorage.getItem("pendingAchievements") || "[]");
+                existingPendingAchievements.push(achievement);
+                localStorage.setItem("pendingAchievements", JSON.stringify(existingPendingAchievements));
             } catch (error) {
                 console.warn("Failed to fetch or display achievement:", error);
             }
@@ -63,9 +64,11 @@ const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsO
         }
 
         setIsOpen(false);
-        if (ctx) {
-            await ctx();
+        if (refreshTransactionLog) {
+            refreshTransactionLog();
         }
+        window.location.reload();
+
       
     }
 

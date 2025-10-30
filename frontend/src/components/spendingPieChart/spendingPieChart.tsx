@@ -5,11 +5,14 @@ import { Cell, Pie, PieChart, Tooltip } from "recharts";
 import SpendingCategory from "./spendingCategory";
 import { useState, useEffect, useMemo } from "react";
 import dayjs from "dayjs";
+import { userAPI } from "@/service/api";
+import { useCurrentLedger } from "@/service/currentLedgerContext";
 
 type SpendingPiechartProps = {
   color?: "white" | "grey";
   startDate?: Date;
   endDate?: Date;
+  ledgerId?: number;
 };
 
 interface SpendingData {
@@ -17,18 +20,22 @@ interface SpendingData {
   totalAmount: number;
 }
 
-const SpendingPiechart = ({ color = "white", startDate, endDate }: SpendingPiechartProps) => {
+const SpendingPiechart = ({ color = "white", startDate, endDate, ledgerId }: SpendingPiechartProps) => {
+  const { currentLedgerId } = useCurrentLedger();
   const bgColor = color === "grey" ? "#F2F2F2" : "#FFF";
-
+  const targetLedgerId = ledgerId || currentLedgerId;
   // Default to current week if no dates provided
   const [range, setRange] = useState<{ start: Date; end: Date }>(getCurrentWeekRange());
   const [spendingData, setSpendingData] = useState<SpendingData[]>([]);
+  console.log("currentLedgerId:", currentLedgerId);
+  console.log("ledgerId:", ledgerId);
+  console.log("targetLedgerId:", targetLedgerId);
 
   const chartData = useMemo(
     () =>
-      spendingData.map((item, index) => ({
-        name: item.category,
-        value: Number(item.totalAmount),
+      (spendingData ?? []).map((item, index) => ({
+        name: item?.category ?? "Unknown",
+        value: Number(item?.totalAmount ?? 0),
         color: getColor(index),
       })),
     [spendingData]
@@ -38,7 +45,7 @@ const SpendingPiechart = ({ color = "white", startDate, endDate }: SpendingPiech
 
   function getCurrentWeekRange() {
     const now = new Date();
-    const day = now.getDay(); // 0 (Sun) to 6 (Sat)
+    const day = now.getDay(); 
     const diffToMonday = day === 0 ? -6 : 1 - day; 
     const monday = new Date(now);
     monday.setDate(now.getDate() + diffToMonday);
@@ -52,37 +59,41 @@ const SpendingPiechart = ({ color = "white", startDate, endDate }: SpendingPiech
   }
 
   useEffect(() => {
-    if (startDate && endDate) {
-      setRange({ start: startDate, end: endDate });
-    }
+  if (!startDate || !endDate) return;
+
+  setRange(prev => {
+    const sameStart = dayjs(prev.start).isSame(startDate, 'day');
+    const sameEnd = dayjs(prev.end).isSame(endDate, 'day');
+    if (sameStart && sameEnd) return prev;
+    return { start: startDate, end: endDate };
+  });
   }, [startDate, endDate]);
+
+
 
   useEffect(() => {
-    async function fetchSpending() {
-      const start = startDate || new Date();
-      const end = endDate || new Date();
-      const startStr = dayjs(start).format("YYYY-MM-DD"); // yyyy-MM-dd
-      const endStr = dayjs(end).format("YYYY-MM-DD");     // yyyy-MM-dd
+  if (!targetLedgerId) {
+    return;
+  }
+  async function fetchSpending() {
+    const startStr = dayjs(startDate || range.start).format("YYYY-MM-DD");
+    const endStr = dayjs(endDate || range.end).format("YYYY-MM-DD");
 
-      try {
-        const res = await fetch(
-          `http://localhost:8080/api/transaction/summary?startDate=${startStr}&endDate=${endStr}`,
-          {
-            headers: {
-              "Authorization": `Bearer ${localStorage.getItem("token")}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data: SpendingData[] = await res.json();
-        setSpendingData(data);
-      } catch (err) {
-        console.error("Failed to fetch spending data", err);
-      }
+    try {
+      const data = await userAPI.getCustomRangeSpending(targetLedgerId, startStr, endStr);
+
+      if (Array.isArray(data)) setSpendingData(data);
+      else if (Array.isArray(data?.data)) setSpendingData(data.data);
+      else setSpendingData([]);
+    } catch (err) {
+      console.error("Failed to fetch spending data", err);
+      setSpendingData([]);
     }
-    fetchSpending();
-  }, [startDate, endDate]);
+  }
+
+  fetchSpending();
+  }, [startDate?.getTime(), endDate?.getTime(), targetLedgerId, range.start.getTime(), range.end.getTime()]);
+
 
   function getColor(index: number) {
     const colors = [
@@ -113,14 +124,14 @@ const SpendingPiechart = ({ color = "white", startDate, endDate }: SpendingPiech
               label={({ name, value }) => `${name}: ${value}`}
               innerRadius={50}
             >
-              {chart.data.map((item) => (
+             {(chart.data ?? []).map((item) => (
                 <Cell key={item.name} fill={item.color} />
               ))}
             </Pie>
           </PieChart>
         </Chart.Root>
 
-        <SpendingCategory data={spendingData} colors={chartData.map(d => d.color)} />
++        <SpendingCategory data={spendingData ?? []} colors={(chartData ?? []).map(d => d.color)} />
       </>
     )}
   </Box>

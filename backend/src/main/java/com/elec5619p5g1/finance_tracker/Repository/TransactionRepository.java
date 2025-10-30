@@ -24,12 +24,14 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
           and (:beginDate is null or t.transactionDate >= :beginDate)
           and (:endDate   is null or t.transactionDate <= :endDate)
           and (:accountId is null or t.account.id = :accountId)
+          and (:ledgerId is null or t.ledger.id = :ledgerId)
         """)
     List<TransactionLogVO> transactionLog(
             @Param("userId") long userId,
             @Param("beginDate") LocalDate beginDate,
             @Param("endDate") LocalDate endDate,
             @Param("accountId") Integer accountId,
+            @Param("ledgerId") Integer ledgerId,
             Sort sort
     );
 
@@ -48,13 +50,27 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             @Param("endDate") LocalDate endDate
     );
 
-
+    @Query("""
+    SELECT t.transactionDate AS date, SUM(t.amount) AS totalIncome
+    FROM Transaction t
+    WHERE t.ledger.id = :ledgerId
+      AND t.type = com.elec5619p5g1.finance_tracker.Enum.TransactionType.INCOME
+      AND t.transactionDate BETWEEN :startDate AND :endDate
+    GROUP BY t.transactionDate
+    ORDER BY t.transactionDate
+    """)
+    List<Object[]> findDailyIncomesByLedgerAndDateRange(
+            @Param("ledgerId") Long ledgerId,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
     @Query("""
         SELECT new com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionSummary(
             t.category.name, SUM(t.amount)
         )
         FROM Transaction t
         WHERE t.user.id = :userId
+          AND t.ledger.id = :ledgerId
           AND t.type = com.elec5619p5g1.finance_tracker.Enum.TransactionType.EXPENSE
           AND t.transactionDate BETWEEN :startDate AND :endDate
         GROUP BY t.category.name
@@ -63,7 +79,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
       List<TransactionSummary> expenseSummaryByDateRange(
           @Param("userId") long userId,
           @Param("startDate") LocalDate startDate,
-          @Param("endDate") LocalDate endDate
+          @Param("endDate") LocalDate endDate,
+          @Param("ledgerId") long ledgerId
       );
 
     // Monthly report queries

@@ -14,8 +14,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -75,32 +77,28 @@ public class BudgetService {
                         b -> b
                 ));
 
-        return spentByCategory.entrySet().stream()
-                .map(entry -> {
-                    String categoryName = entry.getKey();
-                    BigDecimal spentAmount = entry.getValue();
+        Set<String> allCategoryNames = new HashSet<>();
+        allCategoryNames.addAll(spentByCategory.keySet());
+        allCategoryNames.addAll(budgetMap.keySet());
 
+        return allCategoryNames.stream()
+                .map(categoryName -> {
+                    BigDecimal spentAmount = spentByCategory.getOrDefault(categoryName, BigDecimal.ZERO);
                     CategoryBudget budgetEntity = budgetMap.get(categoryName);
 
                     Long categoryId = null;
                     BigDecimal budgetAmount = BigDecimal.ZERO;
 
                     if (budgetEntity != null) {
-
                         categoryId = budgetEntity.getCategory().getId();
                         budgetAmount = budgetEntity.getBudget();
-                    } else {
-
-                        if (!"Uncategorized".equals(categoryName)) {
-                            categoryId = ledger.getTransactions().stream()
-                                    .filter(t -> t.getCategory() != null && t.getCategory().getName().equals(categoryName))
-                                    .map(t -> t.getCategory().getId())
-                                    .findFirst()
-                                    .orElse(null);
-                        }
-
+                    } else if (!"Uncategorized".equals(categoryName)) {
+                        categoryId = ledger.getTransactions().stream()
+                                .filter(t -> t.getCategory() != null && t.getCategory().getName().equals(categoryName))
+                                .map(t -> t.getCategory().getId())
+                                .findFirst()
+                                .orElse(null);
                     }
-
 
                     return new CategoryBudgetDTO(
                             categoryId,

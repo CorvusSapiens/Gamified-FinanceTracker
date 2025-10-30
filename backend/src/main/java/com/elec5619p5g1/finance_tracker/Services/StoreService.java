@@ -39,6 +39,25 @@ public class StoreService {
         return userGoodsPurchaseRepository.findByUserId(userId);
     }
 
+    public List<StoreGoodsDTO> getUserPurchasedThemes(long userId) {
+        userService.findById(userId).orElseThrow();
+        List<StoreGoodsDTO> storeGoodsList = new ArrayList<>();
+        List<UserGoodsPurchase> userthemesPurchases = userGoodsPurchaseRepository.findThemePurchasesByUserId(userId);
+
+        for (UserGoodsPurchase themePurchase : userthemesPurchases) {
+            StoreGoodsDTO dto = new StoreGoodsDTO(
+                    themePurchase.getGoods().getId(),
+                    themePurchase.getGoods().getTitle(),
+                    themePurchase.getGoods().getDescription(),
+                    themePurchase.getGoods().getPreviewImgSrc(),
+                    themePurchase.getGoods().getPrice(),
+                    true);
+            storeGoodsList.add(dto);
+        }
+
+        return storeGoodsList;
+    }
+
     public List<StoreGoodsDTO> getUserStoreGoodsList(long userId, List<Goods> goodsList) {
         userService.findById(userId).orElseThrow();
         List<StoreGoodsDTO> storeGoodsList = new ArrayList<>();

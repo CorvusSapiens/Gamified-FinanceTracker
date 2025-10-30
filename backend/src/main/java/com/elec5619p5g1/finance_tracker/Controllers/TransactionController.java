@@ -231,6 +231,7 @@ public class TransactionController {
     @GetMapping("/list")
     public ResponseEntity<TransactionLogDTO> listTransactionLog(TransactionLogRequest transactionLogRequest) {
         long userId = SecurityUtils.getCurrentUserId();
+        System.out.println(transactionLogRequest);
         try {
             TransactionLogDTO dto = transactionService.listTransactionLog(userId, transactionLogRequest);
 
@@ -244,11 +245,12 @@ public class TransactionController {
     @GetMapping("/summary")
     public ResponseEntity<List<TransactionSummary>> getExpenseSummary(
         @RequestParam(required = false) String startDate,
-        @RequestParam(required = false) String endDate) {
+        @RequestParam(required = false) String endDate,
+        @RequestParam(required = false) Long ledgerId
+    ) {
 
         LocalDate start;
         LocalDate end;
-
        
         if (startDate == null || endDate == null) {
             // Default to current week: Monday → Sunday
@@ -263,7 +265,7 @@ public class TransactionController {
 
         long userId = SecurityUtils.getCurrentUserId();
 
-        List<TransactionSummary> summary = transactionService.getExpenseSummaryByDateRange(userId, start, end);
+        List<TransactionSummary> summary = transactionService.getExpenseSummaryByDateRange(userId, start, end, ledgerId);
 
         return ResponseEntity.ok(summary);
     }

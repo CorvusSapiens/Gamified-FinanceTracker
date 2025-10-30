@@ -16,6 +16,6 @@ public class Achievement {
 
     private String description;
     private String iconUrl;
-
+    private Long rewardPoints = 0L;
     
 }

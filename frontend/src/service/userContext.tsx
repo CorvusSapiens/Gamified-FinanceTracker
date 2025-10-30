@@ -9,6 +9,7 @@ interface User {
     lastName: string
     email?: string
     avatar?: string
+    // theme?: UserTheme
 }
 
 interface UserContextType {
@@ -37,6 +38,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
             setUser(userData);
         } catch (err) {
             setError('Network Error')
+            console.error('Failed to fetch user info', err)
         } finally {
             setLoading(false)
         }

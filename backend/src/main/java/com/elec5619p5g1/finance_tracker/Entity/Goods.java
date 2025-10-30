@@ -13,6 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 public class Goods {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
     String title;
@@ -35,6 +36,9 @@ public class Goods {
 
     @OneToMany(mappedBy="goods", fetch= FetchType.LAZY)
     private List<UserGoodsPurchase> userGoodsPurchases = new ArrayList<>();
+
+    @OneToOne(mappedBy = "goods", fetch = FetchType.LAZY, optional = true)
+    private Theme theme;
 
     public Goods(String title, String description, long price, String previewImgSrc) {
         this.title = title;

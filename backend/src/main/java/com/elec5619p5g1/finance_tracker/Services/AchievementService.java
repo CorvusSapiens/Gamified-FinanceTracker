@@ -12,18 +12,26 @@ import java.util.Optional;
 public class AchievementService {
     private final AchievementRepository achievementRepository;
     private final AchievementHistoryRepository achievementHistoryRepository;
+    private final UserRepository userRepository;
 
     public void checkFirstTransaction(Long userId, boolean hasTransactions) {
         if (hasTransactions &&
-            !achievementHistoryRepository.existsByUserIdAndAchievementId(userId,1L)) {
+            !achievementHistoryRepository.existsByUserIdAndAchievementName(userId,"First Transaction")) {
 
-            Achievement achievement = achievementRepository.findById(1L)
+            Achievement achievement = achievementRepository.findByName("First Transaction")
                     .orElseThrow(() -> new RuntimeException("Achievement not found"));
 
             AchievementHistory history = new AchievementHistory();
             history.setUserId(userId);
             history.setAchievement(achievement);
             achievementHistoryRepository.save(history);
+
+            long reward = achievement.getRewardPoints();
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+            long currentPoints = Optional.ofNullable(user.getTokenBalance()).orElse(0L);
+            user.setTokenBalance(currentPoints  + reward);
+            userRepository.save(user);
 
             System.out.println("User " + userId + " unlocked: " + achievement.getName());
         }

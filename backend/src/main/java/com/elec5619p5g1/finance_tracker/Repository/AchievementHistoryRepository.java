@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface AchievementHistoryRepository extends JpaRepository<AchievementHistory, Long> {
-    boolean existsByUserIdAndAchievementId(Long userId, long achievementId);
+    boolean existsByUserIdAndAchievementName(Long userId, String achievementName);
     
     List<AchievementHistory> findByUserId(Long userId);
 

@@ -33,6 +33,18 @@ export const userAPI = {
     return response.data;
   },
 
+  getCustomRangeSpending: async (ledgerId: number, startDate: string, endDate: string) => {
+    const response = await apiClient.get(`transaction/summary?startDate=${startDate}&endDate=${endDate}&ledgerId=${ledgerId}`);
+    console.log("API response:", response.data);
+    return response.data;
+
+
+  },
+  getWeeklySpendingTrend: async (ledgerId: number) => {
+    const response = await apiClient.get(`/analytics/spendtrend/${ledgerId}`);
+    return response.data;
+  },
+
   // Ledgers
 
   getLedgerList: async () => {
@@ -98,7 +110,7 @@ export const userAPI = {
   toggleAccountActivation: async (id: number) => {
     const response = await apiClient.put('/account/toggleActivation', {}, {
       params: {
-        AccountId: id
+        accountId: id
       }
     });
     return response.data;
@@ -132,12 +144,13 @@ export const userAPI = {
     return response.data;
   },
 
-  getTransactionLog: async (beginDate?: String, endDate?: String, selectedAccountId?: number) => {
+  getTransactionLog: async (beginDate?: String, endDate?: String, selectedAccountId?: number, currentLedgerId?: number) => {
     const response = await apiClient.get('/transaction/list', {
       params: {
         beginDate: beginDate,
         endDate: endDate,
         selectedAccountId: selectedAccountId,
+        currentLedgerId: currentLedgerId,
       }
     });
     return response.data;
@@ -179,15 +192,27 @@ export const userAPI = {
     return response.data;
   },
   
-    // Achievements
+  // Achievements
 
-  checkAchievementUnlocked: async(achievementId: number) => {
-    const response = await apiClient.get(`/achievements/check-unlocked/${achievementId}`);
+  checkAchievementUnlocked: async(achievementName: string) => {
+    const response = await apiClient.get(`/achievements/check-unlocked/${achievementName}`);
     return response.data;
   },
 
   getAchievement: async(achievementId: number) => {
     const response = await apiClient.get(`/achievements/${achievementId}`);
+    return response.data;
+  },
+  getAchievementbyName: async(achievementName: string) => {
+    const response = await apiClient.get(`/achievements/by-name/${achievementName}`);
+    return response.data;
+  },
+  getUnlockedAchievements: async() => {
+    const response = await apiClient.get('/achievements/unlocked-list');
+    return response.data;
+  },
+  getAllAchievements: async() => {
+    const response = await apiClient.get('/achievements/all-list');
     return response.data;
   },
 
@@ -203,8 +228,22 @@ export const userAPI = {
   },
     
   // Settings
+  getAllThemes: async () => {
+    const response = await apiClient.get('/settings/theme/allThemes');
+    return response.data;
+  },
+
+  setTheme: async (themeId: number) => {
+    const response = await apiClient.put('/settings/theme/setTheme', {}, {
+      params: {
+        themeId: themeId
+      }
+    });
+    return response.data;
+  },
+
   getTheme: async () => {
-    const response = await apiClient.get('/settings/themes');
+    const response = await apiClient.get('/settings/theme/selectedTheme');
     return response.data;
   },
 };

@@ -30,6 +30,13 @@ public class AchievementController {
                 .orElseThrow(() -> new RuntimeException("Achievement not found"));
     }
 
+    // Get achievement by name
+    @GetMapping("/by-name/{name}")
+    public Achievement getAchievementByName(@PathVariable String name) {
+        return achievementRepository.findByName(name)
+                .orElseThrow(() -> new RuntimeException("Achievement not found"));
+    }
+
     // Get unlocked achievements for a specific user
     @GetMapping("/unlocked-list")
     public List<Achievement> getUnlockedAchievements() {
@@ -38,11 +45,17 @@ public class AchievementController {
     }
 
     // Check if a user has unlocked a specific achievement
-    @GetMapping("/check-unlocked/{achievementId}")
+    @GetMapping("/check-unlocked/{achievementName}")
     public boolean hasUnlockedAchievement(
-            @PathVariable Long achievementId
+            @PathVariable String achievementName
     ) {
         long userId = SecurityUtils.getCurrentUserId();
-        return achievementHistoryRepository.existsByUserIdAndAchievementId(userId, achievementId );
+        return achievementHistoryRepository.existsByUserIdAndAchievementName(userId, achievementName);
     }
+
+    // Get all achievements 
+    @GetMapping("/all-list")
+    public List<Achievement> getAllAchievementsAdmin() {
+        return achievementRepository.findAll(); 
+}
 }
