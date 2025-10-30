@@ -2,6 +2,7 @@ package com.elec5619p5g1.finance_tracker.Security;
 
 import com.elec5619p5g1.finance_tracker.Entity.User;
 import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,14 +15,11 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 
+@RequiredArgsConstructor
 @Service
 public class JwtUtil {
-    @Autowired
-    private JwtEncoder jwtEncoder;
-
-    @Autowired
-    private JwtDecoder jwtDecoder;
-
+    private final JwtEncoder jwtEncoder;
+    private final JwtDecoder jwtDecoder;
     private static final Logger logger = LoggerFactory.getLogger(JwtUtil.class);
 
     @PostConstruct

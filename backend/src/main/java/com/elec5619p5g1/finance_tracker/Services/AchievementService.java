@@ -2,18 +2,16 @@ package com.elec5619p5g1.finance_tracker.Services;
 
 import com.elec5619p5g1.finance_tracker.Entity.*;
 import com.elec5619p5g1.finance_tracker.Repository.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.Optional;
 
+@RequiredArgsConstructor
 @Service
 public class AchievementService {
-
-    @Autowired
-    private AchievementRepository achievementRepository;
-
-    @Autowired
-    private AchievementHistoryRepository achievementHistoryRepository;
+    private final AchievementRepository achievementRepository;
+    private final AchievementHistoryRepository achievementHistoryRepository;
 
     public void checkFirstTransaction(Long userId, boolean hasTransactions) {
         if (hasTransactions &&

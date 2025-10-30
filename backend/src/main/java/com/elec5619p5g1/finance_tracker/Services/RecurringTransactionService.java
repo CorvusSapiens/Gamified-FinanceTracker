@@ -9,6 +9,7 @@ import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import com.elec5619p5g1.finance_tracker.Repository.TransactionRepository;
 import com.elec5619p5g1.finance_tracker.Repository.TransactionTemplateRepository;
 import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -20,28 +21,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class RecurringTransactionService {
-    @Autowired
-    TransactionRepository transactionRepository;
-
-    @Autowired
-    TransactionTemplateRepository transactionTemplateRepository;
-
-    @Autowired
-    UserService userService;
-
-    @Autowired
-    LedgerService ledgerService;
-
-    @Autowired
-    AccountService accountService;
-
-    @Autowired
-    CategoryService categoryService;
-
-    @Autowired
-    DataUtils dataUtils;
+    private final TransactionRepository transactionRepository;
+    private final TransactionTemplateRepository transactionTemplateRepository;
+    private final UserService userService;
 
     public CreateRecurrentTransactionDTO newRecurrentTransactionTemplate(long userId, String name,
                                                                          Ledger ledger, Category category,

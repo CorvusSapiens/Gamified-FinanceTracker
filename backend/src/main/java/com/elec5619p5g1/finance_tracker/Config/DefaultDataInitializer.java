@@ -6,6 +6,7 @@ import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import com.elec5619p5g1.finance_tracker.Repository.InitStatusRepository;
 import com.elec5619p5g1.finance_tracker.Services.CategoryService;
 import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.java.Log;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -14,12 +15,10 @@ import java.time.LocalDateTime;
 
 @Component
 @Log
+@RequiredArgsConstructor
 public class DefaultDataInitializer {
-    @Autowired
-    InitStatusRepository initStatusRepository;
-
-    @Autowired
-    CategoryService categoryService;
+    private final InitStatusRepository initStatusRepository;
+    private final CategoryService categoryService;
 
     @PostConstruct
     public void init() {

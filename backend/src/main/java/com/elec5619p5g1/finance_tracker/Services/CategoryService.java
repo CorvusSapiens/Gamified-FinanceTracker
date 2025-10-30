@@ -6,6 +6,7 @@ import com.elec5619p5g1.finance_tracker.Entity.UserCategoryAvailability;
 import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import com.elec5619p5g1.finance_tracker.Repository.CategoryRepository;
 import com.elec5619p5g1.finance_tracker.Repository.UserCategoryAvailabilityRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.java.Log;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,12 +16,10 @@ import java.util.Optional;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CategoryService {
-    @Autowired
-    private CategoryRepository categoryRepository;
-
-    @Autowired
-    private UserCategoryAvailabilityRepository userCategoryAvailabilityRepository;
+    private final CategoryRepository categoryRepository;
+    private final UserCategoryAvailabilityRepository userCategoryAvailabilityRepository;
 
     public String[] expenseDefaultCategories = new String[]{"Shopping", "Entertainment", "Grocery", "Food", "Rent", "Loan", "Debt", "Others"};
     public String[] incomeDefaultCategories = new String[]{"Salary", "Scholarship", "Bonus", "Investment", "Others"};

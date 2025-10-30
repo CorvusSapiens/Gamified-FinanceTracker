@@ -4,6 +4,7 @@ import com.elec5619p5g1.finance_tracker.Entity.User;
 import com.elec5619p5g1.finance_tracker.Enum.Role;
 import com.elec5619p5g1.finance_tracker.Repository.UserRepository;
 import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,18 +18,13 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
+@RequiredArgsConstructor
 @Component
 public class AdminAccountInitializer {
     private static final Logger logger = LoggerFactory.getLogger(AdminAccountInitializer.class);
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private RedisTemplate redisTemplate;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final RedisTemplate redisTemplate;
 
     @PostConstruct
     @Transactional

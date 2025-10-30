@@ -11,6 +11,7 @@ import com.elec5619p5g1.finance_tracker.Services.CategoryService;
 import com.elec5619p5g1.finance_tracker.Services.LedgerService;
 import com.elec5619p5g1.finance_tracker.Services.UserService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,19 +27,14 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin
+@RequiredArgsConstructor
 public class AuthController {
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
-
-    @Autowired
-    private UserService userService;
-    @Autowired
-    private JwtUtil jwtUtil;
-    @Autowired
-    private CategoryService categoryService;
-    @Autowired
-    private AccountService accountService;
-    @Autowired
-    private LedgerService ledgerService;
+    private final UserService userService;
+    private final JwtUtil jwtUtil;
+    private final CategoryService categoryService;
+    private final AccountService accountService;
+    private final LedgerService ledgerService;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest loginRequest) {

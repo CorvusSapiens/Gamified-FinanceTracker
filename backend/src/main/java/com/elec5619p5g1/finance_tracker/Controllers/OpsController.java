@@ -6,6 +6,7 @@ import com.elec5619p5g1.finance_tracker.DTO.Store.StoreGoodsDTO;
 import com.elec5619p5g1.finance_tracker.Entity.Goods;
 import com.elec5619p5g1.finance_tracker.Services.FileService;
 import com.elec5619p5g1.finance_tracker.Services.StoreService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -20,12 +21,10 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/ops")
 @Slf4j
+@RequiredArgsConstructor
 public class OpsController {
-    @Autowired
-    private StoreService storeService;
-
-    @Autowired
-    private FileService fileService;
+    private final StoreService storeService;
+    private final FileService fileService;
 
     @PostMapping("/newGoods")
     public ResponseEntity<?> uploadNewGoods(@RequestPart("info") NewStoreGoodsRequest request, @RequestPart("img") MultipartFile img) {

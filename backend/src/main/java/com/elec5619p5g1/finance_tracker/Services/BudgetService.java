@@ -8,6 +8,7 @@ import com.elec5619p5g1.finance_tracker.Entity.Ledger;
 import com.elec5619p5g1.finance_tracker.Entity.Transaction;
 import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import com.elec5619p5g1.finance_tracker.Repository.CategoryBudgetRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,13 +20,11 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class BudgetService {
-    @Autowired
-    private LedgerService ledgerService;
-    @Autowired
-    private CategoryService categoryService;
-    @Autowired
-    private CategoryBudgetRepository categoryBudgetRepository;
+    private final LedgerService ledgerService;
+    private final CategoryService categoryService;
+    private final CategoryBudgetRepository categoryBudgetRepository;
 
 
     public BudgetResponseDTO getBudget(Long ledgerId) {

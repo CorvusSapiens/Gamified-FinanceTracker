@@ -7,6 +7,7 @@ import com.elec5619p5g1.finance_tracker.Entity.Goods;
 import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
 import com.elec5619p5g1.finance_tracker.Services.StoreService;
 import com.elec5619p5g1.finance_tracker.Services.UserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,13 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/store")
 public class StoreController {
-    @Autowired
-    private StoreService storeService;
-    @Autowired
-    private UserService userService;
+    private final StoreService storeService;
+    private final UserService userService;
 
     @GetMapping
     public ResponseEntity<StoreInfoDTO> getStoreGoods() {

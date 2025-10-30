@@ -9,6 +9,7 @@ import com.elec5619p5g1.finance_tracker.Enum.LedgerType;
 import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import com.elec5619p5g1.finance_tracker.Repository.LedgerRepository;
 import com.elec5619p5g1.finance_tracker.Repository.UserLedgerPermissionRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,16 +21,11 @@ import java.util.Optional;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class LedgerService {
-
-    @Autowired
-    private LedgerRepository ledgerRepository;
-
-    @Autowired
-    private UserLedgerPermissionRepository userLedgerPermissionRepository;
-
-    @Autowired
-    private UserService userService;
+    private final LedgerRepository ledgerRepository;
+    private final UserLedgerPermissionRepository userLedgerPermissionRepository;
+    private final UserService userService;
 
     public Optional<Ledger> findById(long id) {
         return ledgerRepository.findById(id);

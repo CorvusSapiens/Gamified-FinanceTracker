@@ -2,6 +2,7 @@ package com.elec5619p5g1.finance_tracker.Controllers;
 
 import java.time.LocalDate;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,11 +16,11 @@ import com.elec5619p5g1.finance_tracker.DTO.Analytics.WeeklyReportDTO;
 import com.elec5619p5g1.finance_tracker.DTO.Analytics.YearlyReportDTO;
 import com.elec5619p5g1.finance_tracker.Services.AnalyticsService;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("api/analytics")
 public class AnalyticsController {
-    @Autowired
-    private AnalyticsService analyticsService;
+    private final AnalyticsService analyticsService;
 
     @GetMapping("/barchart/{ledgerId}")
     public WeeklyReportDTO getWeeklyReport(@PathVariable Long ledgerId) {

@@ -6,6 +6,7 @@ import com.elec5619p5g1.finance_tracker.Entity.User;
 import com.elec5619p5g1.finance_tracker.Entity.UserGoodsPurchase;
 import com.elec5619p5g1.finance_tracker.Repository.GoodsRepository;
 import com.elec5619p5g1.finance_tracker.Repository.UserGoodsPurchaseRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,15 +15,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class StoreService {
-    @Autowired
-    private UserGoodsPurchaseRepository userGoodsPurchaseRepository;
-
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private GoodsRepository goodsRepository;
+    private final UserGoodsPurchaseRepository userGoodsPurchaseRepository;
+    private final UserService userService;
+    private final GoodsRepository goodsRepository;
 
     public List<Goods> getAllGoods() {
         return (List<Goods>) goodsRepository.findAll();

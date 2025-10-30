@@ -3,21 +3,19 @@ package com.elec5619p5g1.finance_tracker.Controllers;
 import com.elec5619p5g1.finance_tracker.Entity.Achievement;
 import com.elec5619p5g1.finance_tracker.Repository.AchievementRepository;
 import com.elec5619p5g1.finance_tracker.Repository.AchievementHistoryRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/achievements")
 public class AchievementController {
-
-    @Autowired
-    private AchievementRepository achievementRepository;
-
-    @Autowired
-    private AchievementHistoryRepository achievementHistoryRepository;
+    private final AchievementRepository achievementRepository;
+    private final AchievementHistoryRepository achievementHistoryRepository;
 
     // Get all available achievements
     @GetMapping

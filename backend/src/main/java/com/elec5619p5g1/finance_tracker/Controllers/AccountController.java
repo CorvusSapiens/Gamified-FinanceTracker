@@ -10,6 +10,7 @@ import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
 import com.elec5619p5g1.finance_tracker.Services.AccountService;
 import com.elec5619p5g1.finance_tracker.Services.UserService;
 import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -21,16 +22,13 @@ import java.util.List;
 
 @RestController
 @Slf4j
+@RequiredArgsConstructor
 @RequestMapping("/api/account")
 public class AccountController {
-    @Autowired
-    private AccountService accountService;
+    private final AccountService accountService;
+    private final UserService userService;
+    private final DataUtils dataUtils;
 
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private DataUtils dataUtils;
     @PostMapping("/create")
     public ResponseEntity<?> createAccount(@RequestBody CreateAccountRequest createAccountRequest) {
         long userId = SecurityUtils.getCurrentUserId();

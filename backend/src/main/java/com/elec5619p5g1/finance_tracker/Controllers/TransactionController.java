@@ -11,6 +11,7 @@ import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
 import com.elec5619p5g1.finance_tracker.Services.*;
 import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -27,26 +28,17 @@ import java.util.List;
 
 @Slf4j
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/transaction")
 
 public class TransactionController {
-    @Autowired
-    TransactionService transactionService;
-
-    @Autowired
-    RecurringTransactionService recurringTransactionService;
-
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private DataUtils dataUtils;
-    @Autowired
-    private LedgerService ledgerService;
-    @Autowired
-    private AccountService accountService;
-    @Autowired
-    private CategoryService categoryService;
+    private final TransactionService transactionService;
+    private final RecurringTransactionService recurringTransactionService;
+    private final UserService userService;
+    private final DataUtils dataUtils;
+    private final LedgerService ledgerService;
+    private final AccountService accountService;
+    private final CategoryService categoryService;
 
     @PostMapping("/create")
     public ResponseEntity<?> createTransaction(@RequestBody CreateTransactionRequest createTransactionRequest) {

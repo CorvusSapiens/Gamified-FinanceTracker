@@ -1,5 +1,6 @@
 package com.elec5619p5g1.finance_tracker.Controllers;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.elec5619p5g1.finance_tracker.DTO.Budget.CategoryDTO;
@@ -13,13 +14,12 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
-    @Autowired
-    private UserService userService;
-    @Autowired
-    private CategoryService categoryService;
+    private final UserService userService;
+    private final CategoryService categoryService;
 
     @GetMapping("/{userId}/categories")
     public List<CategoryDTO> getUserCategories(

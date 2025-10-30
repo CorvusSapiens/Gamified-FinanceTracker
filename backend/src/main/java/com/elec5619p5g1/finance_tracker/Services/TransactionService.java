@@ -7,6 +7,7 @@ import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import com.elec5619p5g1.finance_tracker.Repository.CategoryRepository;
 import com.elec5619p5g1.finance_tracker.Repository.TransactionRepository;
 import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -17,31 +18,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@RequiredArgsConstructor
 @Service
 public class TransactionService {
-    @Autowired
-    TransactionRepository transactionRepository;
-
-    @Autowired
-    CategoryService categoryService;
-
-    @Autowired
-    LedgerService ledgerService;
-
-    @Autowired
-    UserService userService;
-
-    @Autowired
-    private CategoryRepository categoryRepository;
-
-    @Autowired
-    private AccountService accountService;
-
-    @Autowired
-    private DataUtils dataUtils;
-
-    @Autowired
-    private AchievementService achievementService;
+    private final TransactionRepository transactionRepository;
+    private final LedgerService ledgerService;
+    private final UserService userService;
+    private final AccountService accountService;
+    private final AchievementService achievementService;
 
     public CreateTransactionDTO createTransaction(long userId, String name, Category category,
                                               Account account, TransactionType type,

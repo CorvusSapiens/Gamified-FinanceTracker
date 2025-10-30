@@ -14,6 +14,7 @@ import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
 import com.elec5619p5g1.finance_tracker.Services.LedgerService;
 import com.elec5619p5g1.finance_tracker.Services.UserService;
 import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -27,16 +28,12 @@ import java.util.Optional;
 
 @RestController
 @Slf4j
+@RequiredArgsConstructor
 @RequestMapping("/api/ledger")
 public class LedgerController {
-    @Autowired
-    private LedgerService ledgerService;
-
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private DataUtils dataUtils;
+    private final LedgerService ledgerService;
+    private final UserService userService;
+    private final DataUtils dataUtils;
 
     @GetMapping("/check-user-available")
     public ResponseEntity<?> checkUserAvailable(@RequestParam String email) {
