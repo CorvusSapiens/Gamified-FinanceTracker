@@ -129,5 +129,10 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
     );
+
+    boolean existsByUserId(Long userId);
+
+    long countByUserId(Long userId);
+    
     
 }
