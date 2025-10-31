@@ -13,6 +13,11 @@ const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsO
     const [showSubmitButton, setShowSubmitButton] = useState(false);
     const refreshTransactionLog = useContext(TransactionsContext)?.refresh;
     // console.log(dayjs().format("YYYY-MM-DDTHH:mm:ss"))
+    const addPendingAchievement = (achievement: any) => {       
+        const existing = JSON.parse(localStorage.getItem("pendingAchievements") || "[]");
+        existing.push(achievement);
+        localStorage.setItem("pendingAchievements", JSON.stringify(existing));
+    };
 
     const handleSubmit = async (data: any) => {
         
@@ -34,10 +39,26 @@ const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsO
         }
         // console.log(requestBody);
 
-        // Check if achievement 1 is unlocked
-        let unlocked = false;
+        // Check if achievement First Transaction is unlocked
+        let first_transaction_unlocked = false;
         try {
-            unlocked = await userAPI.checkAchievementUnlocked("First Transaction");
+            first_transaction_unlocked = await userAPI.checkAchievementUnlocked("First Transaction");
+        } catch (error) {
+            console.warn("Failed to check if achievement is unlocked:", error);
+        }
+
+        // Create if achievement big spender is unlocked 
+        let big_spender_unlocked = false;
+        try {
+            big_spender_unlocked = await userAPI.checkAchievementUnlocked("Big Spender");
+        } catch (error) {
+            console.warn("Failed to check if achievement is unlocked:", error);
+        }
+
+        //check achievement small steps unloacked
+        let small_steps_unlocked = false;
+        try {
+            small_steps_unlocked = await userAPI.checkAchievementUnlocked("Small Steps");
         } catch (error) {
             console.warn("Failed to check if achievement is unlocked:", error);
         }
@@ -50,12 +71,34 @@ const CreateTransactionDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsO
             return; 
         }
 
-        if (!unlocked) {
+        // Handle achievement unlocking display
+        if (!big_spender_unlocked) {
             try {
-                const achievement = await userAPI.getAchievementbyName("First Transaction");
-                const existingPendingAchievements = JSON.parse(localStorage.getItem("pendingAchievements") || "[]");
-                existingPendingAchievements.push(achievement);
-                localStorage.setItem("pendingAchievements", JSON.stringify(existingPendingAchievements));
+                const achievement1 = await userAPI.getAchievementbyName("Big Spender");
+                addPendingAchievement(achievement1);
+            } catch (error) {
+                console.warn("Failed to fetch or display achievement:", error);
+            }
+        }
+
+
+        if (!first_transaction_unlocked) {
+            try {
+                const achievement2 = await userAPI.getAchievementbyName("First Transaction");
+                addPendingAchievement(achievement2);
+            } catch (error) {
+                console.warn("Failed to fetch or display achievement:", error);
+            }
+        } else {
+            console.log("Achievement already unlocked");
+        }
+
+        
+
+        if (!small_steps_unlocked) {
+            try {
+                const achievement3 = await userAPI.getAchievementbyName("Small Steps");
+                addPendingAchievement(achievement3);
             } catch (error) {
                 console.warn("Failed to fetch or display achievement:", error);
             }

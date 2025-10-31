@@ -66,13 +66,27 @@ public class TransactionService {
             throw new IllegalArgumentException("Invalid transaction arguments", e);
         }
 
-        // achievement check
+        // first transaction achievement check
         try {
-            achievementService.checkFirstTransaction(userId, true);
+            boolean hasTransaction = transactionRepository.existsByUserId(userId);
+            achievementService.checkFirstTransaction(userId, hasTransaction);
         } catch (Exception ex) {
             System.err.println("Achievement check failed: " + ex.getMessage());
         }
 
+        // big spender achievement check
+        try {
+            achievementService.checkBigSpender(userId, type.name(), amount.doubleValue());
+        } catch (Exception ex) {
+            System.err.println("Achievement check failed: " + ex.getMessage());
+        }
+        // small steps achievement check
+        try {
+            long transactionCount = transactionRepository.countByUserId(userId);
+            achievementService.checkSmallSteps(userId, transactionCount);
+        } catch (Exception ex) {
+            System.err.println("Achievement check failed: " + ex.getMessage());
+        }
         return dto;
     }
 
