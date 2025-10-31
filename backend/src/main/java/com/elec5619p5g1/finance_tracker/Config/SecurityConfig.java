@@ -45,6 +45,9 @@ public class SecurityConfig {
     @Value("${file.visit.path:/resources/}")
     String VISIT_PATH;
 
+    @Value("${CORS_DOMAINS:http://localhost:5173}")
+    String cors_domains;
+
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(12);
@@ -110,7 +113,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowCredentials(true);
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173", "http://frontend:80"));
+        configuration.setAllowedOrigins(Arrays.asList(cors_domains.split(",")));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("*"));
         configuration.setExposedHeaders(Arrays.asList("Authorization"));

@@ -46,3 +46,5 @@ file:
     path: ${FILE_UPLOAD_PATH:./uploads/}
   visit:
     path: ${FILE_VISIT_PATH:/resources/}
+
+CORS_DOMAINS: ${CORS_DOMAINS}
