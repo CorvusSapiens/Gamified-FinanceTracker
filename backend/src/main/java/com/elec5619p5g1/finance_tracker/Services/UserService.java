@@ -24,12 +24,7 @@ import java.util.Optional;
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
-    @Autowired
-    private UserGoodsPurchaseRepository userGoodsPurchaseRepository;
-
-    @Autowired
-    private ThemeRepository themeRepository;
+    private final ThemeRepository themeRepository;
 
     public User createUser(String username, String email, String password) {
         User newUser = new User();
