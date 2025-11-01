@@ -6,7 +6,7 @@ import lombok.Setter;
 @Getter
 public enum LedgerType {
     PERSONAL("personal"),
-    COLLAB("colab");
+    COLLAB("collab");
 
     String code;
 
