@@ -17,7 +17,7 @@ import HeaderNode from "@/components/layoutNodes/HeaderNode";
 import showAchievementToast from "@/components/achievement/achivementToast";
 import { useCurrentLedger } from "@/service/currentLedgerContext";
 
-interface LedgersContextType {                                                              
+interface LedgersContextType {
     fetchLedgerList: () => Promise<void>;
     fetchInvitationList: () => Promise<void>;
     fetchBadge: () => Promise<void>;
@@ -27,25 +27,25 @@ interface LedgersContextType {
 
 export const LedgersContext = createContext<LedgersContextType | undefined>(undefined);
 
-interface TransactionsContextType {                                                              
+interface TransactionsContextType {
     fetchTransactionList: () => Promise<void>;
 }
 
 interface BudgetOverview {
-  spent: number;
-  left: number;
-  monthly: number;
-  daily: number;
-  percentUsed: number;
-  categories: string[];
-  note: string;
+    spent: number;
+    left: number;
+    monthly: number;
+    daily: number;
+    percentUsed: number;
+    categories: string[];
+    note: string;
 }
 
 interface CategoryBudget {
-  id: number;
-  category: string;
-  budget: number;
-  spent: number;
+    id: number;
+    category: string;
+    budget: number;
+    spent: number;
 }
 
 export const TransactionsContext = createContext<TransactionsContextType | undefined>(undefined);
@@ -61,7 +61,7 @@ const Ledgers = () => {
     const [categories, setCategories] = useState<CategoryBudget[]>([]);
     const { currentLedgerId } = useCurrentLedger();
 
-    const fetchLedgerList = async() => {
+    const fetchLedgerList = async () => {
         const data = await userAPI.getLedgerList();
         setLedgerList(data.ledgersList);
     }
@@ -76,23 +76,23 @@ const Ledgers = () => {
         setInvitationBadge(unresponsedInvitationsCount);
     }
 
-  const fetchBudgetData = async (ledgerId: number) => {
-    try {
-      const data = await userAPI.getBudget(ledgerId);
-      setOverview({
-        spent: data.totalSpent,
-        monthly: data.monthlyBudget,
-        left: data.monthlyBudget - data.totalSpent,
-        daily: Math.round(data.monthlyBudget / 30),
-        percentUsed: data.monthlyBudget ? Math.round((data.totalSpent / data.monthlyBudget) * 100) : 0,
-        categories: data.categories.map((c) => c.categoryName),
-        note: "Consider reviewing your upcoming expenses and see where you can save.",
-      });
-      setCategories(data.categories);
-    } catch (err) {
-      console.error("Failed to load budget data:", err);
-    }
-  };
+    const fetchBudgetData = async (ledgerId: number) => {
+        try {
+            const data = await userAPI.getBudget(ledgerId);
+            setOverview({
+                spent: data.totalSpent,
+                monthly: data.monthlyBudget,
+                left: data.monthlyBudget - data.totalSpent,
+                daily: Math.round(data.monthlyBudget / 30),
+                percentUsed: data.monthlyBudget ? Math.round((data.totalSpent / data.monthlyBudget) * 100) : 0,
+                categories: data.categories.map((c) => c.categoryName),
+                note: "Consider reviewing your upcoming expenses and see where you can save.",
+            });
+            setCategories(data.categories);
+        } catch (err) {
+            console.error("Failed to load budget data:", err);
+        }
+    };
 
 
     const contextValue = {
@@ -105,22 +105,41 @@ const Ledgers = () => {
     };
 
 
-    const fetchTransactionList = async() => {
+    const fetchTransactionList = async () => {
         const data = await userAPI.getTransactionLog();
         setItems(toUiTransactions(data));
     }
 
+    const handleSaveOverview = async (newMonthly: number) => {
+        if (!currentLedgerId) return;
+        try {
+            await userAPI.updateBudget(currentLedgerId, newMonthly);
+            fetchBudgetData(currentLedgerId);
+        } catch (err) {
+            console.error("Failed to update budget:", err);
+        }
+    };
+
+    const handleSaveCategory = async (categoryId: number, newBudget: number) => {
+        if (!currentLedgerId) return;
+        try {
+            await userAPI.updateCategoryBudget(currentLedgerId, categoryId, newBudget);
+            fetchBudgetData(currentLedgerId);
+        } catch (err) {
+            console.error("Failed to update category budget:", err);
+        }
+    };
     useEffect(() => {
-    const storedAchievements = localStorage.getItem("pendingAchievements");
-    if (storedAchievements) {
-      const achievements = JSON.parse(storedAchievements);
-      achievements.forEach((achievement: any, index: number) => {
-        setTimeout(() => {
-          showAchievementToast(achievement);
-        }, index * 1000);
-      });
-      localStorage.removeItem("pendingAchievements");
-    }
+        const storedAchievements = localStorage.getItem("pendingAchievements");
+        if (storedAchievements) {
+            const achievements = JSON.parse(storedAchievements);
+            achievements.forEach((achievement: any, index: number) => {
+                setTimeout(() => {
+                    showAchievementToast(achievement);
+                }, index * 1000);
+            });
+            localStorage.removeItem("pendingAchievements");
+        }
     }, []);
 
 
@@ -129,19 +148,19 @@ const Ledgers = () => {
     }, []);
 
 
-    useEffect(()=> {
+    useEffect(() => {
         fetchLedgerList();
     }, [])
 
     useEffect(() => {
-    if (!currentLedgerId ) return;
-  }, [currentLedgerId]);
+        if (!currentLedgerId) return;
+    }, [currentLedgerId]);
 
-  useEffect(() => {
-    if (currentLedgerId !== null) {
-      fetchBudgetData(currentLedgerId);
-    }
-  }, [currentLedgerId]);
+    useEffect(() => {
+        if (currentLedgerId !== null) {
+            fetchBudgetData(currentLedgerId);
+        }
+    }, [currentLedgerId]);
 
     const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
 
@@ -156,19 +175,19 @@ const Ledgers = () => {
             {overview && (
                 <>
                     <OverviewCard
-                    spent={overview.spent}
-                    left={overview.left}
-                    monthly={overview.monthly}
-                    daily={overview.daily}
-                    percentUsed={overview.percentUsed}
-                    categories={overview.categories}
-                    note={overview.note}
-                    onSave={() => {}}
+                        spent={overview.spent}
+                        left={overview.left}
+                        monthly={overview.monthly}
+                        daily={overview.daily}
+                        percentUsed={overview.percentUsed}
+                        categories={overview.categories}
+                        note={overview.note}
+                        onSave={handleSaveOverview}
                     />
-                    <BudgetCard items={categories} onSave={() => {}} />
+                    <BudgetCard items={categories} onSave={handleSaveCategory} />
                 </>
-                )}
-            <TransactionTable items={items}/>
+            )}
+            <TransactionTable items={items} />
         </Stack>
     );
 
@@ -185,10 +204,10 @@ const Ledgers = () => {
     return (
         <LedgersContext.Provider value={contextValue}>
             <CreateLedgerDialog isOpen={openNewLedgerDialog} setIsOpen={setOpenNewLedgerDialog} />
-            <TransactionsContext.Provider value={{fetchTransactionList}}>
+            <TransactionsContext.Provider value={{ fetchTransactionList }}>
                 {headerHost && createPortal(headerNode, headerHost)}
                 {middleHost && createPortal(MiddleNode, middleHost)}
-                {rightHost  && createPortal(RightNode,  rightHost)}
+                {rightHost && createPortal(RightNode, rightHost)}
             </TransactionsContext.Provider>
         </LedgersContext.Provider>
     );
