@@ -1,6 +1,7 @@
 import { Field, FieldRequiredIndicator, Fieldset, Image, Input, InputGroup, Textarea, VStack, Text, Box } from "@chakra-ui/react"
 import { useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
+import { PriceIndicator } from "@/components/store/Goods";
 
 const CreateStoreGoods = () => {
     const { register, control, formState: { errors }, watch, setValue } = useFormContext();
@@ -122,11 +123,7 @@ const CreateStoreGoods = () => {
                             <FieldRequiredIndicator />
                         </Field.Label>
                         <InputGroup startElement={
-                            <div className="h-4 aspect-square rounded-full outline-1 outline-gray-400 select-none bg-slate-200 flex flex-col items-center justify-center">
-                                <h3 className="!text-xs text-gray-600">
-                                    T
-                                </h3>
-                            </div>}>
+                            <PriceIndicator />}>
                             <Input {
                                 ...register('price', {
                                     required: 'Valid price for new goods is required. '

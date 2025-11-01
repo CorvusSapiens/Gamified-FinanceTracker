@@ -24,7 +24,7 @@ const PriceIndicator = ({ className, price }: { className?: string; price?: numb
                 <Image src={COIN} alt="coin" boxSize="16px" objectFit="contain" />
             </div>
             <h1 className="text-right w-full">
-                {price ?? 0}
+                {price ?? ''}
             </h1>
         </div>
     )
@@ -73,8 +73,8 @@ const Goods = ({ detail, className, isMockMode, isOpsMode, ...props }: { detail:
         <Card.Root 
             size="sm" 
             className={`${className} `} 
-            maxHeight="180px"
-            maxWidth="140px"
+            maxHeight="200px"
+            maxWidth="600px"
             borderRadius={10}
             >
             <Card.Body p={0}>
@@ -96,7 +96,7 @@ const Goods = ({ detail, className, isMockMode, isOpsMode, ...props }: { detail:
                 {goods!.title}
             </Card.Title>
             <Card.Description px={4} fontSize={10}>
-                {goods!.description}
+                <span className="select-none line-clamp-2">{goods!.description}</span>
             </Card.Description>
             <Card.Footer py={2} px={2} justifyContent={"right"}>
                 {!isOpsMode ?
@@ -104,7 +104,7 @@ const Goods = ({ detail, className, isMockMode, isOpsMode, ...props }: { detail:
                         disabled={goods!.purchased || token < goods!.price} 
                         variant={"surface"} 
                         maxHeight="24px"
-                        maxWidth="70px"
+                        maxWidth="90px"
                         borderRadius={100}
                         onClick={()=>purchaseGoods({goodsId: goods?.id})}>
                         {goods!.purchased ? "Purchased" : (
@@ -123,4 +123,5 @@ const Goods = ({ detail, className, isMockMode, isOpsMode, ...props }: { detail:
 }
 
 export default Goods
+export { PriceIndicator }
 export type { GoodsDetail }
