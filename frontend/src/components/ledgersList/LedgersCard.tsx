@@ -22,7 +22,7 @@ type LedgerListItem = {
     isActive: boolean;
 }
 
-const LedgersCard = ({ data }: { data?: LedgerListItem }) => {
+const LedgersCard = ({ data, isSelected, onClick }: { data?: LedgerListItem, isSelected?:boolean, onClick?:()=>void }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [cardData, setCardData] = useState<LedgerListItem>();
 
@@ -64,7 +64,8 @@ const LedgersCard = ({ data }: { data?: LedgerListItem }) => {
     }
 
     return (
-        <Card.Root flexDirection="row" overflow="hidden" className="select-none">
+        <Card.Root flexDirection="row" overflow="hidden" className="select-none relative" onClick={onClick}>
+            {isSelected && <div className="absolute h-full w-full rounded-[5px] !border-2 !border-sky-200 drop-shadow-sm !drop-shadow-blue-600 z-10"/>}
             <HStack w={"full"}>
                 <Box w="full">
                     <>
