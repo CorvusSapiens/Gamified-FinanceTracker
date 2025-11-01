@@ -1,5 +1,4 @@
 import { userAPI } from "@/service/api";
-import { apiClient } from "@/service/axios";
 import { Avatar, AvatarGroup, Button, CloseButton, Dialog, Portal, Separator, Spinner, Stack, Table } from "@chakra-ui/react";
 import { useEffect, useState, useContext } from "react";
 import { LedgersContext } from "@/pages/Ledgers";
@@ -66,7 +65,7 @@ const LedgersCollaborators = ({ mockdata }: { mockdata?: LedgerCollaborator[] })
 
     useEffect(() => {
         if (!mockdata) fetchCurrentLedgerCollaborators();
-    }, [])
+    }, [selectedLedger])
 
     useEffect(() => {
         if (!mockdata && currentLedgerCollaborators) {
@@ -78,7 +77,7 @@ const LedgersCollaborators = ({ mockdata }: { mockdata?: LedgerCollaborator[] })
             setActiveCollaborators(mockdata!.filter(item => item.invitationStatus === "ACTIVE" || item.invitationStatus === ""));
             setDataReady(true);
         }
-    }, [mockdata, currentLedgerCollaborators])
+    }, [mockdata, selectedLedger])
 
     const callRevokeConfirmDialog = (username?: string) => {
         setSelectedUsername(username);
@@ -87,13 +86,13 @@ const LedgersCollaborators = ({ mockdata }: { mockdata?: LedgerCollaborator[] })
 
     const togglePermission = async(currentPermission: string, username?: string) => {
         if(!selectedLedger || !username) return;
-        const data = await userAPI.modifyCollaborationEntry(selectedLedger, username, {operation: "SET", permission: currentPermission === "READONLY" ? 1 : 0});
+        const data = await userAPI.modifyCollaborationEntry(selectedLedger.id, username, {operation: "SET", permission: currentPermission === "READONLY" ? 1 : 0});
         fetchCurrentLedgerCollaborators();
     }
 
     const retryInvitation = async(username?:string) => {
         if(!selectedLedger || !username) return;
-        const data = await userAPI.modifyCollaborationEntry(selectedLedger, username, {operation: "RETRY", permission: 0});
+        const data = await userAPI.modifyCollaborationEntry(selectedLedger.id, username, {operation: "RETRY", permission: 0});
         fetchCurrentLedgerCollaborators();
     }
 
