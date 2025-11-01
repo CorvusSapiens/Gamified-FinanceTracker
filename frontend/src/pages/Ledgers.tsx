@@ -15,6 +15,7 @@ import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
 import showAchievementToast from "@/components/achievement/achivementToast";
+import { useCurrentLedger } from "@/service/currentLedgerContext";
 
 interface LedgersContextType {                                                              
     fetchLedgerList: () => Promise<void>;
@@ -30,37 +31,79 @@ interface TransactionsContextType {
     fetchTransactionList: () => Promise<void>;
 }
 
+interface BudgetOverview {
+  spent: number;
+  left: number;
+  monthly: number;
+  daily: number;
+  percentUsed: number;
+  categories: string[];
+  note: string;
+}
+
+interface CategoryBudget {
+  id: number;
+  category: string;
+  budget: number;
+  spent: number;
+}
+
 export const TransactionsContext = createContext<TransactionsContextType | undefined>(undefined);
 
 const Ledgers = () => {
-    // Mock data for Overview component
-    const overviewData = {
-        spent: 2000,
-        left: 1000,
-        monthly: 3000,
-        daily: 100,
-        percentUsed: 67,
-        categories: ["Food", "Delivery", "Gym"],
-        note: "Consider reviewing your upcoming expenses and see where you can save.",
-        onSave: (newMonthly: number, newDaily: number) => {
-        // console.log("Budget updated:", { newMonthly, newDaily });
-        }
-    };
-
-    // Mock data for BudgetCard component
-    const budgetItems = [
-        { categoryName: "Food", budget: 500, spent: 300 },
-        { categoryName: "Delivery", budget: 200, spent: 150 },
-        { categoryName: "Gym", budget: 100, spent: 80 },
-        { categoryName: "Shopping", budget: 300, spent: 250 },
-        { categoryName: "Entertainment", budget: 200, spent: 180 }
-    ];
-
-    const handleBudgetSave = (index: number, newBudget: number) => {
-        // console.log("Category budget updated:", { index, newBudget });
-    };
 
     const [items, setItems] = useState<Transaction[]>([]);
+    const [openNewLedgerDialog, setOpenNewLedgerDialog] = useState(false);
+    const [ledgerList, setLedgerList] = useState<LedgerListItem[]>();
+    const [invitationList, setInvitationList] = useState<LedgersInvitationListItemData[]>();
+    const [invitationBadge, setInvitationBadge] = useState(0);
+    const [overview, setOverview] = useState<BudgetOverview | null>(null);
+    const [categories, setCategories] = useState<CategoryBudget[]>([]);
+    const { currentLedgerId } = useCurrentLedger();
+
+    const fetchLedgerList = async() => {
+        const data = await userAPI.getLedgerList();
+        setLedgerList(data.ledgersList);
+    }
+
+    const fetchInvitationList = async () => {
+        const invitationResponse = await userAPI.getLedgersInvitationList();
+        setInvitationList(invitationResponse.invitations);
+    }
+
+    const fetchBadge = async () => {
+        const unresponsedInvitationsCount = await userAPI.getLedgersInvitationBadge();
+        setInvitationBadge(unresponsedInvitationsCount);
+    }
+
+  const fetchBudgetData = async (ledgerId: number) => {
+    try {
+      const data = await userAPI.getBudget(ledgerId);
+      setOverview({
+        spent: data.totalSpent,
+        monthly: data.monthlyBudget,
+        left: data.monthlyBudget - data.totalSpent,
+        daily: Math.round(data.monthlyBudget / 30),
+        percentUsed: data.monthlyBudget ? Math.round((data.totalSpent / data.monthlyBudget) * 100) : 0,
+        categories: data.categories.map((c) => c.categoryName),
+        note: "Consider reviewing your upcoming expenses and see where you can save.",
+      });
+      setCategories(data.categories);
+    } catch (err) {
+      console.error("Failed to load budget data:", err);
+    }
+  };
+
+
+    const contextValue = {
+        fetchLedgerList,
+        fetchInvitationList,
+        fetchBadge,
+        ledgerList,
+        invitationList,
+        invitationBadge
+    };
+
 
     const fetchTransactionList = async() => {
         const data = await userAPI.getTransactionLog();
@@ -85,38 +128,20 @@ const Ledgers = () => {
         fetchTransactionList();
     }, []);
 
-    const [openNewLedgerDialog, setOpenNewLedgerDialog] = useState(false);
-    const [ledgerList, setLedgerList] = useState<LedgerListItem[]>();
-    const [invitationList, setInvitationList] = useState<LedgersInvitationListItemData[]>();
-    const [invitationBadge, setInvitationBadge] = useState(0);
-
-    const fetchLedgerList = async() => {
-        const data = await userAPI.getLedgerList();
-        setLedgerList(data.ledgersList);
-    }
-
-    const fetchInvitationList = async () => {
-        const invitationResponse = await userAPI.getLedgersInvitationList();
-        setInvitationList(invitationResponse.invitations);
-    }
-
-    const fetchBadge = async () => {
-        const unresponsedInvitationsCount = await userAPI.getLedgersInvitationBadge();
-        setInvitationBadge(unresponsedInvitationsCount);
-    }
-
-    const contextValue = {
-        fetchLedgerList,
-        fetchInvitationList,
-        fetchBadge,
-        ledgerList,
-        invitationList,
-        invitationBadge
-    };
 
     useEffect(()=> {
         fetchLedgerList();
     }, [])
+
+    useEffect(() => {
+    if (!currentLedgerId ) return;
+  }, [currentLedgerId]);
+
+  useEffect(() => {
+    if (currentLedgerId !== null) {
+      fetchBudgetData(currentLedgerId);
+    }
+  }, [currentLedgerId]);
 
     const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
 
@@ -128,8 +153,21 @@ const Ledgers = () => {
 
     const RightNode = (
         <Stack spaceY={4}>
-            <OverviewCard {...overviewData} />
-            <BudgetCard items={budgetItems} onSave={handleBudgetSave} />
+            {overview && (
+                <>
+                    <OverviewCard
+                    spent={overview.spent}
+                    left={overview.left}
+                    monthly={overview.monthly}
+                    daily={overview.daily}
+                    percentUsed={overview.percentUsed}
+                    categories={overview.categories}
+                    note={overview.note}
+                    onSave={() => {}}
+                    />
+                    <BudgetCard items={categories} onSave={() => {}} />
+                </>
+                )}
             <TransactionTable items={items}/>
         </Stack>
     );
