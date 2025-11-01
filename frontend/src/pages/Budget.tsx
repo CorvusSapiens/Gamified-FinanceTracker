@@ -27,16 +27,13 @@ interface BudgetOverview {
 }
 
 interface CategoryBudget {
-  id: number;
-  category: string;
+  categoryId: number;
+  categoryName: string;
   budget: number;
   spent: number;
 }
 
-interface Ledger {
-  id: number;
-  name: string;
-}
+
 
 const Budget = () => {
   const [overview, setOverview] = useState<BudgetOverview | null>(null);
@@ -86,13 +83,6 @@ const Budget = () => {
       localStorage.removeItem("pendingAchievements");
     }
   }, []);
-
-
-    
-  useEffect(() => {
-    // fetchLedgerList();
-    if (!currentLedgerId || ledgerLoading) return;
-  }, [currentLedgerId, ledgerLoading]);
 
   useEffect(() => {
     if (currentLedgerId !== null) {

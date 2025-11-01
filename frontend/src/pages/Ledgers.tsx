@@ -40,68 +40,37 @@ interface TransactionsContextType {
     fetchTransactionList: () => Promise<void>;
 }
 
+interface BudgetOverview {
+    spent: number;
+    left: number;
+    monthly: number;
+    daily: number;
+    percentUsed: number;
+    categories: string[];
+    note: string;
+}
+
+interface CategoryBudget {
+    categoryId: number;
+    categoryName: string;
+    budget: number;
+    spent: number;
+}
+
 export const TransactionsContext = createContext<TransactionsContextType | undefined>(undefined);
 
 const Ledgers = () => {
-    // Mock data for Overview component
-    const overviewData = {
-        spent: 2000,
-        left: 1000,
-        monthly: 3000,
-        daily: 100,
-        percentUsed: 67,
-        categories: ["Food", "Delivery", "Gym"],
-        note: "Consider reviewing your upcoming expenses and see where you can save.",
-        onSave: (newMonthly: number, newDaily: number) => {
-            // console.log("Budget updated:", { newMonthly, newDaily });
-        }
-    };
-
-    // Mock data for BudgetCard component
-    const budgetItems = [
-        { categoryName: "Food", budget: 500, spent: 300 },
-        { categoryName: "Delivery", budget: 200, spent: 150 },
-        { categoryName: "Gym", budget: 100, spent: 80 },
-        { categoryName: "Shopping", budget: 300, spent: 250 },
-        { categoryName: "Entertainment", budget: 200, spent: 180 }
-    ];
-
-    const handleBudgetSave = (index: number, newBudget: number) => {
-        // console.log("Category budget updated:", { index, newBudget });
-    };
 
     const [selectedLedger, setSelectedLedger] = useState<LedgerListItem>();
-    const [items, setItems] = useState<Transaction[]>([]);
-
-    const fetchTransactionList = async () => {
-        const data = await userAPI.getTransactionLog();
-        setItems(toUiTransactions(data));
-    }
-
-    useEffect(() => {
-        const storedAchievements = localStorage.getItem("pendingAchievements");
-        if (storedAchievements) {
-            const achievements = JSON.parse(storedAchievements);
-            achievements.forEach((achievement: any, index: number) => {
-                setTimeout(() => {
-                    showAchievementToast(achievement);
-                }, index * 1000);
-            });
-            localStorage.removeItem("pendingAchievements");
-        }
-    }, []);
-
-
-    useEffect(() => {
-        fetchTransactionList();
-    }, []);
-
+    const [transactionLogItems, setTransactionLogItems] = useState<Transaction[]>([]);
     const [openNewLedgerDialog, setOpenNewLedgerDialog] = useState(false);
     const [openInviteUserDialog, setOpenInviteUserDialog] = useState(false);
     const [ledgerList, setLedgerList] = useState<LedgerListItem[]>();
     const [invitationList, setInvitationList] = useState<LedgersInvitationListItemData[]>();
     const [invitationBadge, setInvitationBadge] = useState(0);
     const [currentLedgerCollaborators, setCollaborators] = useState<LedgerCollaborator[]>();
+    const [overview, setOverview] = useState<BudgetOverview | null>(null);
+    const [categories, setCategories] = useState<CategoryBudget[]>([]);
 
     const fetchLedgerList = async () => {
         const data = await userAPI.getLedgerList();
@@ -123,7 +92,25 @@ const Ledgers = () => {
         const data: LedgerCollaborator[] = await userAPI.fetchLedgerCollaboratorDetails(selectedLedger.id);
         setCollaborators(data);
     }
-    
+
+    const fetchBudgetData = async (ledgerId: number) => {
+        try {
+            const data = await userAPI.getBudget(ledgerId);
+            setOverview({
+                spent: data.totalSpent,
+                monthly: data.monthlyBudget,
+                left: data.monthlyBudget - data.totalSpent,
+                daily: Math.round(data.monthlyBudget / 30),
+                percentUsed: data.monthlyBudget ? Math.round((data.totalSpent / data.monthlyBudget) * 100) : 0,
+                categories: data.categories.map((c) => c.categoryName),
+                note: "Consider reviewing your upcoming expenses and see where you can save.",
+            });
+            setCategories(data.categories);
+        } catch (err) {
+            console.error("Failed to load budget data:", err);
+        }
+    };
+
 
     const contextValue = {
         fetchLedgerList,
@@ -140,9 +127,64 @@ const Ledgers = () => {
         currentLedgerCollaborators
     };
 
+
+    const fetchTransactionList = async () => {
+        if(!selectedLedger) return;
+        const data = await userAPI.getTransactionLog(undefined, undefined, undefined, selectedLedger.id!);
+        setTransactionLogItems(toUiTransactions(data));
+    }
+
+    const handleSaveOverview = async (newMonthly: number) => {
+        if (!selectedLedger) return;
+        try {
+            await userAPI.updateBudget(selectedLedger.id!, newMonthly);
+            fetchBudgetData(selectedLedger.id!);
+        } catch (err) {
+            console.error("Failed to update budget:", err);
+        }
+    };
+
+    const handleSaveCategory = async (categoryId: number, newBudget: number) => {
+        if (!selectedLedger) return;
+        try {
+            await userAPI.updateCategoryBudget(selectedLedger.id!, categoryId, newBudget);
+            fetchBudgetData(selectedLedger.id!);
+        } catch (err) {
+            console.error("Failed to update category budget:", err);
+        }
+    };
+    useEffect(() => {
+        const storedAchievements = localStorage.getItem("pendingAchievements");
+        if (storedAchievements) {
+            const achievements = JSON.parse(storedAchievements);
+            achievements.forEach((achievement: any, index: number) => {
+                setTimeout(() => {
+                    showAchievementToast(achievement);
+                }, index * 1000);
+            });
+            localStorage.removeItem("pendingAchievements");
+        }
+    }, []);
+
+
+    useEffect(() => {
+        fetchTransactionList();
+    }, [selectedLedger]);
+
+
     useEffect(() => {
         fetchLedgerList();
     }, [])
+
+    useEffect(() => {
+        if (!selectedLedger) return;
+    }, [selectedLedger]);
+
+    useEffect(() => {
+        if (selectedLedger) {
+            fetchBudgetData(selectedLedger.id!);
+        }
+    }, [selectedLedger]);
 
     const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
 
@@ -156,10 +198,23 @@ const Ledgers = () => {
         <>
             {selectedLedger ? (
                 <Stack id="LedgersRightContent" spaceY={4}>
-                    <OverviewCard {...overviewData} />
                     {selectedLedger.isCollaborated && <LedgersCollaborators />}
-                    <BudgetCard items={budgetItems} onSave={handleBudgetSave} />
-                    <TransactionTable items={items} />
+                    {overview && (
+                        <>
+                            <OverviewCard
+                                spent={overview.spent}
+                                left={overview.left}
+                                monthly={overview.monthly}
+                                daily={overview.daily}
+                                percentUsed={overview.percentUsed}
+                                categories={overview.categories}
+                                note={overview.note}
+                                onSave={handleSaveOverview}
+                            />
+                            <BudgetCard items={categories} onSave={handleSaveCategory} />
+                        </>
+                    )}
+                    <TransactionTable items={transactionLogItems} />
                 </Stack>
             ) : (
                 <Flex id="EmptyState" flexDirection={"column"} justifyContent={"center"} placeItems={"center"} h={"full"}>
@@ -188,7 +243,7 @@ const Ledgers = () => {
     return (
         <LedgersContext.Provider value={contextValue}>
             <CreateLedgerDialog isOpen={openNewLedgerDialog} setIsOpen={setOpenNewLedgerDialog} />
-            {selectedLedger && <InviteCollaboratorDialog isOpen={openInviteUserDialog} setIsOpen={setOpenInviteUserDialog} ledgerId={selectedLedger.id!}/>}
+            {selectedLedger && <InviteCollaboratorDialog isOpen={openInviteUserDialog} setIsOpen={setOpenInviteUserDialog} ledgerId={selectedLedger.id!} />}
             <TransactionsContext.Provider value={{ fetchTransactionList }}>
                 {headerHost && createPortal(headerNode, headerHost)}
                 {middleHost && createPortal(MiddleNode, middleHost)}
