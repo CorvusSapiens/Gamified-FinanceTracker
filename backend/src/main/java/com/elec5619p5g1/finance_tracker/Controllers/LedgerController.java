@@ -8,22 +8,23 @@ import com.elec5619p5g1.finance_tracker.Entity.UserLedgerPermission;
 import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerInvitationStatus;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerType;
-import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import com.elec5619p5g1.finance_tracker.Exceptions.InvalidInvitedUserException;
+import com.elec5619p5g1.finance_tracker.Exceptions.UserPermissionDenied;
 import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
 import com.elec5619p5g1.finance_tracker.Services.LedgerService;
 import com.elec5619p5g1.finance_tracker.Services.UserService;
 import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @RestController
@@ -147,7 +148,7 @@ public class LedgerController {
                         false,
                         userService.getUserName(userId),
                         ledger.getLedgerType() == LedgerType.COLLAB,
-                        userService.getUsernames(ledgerService.getCollaboratedUsers(ledger.getId())),
+                        userService.getUsernames(ledgerService.getActiveCollaboratedUsers(ledger.getId())),
                         ledger.isActive()
                 );
             }
@@ -257,6 +258,81 @@ public class LedgerController {
             return ResponseEntity.badRequest().build();
         } catch (Exception e) {
             log.error("Unexpected error when responding to invitation {}", invitationId, e);
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @GetMapping("/{ledgerId}/collaborators")
+    public ResponseEntity<List<LedgersCollaboratorsItem>> getLedgerCollaborators(@PathVariable("ledgerId") long ledgerId) {
+        long userId = SecurityUtils.getCurrentUserId();
+        try {
+            List<LedgersCollaboratorsItem> collaborators = ledgerService.getAllCollaborators(userId, ledgerId);
+            return ResponseEntity.ok(collaborators);
+        } catch (NoSuchElementException e) {
+            log.error("Unable to get collaborators list for ledgerId {}, there is no such ledger - ", ledgerId, e);
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
+            log.error("Unexpected error when getting collaborators for ledger {}, {}: {}", ledgerId, e, e.getStackTrace());
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @GetMapping("/{ledgerId}/collaborators/{email}")
+    public ResponseEntity<String> getLedgerCollaborators(@PathVariable("ledgerId") long ledgerId, @PathVariable("email") String email) {
+        long userId = SecurityUtils.getCurrentUserId();
+        try {
+            String confirmedEmail = ledgerService.checkEmailToInviteForLedgerAvailable(email, ledgerId, userId);
+            return ResponseEntity.ok(confirmedEmail);
+        } catch (InvalidInvitedUserException e) {
+            return ResponseEntity.badRequest().body("Invalid Invitation Email");
+        } catch (NoSuchElementException e) {
+            log.error("Unable to invite collaborators list for ledgerId {}, there is no such ledger - ", ledgerId, e);
+            return ResponseEntity.badRequest().body("Ledger not found");
+        } catch (UserPermissionDenied e) {
+            log.debug("UserPermissionDenied for ledgerId {} - email {} - operator {}", ledgerId, email, userId, e);
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        } catch (Exception e) {
+            log.error("Unexpected error when checking collaborator {} availability for ledger {}, {}: {}", email, ledgerId, e, e.getStackTrace());
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @PostMapping("/{ledgerId}/collaborators")
+    public ResponseEntity<Boolean> inviteCollaborators(@PathVariable("ledgerId") long ledgerId, @RequestBody List<String> inviteUsers) {
+        long userId = SecurityUtils.getCurrentUserId();
+        try {
+            boolean result = ledgerService.inviteUsersForExistingLedger(userId, ledgerId, inviteUsers);
+            return ResponseEntity.ok(result);
+        } catch (UserPermissionDenied e) {
+            log.error("User {} invite collaborators for ledger {} failed, permission denied", userId, ledgerId, e);
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        } catch (InvalidInvitedUserException|NoSuchElementException e) {
+            log.error("User {} invite collaborators for ledger {} failed", userId, ledgerId, e);
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
+            log.error("Unexpected error when inviting collaborator {} for ledger {}, {}: {}", inviteUsers, ledgerId, e, e.getStackTrace());
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    @PostMapping("/{ledgerId}/collaborators/{username}")
+    public ResponseEntity<?> updateInvitation(@PathVariable("ledgerId") long ledgerId, @PathVariable("username") String username, @RequestBody LedgerCollaboratorInvitationUpdateRequest request) {
+        long userId = SecurityUtils.getCurrentUserId();
+        try {
+            if (request.getOperation().equals("REVOKE") || request.getOperation() == "RETRY") {
+                LedgersCollaboratorsItem item = ledgerService.updateLedgerCollaboratorInvitation(ledgerId, userId, username, request.getOperation());
+                return ResponseEntity.ok(item);
+            } else if (request.getOperation().equals("SET")) {
+                LedgersCollaboratorsItem item = ledgerService.alterLedgerCollaborationPermission(ledgerId, userId, username, request.getPermission());
+                return ResponseEntity.ok(item);
+            }
+            return ResponseEntity.badRequest().build();
+        } catch (InvalidInvitedUserException|NoSuchElementException e) {
+            return ResponseEntity.badRequest().body("Invalid Collaboration Entry");
+        } catch (UserPermissionDenied e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        } catch (Exception e) {
+            log.error("Unexpected error when modifying collaboration entry for username {} for ledger {}, {}: {}", username, ledgerId, e, e.getStackTrace());
             return ResponseEntity.internalServerError().build();
         }
     }

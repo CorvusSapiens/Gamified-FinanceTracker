@@ -34,6 +34,7 @@ public class User {
 
     private String firstName;
     private String lastName;
+    private String avatarUrl;
     private LocalDate dateOfBirth;
     private Role role = Role.USER;
     private long tokenBalance = 0;
