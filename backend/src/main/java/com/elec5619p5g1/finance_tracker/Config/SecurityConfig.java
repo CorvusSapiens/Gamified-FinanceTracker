@@ -45,7 +45,7 @@ public class SecurityConfig {
     @Value("${file.visit.path:/resources/}")
     String VISIT_PATH;
 
-    @Value("${CORS_DOMAINS:http://localhost:5173}")
+    @Value("${CORS_DOMAINS_URL:http://localhost:5173}")
     String cors_domains;
 
     @Bean

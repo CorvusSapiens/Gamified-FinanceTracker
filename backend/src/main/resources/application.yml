@@ -47,4 +47,4 @@ file:
   visit:
     path: ${FILE_VISIT_PATH:/resources/}
 
-CORS_DOMAINS: ${CORS_DOMAINS}
+CORS_DOMAINS_URL: ${CORS_DOMAINS:http://localhost:5173}
