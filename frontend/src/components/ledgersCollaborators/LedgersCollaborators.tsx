@@ -66,7 +66,7 @@ const LedgersCollaborators = ({ mockdata }: { mockdata?: LedgerCollaborator[] })
 
     useEffect(() => {
         if (!mockdata) fetchCurrentLedgerCollaborators();
-    }, [currentLedgerCollaborators])
+    }, [])
 
     useEffect(() => {
         if (!mockdata && currentLedgerCollaborators) {

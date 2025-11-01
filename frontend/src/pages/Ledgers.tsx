@@ -96,6 +96,7 @@ const Ledgers = () => {
     const fetchBudgetData = async (ledgerId: number) => {
         try {
             const data = await userAPI.getBudget(ledgerId);
+            // console.log(data.monthlyBudget ? Math.round((data.totalSpent / data.monthlyBudget) * 100) : 0);
             setOverview({
                 spent: data.totalSpent,
                 monthly: data.monthlyBudget,
@@ -105,6 +106,7 @@ const Ledgers = () => {
                 categories: data.categories.map((c) => c.categoryName),
                 note: "Consider reviewing your upcoming expenses and see where you can save.",
             });
+            console.log(selectedLedger?.title, data);
             setCategories(data.categories);
         } catch (err) {
             console.error("Failed to load budget data:", err);
@@ -138,7 +140,7 @@ const Ledgers = () => {
         if (!selectedLedger) return;
         try {
             await userAPI.updateBudget(selectedLedger.id!, newMonthly);
-            fetchBudgetData(selectedLedger.id!);
+            await fetchBudgetData(selectedLedger.id!);
         } catch (err) {
             console.error("Failed to update budget:", err);
         }
@@ -148,7 +150,7 @@ const Ledgers = () => {
         if (!selectedLedger) return;
         try {
             await userAPI.updateCategoryBudget(selectedLedger.id!, categoryId, newBudget);
-            fetchBudgetData(selectedLedger.id!);
+            await fetchBudgetData(selectedLedger.id!);
         } catch (err) {
             console.error("Failed to update category budget:", err);
         }
@@ -178,12 +180,7 @@ const Ledgers = () => {
 
     useEffect(() => {
         if (!selectedLedger) return;
-    }, [selectedLedger]);
-
-    useEffect(() => {
-        if (selectedLedger) {
-            fetchBudgetData(selectedLedger.id!);
-        }
+        fetchBudgetData(selectedLedger.id!);
     }, [selectedLedger]);
 
     const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
@@ -201,7 +198,7 @@ const Ledgers = () => {
                     {selectedLedger.isCollaborated && <LedgersCollaborators />}
                     {overview && (
                         <>
-                            <OverviewCard
+                            <OverviewCard key={selectedLedger.id}
                                 spent={overview.spent}
                                 left={overview.left}
                                 monthly={overview.monthly}

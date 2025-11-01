@@ -2,7 +2,7 @@
 
 import { PieChart, Pie, Cell } from "recharts";
 import { Flex, Box, Heading, Text, Input, Button, Stack } from "@chakra-ui/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BiPencil } from "react-icons/bi";
 import { Popover, Portal } from "@chakra-ui/react";
 
@@ -31,6 +31,18 @@ export default function OverviewCard({
 }: OverviewCardProps) {
   const [open, setOpen] = useState(false);
   const [tempMonthly, setTempMonthly] = useState(monthly);
+  // const [spentValue, setSpentValue] = useState(0);
+  // const [leftValue, setLeftValue] = useState(0);
+  // const [valueData, setValueData] = useState([{name: "spent", value:0}, {name: "left", value: 0}]);
+
+  // useEffect(()=>{
+  //   setValueData([{name: "spent", value: spent}, {name: "left", value: left}]);
+  // }, [spent, left])
+
+  const valueData = [
+    { name: "spent", value: spent },
+    { name: "left", value: left }
+  ];
 
   const handleSave = () => {
     onSave(tempMonthly);
@@ -48,10 +60,7 @@ export default function OverviewCard({
         <Box position="relative" w="300px" h="200px">
           <PieChart width={300} height={200}>
             <Pie
-              data={[
-                { name: "spent", value: spent },
-                { name: "left", value: left },
-              ]}
+              data={valueData}
               dataKey="value"
               startAngle={210}
               endAngle={-30}

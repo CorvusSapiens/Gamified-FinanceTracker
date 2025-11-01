@@ -29,7 +29,7 @@ const LedgerList = ({data}:{data?:LedgerListItem[]}) => {
         <Stack pb={6}>
             {
                 ledgerList?.map((item) => (
-                    <LedgersCard data={item} key={item.id} isSelected={selectedLedger == item.id} onClick={()=>setSelectedLedger(item)}/>
+                    <LedgersCard data={item} key={item.id} isSelected={selectedLedger?.id === item.id} onClick={()=>setSelectedLedger(item)}/>
                 ))
             }
         </Stack>

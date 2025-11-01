@@ -23,8 +23,6 @@ public class BudgetController {
     private final BudgetService budgetService;
     private final LedgerService ledgerService;
 
-
-
     @GetMapping("/{ledgerId}")
     public BudgetResponseDTO getBudget(@PathVariable Long ledgerId) {
         return budgetService.getBudget(ledgerId);
