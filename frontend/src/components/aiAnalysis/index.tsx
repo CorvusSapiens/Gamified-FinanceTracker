@@ -16,6 +16,7 @@ import { userAPI } from "@/service/api";
 import { formatLocalDate } from "@/components/transactionLog/transactionLog";
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import catIcon from "@/assets/sidebar/cat.svg";
+import { API_CONFIG } from "@/config/api";
 
 type AIAnalysisCardProps = {
   color?: "white" | "grey";
@@ -60,7 +61,7 @@ const AIAnalysisCard = ({
       setError(null);
       
       // Call the Python AI analysis API
-      const response = await fetch(`http://localhost:8000/api/v1/analyze/consumption?user_id=1&start_date=${finalStartDate}&end_date=${finalEndDate}`);
+      const response = await fetch(`${API_CONFIG.MODEL_BASE_URL}/api/v1/analyze/consumption?user_id=1&start_date=${finalStartDate}&end_date=${finalEndDate}`);
       
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);

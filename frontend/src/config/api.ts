@@ -1,6 +1,7 @@
 export const API_CONFIG = {
   BASE_URL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
   BASE_PATH: import.meta.env.VITE_API_BASE_PATH || '/api',
+  MODEL_BASE_URL: import.meta.env.VITE_MODEL_URL || 'http://localhost:8000',
   TIMEOUT: 10000,
   
   get FULL_URL() {

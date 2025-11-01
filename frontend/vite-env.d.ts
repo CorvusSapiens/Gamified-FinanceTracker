@@ -6,6 +6,7 @@ interface ImportMetaEnv {
   readonly VITE_APP_TITLE: string
   readonly VITE_APP_VERSION: string
   readonly VITE_DEBUG: string
+  readonly VITE_MODEL_URL: string
 }
 
 interface ImportMeta {

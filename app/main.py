@@ -5,16 +5,18 @@ import uvicorn
 from typing import List
 from datetime import date
 from decimal import Decimal
+import os
 
 from models import Transaction, Category, ConsumptionAnalysisResult
 from ai import generate_consumption_insight
 
 app = FastAPI(title="Finance Tracker AI Analysis")
+cors_urls = os.getenv("CORS_DOMAINS", "http://localhost:5173")
 
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],  # Frontend URLs
+    allow_origins=cors_urls.split(","),  # Frontend URLs
     allow_credentials=True,
     allow_methods=["*"],  # Allow all methods
     allow_headers=["*"],  # Allow all headers
@@ -73,6 +75,10 @@ def analyze_user_consumption(
         }
     }
 
+@app.get("/health")
+def health_check():
+    """Health check endpoint for Docker"""
+    return {"status": "healthy"}
 
 # ---------------------------
 # Start server
