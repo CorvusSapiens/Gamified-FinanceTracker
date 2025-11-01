@@ -412,7 +412,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                                     </Menu.Root>
                                 </Flex>
                             )}
-                            <div ref={rightHostCB} className="overflow-scroll hide-scrollbar"/>
+                            <div ref={rightHostCB} className="overflow-scroll hide-scrollbar h-full"/>
                         </Box>
                     )}
                 {/* </Flex> */}
