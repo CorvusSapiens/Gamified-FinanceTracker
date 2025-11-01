@@ -51,7 +51,7 @@ function BudgetItem({
 }) {
   const [tempBudget, setTempBudget] = useState(item.budget);
 
-  const ratio = item.spent / item.budget;
+  const ratio = item.budget > 0 ? item.spent / item.budget : 0;
   const percent = Math.min(ratio * 100, 100);
   const barColor = getBarColor(ratio);
 

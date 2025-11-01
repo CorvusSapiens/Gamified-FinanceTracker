@@ -42,8 +42,8 @@ interface BudgetOverview {
 }
 
 interface CategoryBudget {
-    id: number;
-    category: string;
+    categoryId: number;
+    categoryName: string;
     budget: number;
     spent: number;
 }
