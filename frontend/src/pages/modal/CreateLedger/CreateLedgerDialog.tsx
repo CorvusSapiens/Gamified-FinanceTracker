@@ -55,7 +55,7 @@ const CreateLedgerDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen: 
                                 <Dialog.ActionTrigger asChild>
                                     <Button>Cancel</Button>
                                 </Dialog.ActionTrigger>
-                                <Button type={"submit"} form='new-ledger'>Record</Button>
+                                <Button type={"submit"} form='new-ledger'>Create</Button>
                             </Dialog.Footer>
                         </Dialog.Content>
                     </Dialog.Positioner>
