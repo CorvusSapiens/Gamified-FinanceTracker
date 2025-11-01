@@ -75,6 +75,21 @@ export const userAPI = {
     return response.data;
   },
 
+  existingLedgerCheckInvitingUserAvailability: async (email: string, ledgerId: number) => {
+    const response = await apiClient.get(`/ledger/${ledgerId}/collaborators/${email}`);
+    return response.data;
+  },
+
+  inviteUserForExistingLedger: async(ledgerId: number, inviteUsers: String[]) => {
+    const response = await apiClient.post(`/ledger/${ledgerId}/collaborators`, inviteUsers);
+    return response.data;
+  },
+
+  modifyCollaborationEntry: async(ledgerId:number, username: String, credentials:{operation: string, permission?: number}) => {
+    const response = await apiClient.post(`/ledger/${ledgerId}/collaborators/${username}`, credentials);
+    return response.data;
+  },
+
   createLedger: async (credentials: { name: String, type: String, budget: String, currency: String, invitedUsers: String[] }) => {
     const response = await apiClient.post('/ledger/create', credentials);
     return response.data;
@@ -97,6 +112,12 @@ export const userAPI = {
         isAccept: isAccept
       }
     });
+    return response.data;
+  },
+
+  fetchLedgerCollaboratorDetails: async(ledgerId?: number) => {
+    if(!ledgerId) return;
+    const response = await apiClient.get(`/ledger/${ledgerId}/collaborators`);
     return response.data;
   },
 
@@ -246,6 +267,12 @@ export const userAPI = {
     const response = await apiClient.get('/settings/theme/selectedTheme');
     return response.data;
   },
+
+  // User Info
+  getSelfAvatar: async () => {
+    const response = await apiClient.get('/user/avatar');
+    return response.data;
+  }, 
 };
 
 export const opsAPI = {
