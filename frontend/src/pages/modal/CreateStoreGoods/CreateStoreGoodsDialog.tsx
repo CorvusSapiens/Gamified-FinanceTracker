@@ -18,18 +18,24 @@ const CreateStoreGoodsDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOp
                 description: data.description,
                 price: data.price
             })], {type: 'application/json'}));
-            const response = await opsAPI.uploadGoods(formData);
+            await opsAPI.uploadGoods(formData);
             setIsOpen(false);
-            fetchGoodsList();
-        } catch (error) {
-            const errorResponseData = error.response.data;
-            methods.setError(errorResponseData.field, {message: errorResponseData.message});
+            // Refresh the admin goods list after creating
+            await fetchGoodsList();
+            // Trigger event to refresh user-facing store as well
+            console.log("Dispatching storeRefresh event after creating goods");
+            window.dispatchEvent(new Event('storeRefresh'));
+        } catch (error: any) {
+            const errorResponseData = error.response?.data;
+            if (errorResponseData) {
+                methods.setError(errorResponseData.field, {message: errorResponseData.message});
+            }
             console.error(error);
         }
     }
 
-    const handleErrors = (errors:any) => {
-
+    const handleErrors = () => {
+        // Handle form validation errors if needed
     }
 
     return (

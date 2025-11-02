@@ -1,8 +1,8 @@
-import { Grid, Flex, Box, Text, VStack } from "@chakra-ui/react";
+import { Grid, Flex, Box } from "@chakra-ui/react";
 import Token from "./Token";
 import Goods from "./Goods";
 import type { GoodsDetail } from "./Goods";
-import { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useState, useCallback } from "react";
 import { userAPI } from "@/service/api";
 
 interface StoreContextType {
@@ -28,30 +28,38 @@ const Store = ({imgHeight = 964, imgWidth = 457}: StoreProps) => {
     const [storeInfo, setStoreInfo] = useState<{ tokenBalance: number, storeGoods: GoodsDetail[] }>();
     const [token, setToken] = useState(0);
 
-    const fetchGoodsList = async () => {
-        const data = await userAPI.getAllGoods();
-        // Filter out purchased goods - only show unpurchased goods in the store
-        const unpurchasedGoods = data.storeGoods.filter((good: GoodsDetail & { purchased?: boolean }) => !good.purchased);
-        setStoreInfo({
-            ...data,
-            storeGoods: unpurchasedGoods
-        });
-        setToken(data.tokenBalance ?? 0);
-    }
+    const fetchGoodsList = useCallback(async () => {
+        try {
+            const data = await userAPI.getAllGoods();
+            // Filter out purchased goods - only show unpurchased goods in the store
+            const unpurchasedGoods = data.storeGoods.filter((good: GoodsDetail & { purchased?: boolean }) => !good.purchased);
+            setStoreInfo({
+                ...data,
+                storeGoods: unpurchasedGoods
+            });
+            setToken(data.tokenBalance ?? 0);
+        } catch (error) {
+            console.error("Error fetching goods list:", error);
+        }
+    }, []);
 
     useEffect(() => {
         fetchGoodsList();
-        
-        // Listen for purchase events to refresh the store list
+    }, [fetchGoodsList]);
+
+    useEffect(() => {
+        // Listen for store refresh events
         const handleStoreRefresh = () => {
+            console.log("Store refresh event received");
             fetchGoodsList();
         };
+        
         window.addEventListener('storeRefresh', handleStoreRefresh);
         
         return () => {
             window.removeEventListener('storeRefresh', handleStoreRefresh);
         };
-    }, [])
+    }, [fetchGoodsList])
 
     const contextValue = {
         token,
@@ -84,7 +92,7 @@ const Store = ({imgHeight = 964, imgWidth = 457}: StoreProps) => {
                         }}>
                             {
                                 storeInfo &&
-                                storeInfo?.storeGoods.map((item, index) => (
+                                storeInfo?.storeGoods.map((item) => (
                                     <Goods detail={item} key={item.id} />
                                 ))
                             }

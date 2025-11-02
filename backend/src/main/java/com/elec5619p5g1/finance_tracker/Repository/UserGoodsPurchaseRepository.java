@@ -12,6 +12,8 @@ public interface UserGoodsPurchaseRepository extends CrudRepository<UserGoodsPur
     public List<UserGoodsPurchase> findByUserId(Long userId);
 
     public Optional<UserGoodsPurchase> findByGoodsIdAndUserId(Long goodsId, Long userId);
+    
+    public List<UserGoodsPurchase> findByGoodsId(Long goodsId);
 
     // 查询用户拥有的主题
     @Query("""

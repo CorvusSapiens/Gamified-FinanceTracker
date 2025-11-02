@@ -332,7 +332,35 @@ const Settings = () => {
         navigate('/login');
     };
 
-    const MiddleNode = (
+    // Check if user is ADMIN
+    const isAdmin = localStorage.getItem('role') === 'ADMIN';
+
+    const MiddleNode = isAdmin ? (
+        // Admin settings: Only Sign Out
+        <Box p={6}>
+            <Card.Root borderRadius="2xl">
+                <Card.Header>
+                    <Card.Title>Settings</Card.Title>
+                    <Card.Description>Account actions</Card.Description>
+                </Card.Header>
+                <Card.Body>
+                    <Stack spaceY={4}>
+                        <Text fontSize="sm" color="gray.600">
+                            Sign out of your account
+                        </Text>
+                        <Button 
+                            onClick={signout}
+                            colorPalette="red"
+                            variant="outline"
+                        >
+                            Sign Out
+                        </Button>
+                    </Stack>
+                </Card.Body>
+            </Card.Root>
+        </Box>
+    ) : (
+        // Regular user settings: Full tabs
         <Box p={6}>
             <Tabs.Root defaultValue="profile" variant="enclosed">
                 <Tabs.List bg="white" p={1}>
