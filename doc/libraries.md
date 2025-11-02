@@ -74,6 +74,13 @@
 - lombok (provided)
 
 ### Test Dependencies
+- junit-jupiter: 5.10.0
+- mockito-core: 5.7.0
+- spring-boot-starter-test
+- spring-security-test
+
+### Test Tools
+- jacoco-maven-plugin: 0.8.11 (code coverage)
 
 ## 3. AI Service
 
