@@ -4,6 +4,7 @@ import { useContext, useState } from 'react';
 import CreateLedgerForm from './CreateLedger';
 import { userAPI } from '@/service/api';
 import { LedgersContext } from '@/pages/Ledgers';
+import { eventBus } from '@/utils/eventBus';
 
 const CreateLedgerDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen: React.Dispatch<React.SetStateAction<boolean>>}) => {
     const methods = useForm({mode: "all"});
@@ -22,6 +23,7 @@ const CreateLedgerDialog = ({isOpen, setIsOpen} : {isOpen : boolean, setIsOpen: 
             const response = await userAPI.createLedger(requestBody);
             setIsOpen(false);
             fetchLedgerList();
+            eventBus.emit('ledger:created', response);
         } catch (error) {
             const errorResponse = error.response.data;
             

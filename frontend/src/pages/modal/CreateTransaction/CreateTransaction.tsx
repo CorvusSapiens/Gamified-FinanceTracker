@@ -296,6 +296,22 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
                         <Field.HelperText>Enter the name of transaction here. </Field.HelperText>
                     </Field.Root>
 
+                    {/* Amount */}
+                    <Flex gap={2}>
+                        <Field.Root required invalid={!!errors.amount || !!errors.currency}>
+                            <Field.Label>
+                                Amount
+                                <Field.RequiredIndicator />
+                            </Field.Label>
+                            <Input {...register('amount', { required: 'Valid amount required' })} placeholder="100" />
+                            <Field.ErrorText>{`${errors.amount?.message ?? 'Valid amount and currency of transaction is required. '}`}</Field.ErrorText>
+                            <Field.HelperText>Enter the amount and currency of transaction here. </Field.HelperText>
+                        </Field.Root>
+                        <Field.Root w={"100px"} mt={"26px"} invalid={!!errors.amount || !!errors.currency}>
+                            <Controller name='currency' control={control} rules={{ required: 'Please select a type of currency' }} defaultValue={defaultCurrency} render={({ field }) => (<CurrencySelection currency={field} currencyOptions={currencyOptions} />)} />
+                        </Field.Root>
+                    </Flex>
+
                     {/* Ledger */}
                     <Field.Root required invalid={!!errors.ledger}>
                         <Field.Label>
@@ -325,22 +341,6 @@ const CreateTransactionForm = ({ MockData, onDataReady }: { MockData?: any, onDa
                         <Field.ErrorText>{`${errors.account?.message ?? 'Valid selection of account is required. '}`}</Field.ErrorText>
                         <Field.HelperText>Select an account for transaction here. </Field.HelperText>
                     </Field.Root>
-
-                    {/* Amount */}
-                    <Flex gap={2}>
-                        <Field.Root required invalid={!!errors.amount || !!errors.currency}>
-                            <Field.Label>
-                                Amount
-                                <Field.RequiredIndicator />
-                            </Field.Label>
-                            <Input {...register('amount', { required: 'Valid amount required' })} placeholder="100" />
-                            <Field.ErrorText>{`${errors.amount?.message ?? 'Valid amount and currency of transaction is required. '}`}</Field.ErrorText>
-                            <Field.HelperText>Enter the amount and currency of transaction here. </Field.HelperText>
-                        </Field.Root>
-                        <Field.Root w={"100px"} mt={"26px"} invalid={!!errors.amount || !!errors.currency}>
-                            <Controller name='currency' control={control} rules={{ required: 'Please select a type of currency' }} defaultValue={defaultCurrency} render={({ field }) => (<CurrencySelection currency={field} currencyOptions={currencyOptions} />)} />
-                        </Field.Root>
-                    </Flex>
 
                     {/* Category */}
                     <Field.Root required invalid={!!errors.category}>
