@@ -39,6 +39,10 @@ def generate_consumption_insight(transactions: List[Transaction], categories: Li
     Generate consumption insight directly from transactions and categories
     Main function for frontend usage (simple version)
     """
+    # Check if there are any transactions
+    if not transactions or len(transactions) == 0:
+        return "You don't have any transactions yet. Start your first record!"
+    
     # Step 1: Simple consumption data analysis
     analysis = _analyze_consumption_simple(transactions, categories)
 
@@ -167,26 +171,12 @@ def _convert_to_simple_format(analysis: ConsumptionAnalysisResult) -> dict:
 
 
 # ---------------------------
-# Example usage (for testing)
+# Example usage (for testing with real database)
 # ---------------------------
 if __name__ == "__main__":
-    from decimal import Decimal
-    from models import CategorySpendSummary, TransactionAnomaly, ConsumptionAnalysisResult
-
-    mock_analysis = ConsumptionAnalysisResult(
-        total_spent=Decimal("1250.00"),
-        category_summary=[
-            CategorySpendSummary(category_id=1, category_name="Food", total_spent=Decimal("500.00"), spend_ratio=0.4),
-            CategorySpendSummary(category_id=2, category_name="Entertainment", total_spent=Decimal("250.00"),
-                                 spend_ratio=0.2),
-            CategorySpendSummary(category_id=3, category_name="Shopping", total_spent=Decimal("500.00"),
-                                 spend_ratio=0.4),
-        ],
-        anomalies=[
-            TransactionAnomaly(transaction_id=101, reason="High spending: 1200")
-        ],
-        insights=["Highest spending category is Shopping."]
-    )
-
-    insights = generate_ai_insights(mock_analysis)
-    print("AI Insights:\n", insights)
+    """
+    Note: This module is designed to be used through the API endpoint.
+    For testing, use the API endpoint with real database queries.
+    Example: GET /api/v1/analyze/consumption?user_id=1&start_date=2024-01-01&end_date=2024-01-31
+    """
+    print("AI Insight module loaded. Use the API endpoint for testing.")

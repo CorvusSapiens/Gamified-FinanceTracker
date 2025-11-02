@@ -66,44 +66,5 @@ def generate_historical_ai_insight_for_frontend(
         return f"Error generating historical AI insight: {str(e)}"
 
 
-# Convenience functions for quick testing
-def quick_test():
-    """Quick test function"""
-    from datetime import date
-    from decimal import Decimal
-    from models import TransactionType
-    
-    # Create test data
-    categories = [
-        Category(id=1, name="Food", transaction_type=TransactionType.EXPENSE),
-        Category(id=2, name="Entertainment", transaction_type=TransactionType.EXPENSE),
-    ]
-    
-    transactions = [
-        Transaction(
-            name="Lunch",
-            type=TransactionType.EXPENSE,
-            amount=Decimal("25.00"),
-            transaction_date=date.today(),
-            category_id=1,
-            ledger_id=1
-        ),
-        Transaction(
-            name="Movie",
-            type=TransactionType.EXPENSE,
-            amount=Decimal("50.00"),
-            transaction_date=date.today(),
-            category_id=2,
-            ledger_id=1
-        ),
-    ]
-    
-    # Generate insight
-    insight = generate_ai_insight_for_frontend(transactions, categories)
-    print("AI insight:", insight)
-    
-    return insight
-
-
-if __name__ == "__main__":
-    quick_test()
+# Note: For testing, use the API endpoint with real database queries
+# Example: GET /api/v1/analyze/consumption?user_id=1&start_date=2024-01-01&end_date=2024-01-31
