@@ -5,7 +5,7 @@ spring:
     active: ${SPRING_PROFILES_ACTIVE:dev}
   
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:5621}/${DB_NAME:finance_tracker}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:finance_tracker}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
     username: ${DB_USER:elec5619p5g1}
     password: ${DB_PASSWORD:financetrackeristhebestprojectforelec5619}
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -25,8 +25,8 @@ spring:
   data:
     redis:
       host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:}
+      port: ${REDIS_PORT:5622}
+      password: ${REDIS_PASSWORD:financetrackeristhebestprojectforelec5619redispw}
       
 server:
   port: ${SERVER_PORT:8080}
