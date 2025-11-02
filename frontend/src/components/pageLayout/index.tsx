@@ -21,6 +21,7 @@ import { Outlet } from "react-router-dom";
 import "./style.css";
 import { useBoxSize } from "@/hook/useBoxSize";
 import { useCurrentLedger } from "@/service/currentLedgerContext";
+import { eventBus } from "@/utils/eventBus";
 
 interface Ledger {
     id: number;
@@ -92,21 +93,38 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     const [selectedLedger, setSelectedLedger] = useState<number | null>(null);
     const { setCurrentLedgerId } = useCurrentLedger();
 
-    useEffect(() => {
-        const fetchLedgers = async () => {
-            try {
-                const data = await userAPI.getLedgerList();
-                setLedgers(data.ledgersList);
-                if (data.ledgersList.length > 0) {
-                    setSelectedLedger(data.ledgersList[0].id);
+    const fetchLedgers = useCallback(async () => {
+        try {
+            const data = await userAPI.getLedgerList();
+            setLedgers(data.ledgersList);
+            // 只有在还没有选中 ledger 时才设置第一个
+            setSelectedLedger((prev) => {
+                if (prev === null && data.ledgersList.length > 0) {
+                    return data.ledgersList[0].id;
                 }
-            } catch (error) {
-                console.error("Failed to fetch ledgers:", error);
-            }
+                return prev;
+            });
+        } catch (error) {
+            console.error("Failed to fetch ledgers:", error);
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchLedgers();
+    }, [fetchLedgers]);
+
+    // 订阅 ledger 创建事件，自动刷新列表
+    useEffect(() => {
+        const handleLedgerCreated = () => {
+            fetchLedgers();
         };
 
-        fetchLedgers();
-    }, []);
+        const unsubscribe = eventBus.on('ledger:created', handleLedgerCreated);
+
+        return () => {
+            unsubscribe();
+        };
+    }, [fetchLedgers]);
 
     const onSwitchClick = (ledgerId: number) => {
         console.log("Switched ledger:", ledgerId);
