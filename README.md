@@ -1,5 +1,13 @@
 # Personal Finance & Budget Tracker
 
+## Screenshots
+
+### Desktop View
+![Desktop View](./doc/pic/desktop.png)
+
+### Mobile View
+<img src="./doc/pic/phone.png" alt="Mobile View" height="500">
+
 ## Documentation
 
 This README folder contains comprehensive documentation for the project:
