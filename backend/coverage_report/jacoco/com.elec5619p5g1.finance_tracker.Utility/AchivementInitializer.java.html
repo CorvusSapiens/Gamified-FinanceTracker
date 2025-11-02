@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AchivementInitializer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.Utility</a> &gt; <span class="el_source">AchivementInitializer.java</span></div><h1>AchivementInitializer.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.Utility;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.elec5619p5g1.finance_tracker.Entity.Achievement;
+import com.elec5619p5g1.finance_tracker.Repository.AchievementRepository;
+
+@Component
+public class AchivementInitializer implements CommandLineRunner {
+
+    private final AchievementRepository achievementRepository;
+
+<span class="fc" id="L15">    public AchivementInitializer(AchievementRepository achievementRepository) {</span>
+<span class="fc" id="L16">        this.achievementRepository = achievementRepository;</span>
+<span class="fc" id="L17">    }</span>
+
+    @Override
+    @Transactional
+    public void run(String... args) {
+        // first transaction achievement
+<span class="fc bfc" id="L23" title="All 2 branches covered.">        if (achievementRepository.findByName(&quot;First Transaction&quot;).isEmpty()) {</span>
+<span class="fc" id="L24">            Achievement firstTransaction = new Achievement();</span>
+<span class="fc" id="L25">            firstTransaction.setName(&quot;First Transaction&quot;);</span>
+<span class="fc" id="L26">            firstTransaction.setDescription(&quot;You’ve completed your first transaction!&quot;);</span>
+<span class="fc" id="L27">            firstTransaction.setRewardPoints(500L);</span>
+<span class="fc" id="L28">            achievementRepository.save(firstTransaction);</span>
+<span class="fc" id="L29">            System.out.println(&quot;Added default achievement: &quot; + firstTransaction.getName());</span>
+<span class="fc" id="L30">        } else {</span>
+<span class="fc" id="L31">            System.out.println(&quot;Achievement 'First Transaction' already exists, skipping...&quot;);</span>
+        }
+
+        // big spender achievement
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (achievementRepository.findByName(&quot;Big Spender&quot;).isEmpty()) {</span>
+<span class="fc" id="L36">            Achievement bigSpender = new Achievement();</span>
+<span class="fc" id="L37">            bigSpender.setName(&quot;Big Spender&quot;);</span>
+<span class="fc" id="L38">            bigSpender.setDescription(&quot;You spent over 1000 in one go!&quot;);</span>
+<span class="fc" id="L39">            bigSpender.setRewardPoints(1000L);</span>
+<span class="fc" id="L40">            achievementRepository.save(bigSpender);</span>
+<span class="fc" id="L41">            System.out.println(&quot;Added default achievement: &quot; + bigSpender.getName());</span>
+<span class="fc" id="L42">        } else {</span>
+<span class="fc" id="L43">            System.out.println(&quot;Achievement 'Big Spender' already exists, skipping...&quot;);</span>
+        }
+
+        // Small Steps achievement
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (achievementRepository.findByName(&quot;Small Steps&quot;).isEmpty()) {</span>
+<span class="fc" id="L48">            Achievement smallSteps = new Achievement();</span>
+<span class="fc" id="L49">            smallSteps.setName(&quot;Small Steps&quot;);</span>
+<span class="fc" id="L50">            smallSteps.setDescription(&quot;You have logged 10 transactions!&quot;);</span>
+<span class="fc" id="L51">            smallSteps.setRewardPoints(300L);</span>
+<span class="fc" id="L52">            achievementRepository.save(smallSteps);</span>
+<span class="fc" id="L53">            System.out.println(&quot;Added default achievement: &quot; + smallSteps.getName());</span>
+<span class="fc" id="L54">        } else {</span>
+<span class="fc" id="L55">            System.out.println(&quot;Achievement 'Small Steps' already exists, skipping...&quot;);</span>
+        }
+<span class="fc" id="L57">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

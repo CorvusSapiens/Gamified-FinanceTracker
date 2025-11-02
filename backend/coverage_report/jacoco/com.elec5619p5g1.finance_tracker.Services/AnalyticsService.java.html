@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AnalyticsService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.Services</a> &gt; <span class="el_source">AnalyticsService.java</span></div><h1>AnalyticsService.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.Services;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
+
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.CustomPeriodReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.CustomReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.DailyReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.MonthlyDataDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.MonthlyReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.WeeklyReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.YearlyReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.DailyIncomeReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.WeeklyIncomeReportDTO;
+import com.elec5619p5g1.finance_tracker.Entity.Ledger;
+import com.elec5619p5g1.finance_tracker.Repository.TransactionRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class  AnalyticsService {
+    private final TransactionRepository transactionRepository;
+    private final LedgerService ledgerService;
+
+    public WeeklyReportDTO getWeeklyExpenseTrend(Long ledgerId) {
+<span class="fc" id="L36">        LocalDate today = LocalDate.now();</span>
+<span class="fc" id="L37">        LocalDate startOfWeek = today.with(DayOfWeek.MONDAY);</span>
+<span class="fc" id="L38">        LocalDate endOfWeek = startOfWeek.plusDays(6);</span>
+
+<span class="fc" id="L40">        List&lt;Object[]&gt; rows = transactionRepository.findDailyExpensesByLedgerAndDateRange(</span>
+                ledgerId, startOfWeek, endOfWeek
+        );
+
+<span class="fc" id="L44">        Map&lt;LocalDate, BigDecimal&gt; spentByDate = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (Object[] row : rows) {</span>
+<span class="fc" id="L46">            spentByDate.put((LocalDate) row[0], (BigDecimal) row[1]);</span>
+<span class="fc" id="L47">        }</span>
+
+<span class="fc" id="L49">        Ledger ledger = ledgerService.findById(ledgerId)</span>
+<span class="pc" id="L50">                .orElseThrow(() -&gt; new RuntimeException(&quot;Ledger not found&quot;));</span>
+<span class="fc" id="L51">        BigDecimal monthlyBudget = ledger.getBudget();</span>
+
+<span class="fc" id="L53">        LocalDate now = LocalDate.now();</span>
+<span class="fc" id="L54">        int daysInMonth = now.lengthOfMonth();</span>
+
+<span class="fc" id="L56">        BigDecimal dailyBudget = monthlyBudget.divide(</span>
+<span class="fc" id="L57">                BigDecimal.valueOf(daysInMonth), 2, RoundingMode.HALF_UP);</span>
+<span class="fc" id="L58">        BigDecimal totalBudget = dailyBudget.multiply(BigDecimal.valueOf(7));</span>
+<span class="fc" id="L59">        BigDecimal totalSpent = BigDecimal.ZERO;</span>
+
+
+<span class="fc" id="L62">        List&lt;DailyReportDTO&gt; daily = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (int i = 0; i &lt; 7; i++) {</span>
+<span class="fc" id="L64">            LocalDate date = startOfWeek.plusDays(i);</span>
+<span class="fc" id="L65">            BigDecimal spent = spentByDate.getOrDefault(date, BigDecimal.ZERO);</span>
+<span class="fc" id="L66">            totalSpent = totalSpent.add(spent);</span>
+
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            BigDecimal ratio = dailyBudget.compareTo(BigDecimal.ZERO) &gt; 0</span>
+<span class="fc" id="L69">                    ? spent.divide(dailyBudget, 2, RoundingMode.HALF_UP)</span>
+<span class="fc" id="L70">                    : BigDecimal.ONE;</span>
+
+<span class="fc" id="L72">            daily.add(new DailyReportDTO(</span>
+<span class="fc" id="L73">                    date.format(DateTimeFormatter.ISO_DATE),</span>
+<span class="fc" id="L74">                    date.getDayOfWeek().name().substring(0, 3),</span>
+                    spent,
+                    ratio
+            ));
+        }
+
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        BigDecimal weeklyFloat = totalBudget.compareTo(BigDecimal.ZERO) &gt; 0</span>
+<span class="fc" id="L81">                ? totalSpent.subtract(totalBudget)</span>
+<span class="fc" id="L82">                .divide(totalBudget, 2, RoundingMode.HALF_UP)</span>
+<span class="fc" id="L83">                : BigDecimal.ZERO;</span>
+
+<span class="fc" id="L85">        return new WeeklyReportDTO(</span>
+<span class="fc" id="L86">                today.format(DateTimeFormatter.ISO_DATE),</span>
+                weeklyFloat,
+                dailyBudget,
+                daily
+        );
+    }
+
+
+    public WeeklyIncomeReportDTO getWeeklyIncomeTrend(Long ledgerId) {
+<span class="fc" id="L95">        LocalDate today = LocalDate.now();</span>
+<span class="fc" id="L96">        LocalDate startOfWeek = today.with(DayOfWeek.MONDAY);</span>
+<span class="fc" id="L97">        LocalDate endOfWeek = startOfWeek.plusDays(6);</span>
+
+<span class="fc" id="L99">        List&lt;Object[]&gt; rows = transactionRepository.findDailyIncomesByLedgerAndDateRange(</span>
+                ledgerId, startOfWeek, endOfWeek
+        );
+
+<span class="fc" id="L103">        Map&lt;LocalDate, BigDecimal&gt; incomeByDate = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        for (Object[] row : rows) {</span>
+
+<span class="fc" id="L106">            incomeByDate.put((LocalDate) row[0], (BigDecimal) row[1]);</span>
+<span class="fc" id="L107">        }</span>
+
+<span class="fc" id="L109">        BigDecimal totalIncome = BigDecimal.ZERO;</span>
+<span class="fc" id="L110">        List&lt;DailyIncomeReportDTO&gt; daily = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        for (int i = 0; i &lt; 7; i++) {</span>
+<span class="fc" id="L113">            LocalDate date = startOfWeek.plusDays(i);</span>
+<span class="fc" id="L114">            BigDecimal income = incomeByDate.getOrDefault(date, BigDecimal.ZERO);</span>
+<span class="fc" id="L115">            totalIncome = totalIncome.add(income);</span>
+
+
+<span class="fc" id="L118">            daily.add(new DailyIncomeReportDTO(</span>
+<span class="fc" id="L119">                    date.format(DateTimeFormatter.ISO_DATE),</span>
+<span class="fc" id="L120">                    date.getDayOfWeek().name().substring(0, 3),</span>
+                    income
+            ));
+        }
+
+
+<span class="fc" id="L126">        return new WeeklyIncomeReportDTO(</span>
+<span class="fc" id="L127">                today.format(DateTimeFormatter.ISO_DATE),</span>
+                totalIncome,
+                daily
+        );
+    }
+
+    public MonthlyReportDTO getMonthlyExpenseTrend(Long ledgerId, int year, int month) {
+<span class="fc" id="L134">        LocalDate startOfMonth = LocalDate.of(year, month, 1);</span>
+<span class="fc" id="L135">        LocalDate endOfMonth = startOfMonth.withDayOfMonth(startOfMonth.lengthOfMonth());</span>
+
+<span class="fc" id="L137">        List&lt;Object[]&gt; rows = transactionRepository.findDailyExpensesByLedgerAndMonth(</span>
+                ledgerId, startOfMonth, endOfMonth
+        );
+
+<span class="fc" id="L141">        Map&lt;LocalDate, BigDecimal&gt; spentByDate = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        for (Object[] row : rows) {</span>
+<span class="fc" id="L143">            spentByDate.put((LocalDate) row[0], (BigDecimal) row[1]);</span>
+<span class="fc" id="L144">        }</span>
+
+<span class="fc" id="L146">        Ledger ledger = ledgerService.findById(ledgerId)</span>
+<span class="pc" id="L147">                .orElseThrow(() -&gt; new RuntimeException(&quot;Ledger not found&quot;));</span>
+<span class="fc" id="L148">        BigDecimal monthlyBudget = ledger.getBudget();</span>
+<span class="fc" id="L149">        int daysInMonth = startOfMonth.lengthOfMonth();</span>
+<span class="fc" id="L150">        BigDecimal dailyBudget = monthlyBudget.divide(</span>
+<span class="fc" id="L151">                BigDecimal.valueOf(daysInMonth), 2, RoundingMode.HALF_UP);</span>
+
+<span class="fc" id="L153">        BigDecimal totalSpent = BigDecimal.ZERO;</span>
+<span class="fc" id="L154">        List&lt;DailyReportDTO&gt; daily = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        for (int i = 1; i &lt;= daysInMonth; i++) {</span>
+<span class="fc" id="L157">            LocalDate date = startOfMonth.withDayOfMonth(i);</span>
+<span class="fc" id="L158">            BigDecimal spent = spentByDate.getOrDefault(date, BigDecimal.ZERO);</span>
+<span class="fc" id="L159">            totalSpent = totalSpent.add(spent);</span>
+
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">            BigDecimal ratio = dailyBudget.compareTo(BigDecimal.ZERO) &gt; 0</span>
+<span class="fc" id="L162">                    ? spent.divide(dailyBudget, 2, RoundingMode.HALF_UP)</span>
+<span class="pc" id="L163">                    : BigDecimal.ONE;</span>
+
+<span class="fc" id="L165">            daily.add(new DailyReportDTO(</span>
+<span class="fc" id="L166">                    date.format(DateTimeFormatter.ISO_DATE),</span>
+<span class="fc" id="L167">                    String.valueOf(i),</span>
+                    spent,
+                    ratio
+            ));
+        }
+
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">        BigDecimal monthlyFloat = monthlyBudget.compareTo(BigDecimal.ZERO) &gt; 0</span>
+<span class="fc" id="L174">                ? totalSpent.subtract(monthlyBudget)</span>
+<span class="fc" id="L175">                .divide(monthlyBudget, 2, RoundingMode.HALF_UP)</span>
+<span class="pc" id="L176">                : BigDecimal.ZERO;</span>
+
+<span class="fc" id="L178">        return new MonthlyReportDTO(</span>
+<span class="fc" id="L179">                startOfMonth.format(DateTimeFormatter.ISO_DATE),</span>
+                monthlyFloat,
+                dailyBudget,
+                daily
+        );
+    }
+
+    public YearlyReportDTO getYearlyExpenseTrend(Long ledgerId, int year) {
+<span class="fc" id="L187">        List&lt;Object[]&gt; rows = transactionRepository.findMonthlyExpensesByLedgerAndYear(ledgerId, year);</span>
+
+<span class="fc" id="L189">        Map&lt;Integer, BigDecimal&gt; spentByMonth = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        for (Object[] row : rows) {</span>
+<span class="fc" id="L191">            spentByMonth.put((Integer) row[0], (BigDecimal) row[1]);</span>
+<span class="fc" id="L192">        }</span>
+
+<span class="fc" id="L194">        Ledger ledger = ledgerService.findById(ledgerId)</span>
+<span class="pc" id="L195">                .orElseThrow(() -&gt; new RuntimeException(&quot;Ledger not found&quot;));</span>
+<span class="fc" id="L196">        BigDecimal yearlyBudget = ledger.getBudget();</span>
+<span class="fc" id="L197">        BigDecimal monthlyBudget = yearlyBudget.divide(BigDecimal.valueOf(12), 2, RoundingMode.HALF_UP);</span>
+
+<span class="fc" id="L199">        BigDecimal totalSpent = BigDecimal.ZERO;</span>
+<span class="fc" id="L200">        List&lt;MonthlyDataDTO&gt; monthly = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L201">        String[] monthNames = {&quot;Jan&quot;, &quot;Feb&quot;, &quot;Mar&quot;, &quot;Apr&quot;, &quot;May&quot;, &quot;Jun&quot;,</span>
+                              &quot;Jul&quot;, &quot;Aug&quot;, &quot;Sep&quot;, &quot;Oct&quot;, &quot;Nov&quot;, &quot;Dec&quot;};
+
+<span class="fc bfc" id="L204" title="All 2 branches covered.">        for (int i = 1; i &lt;= 12; i++) {</span>
+<span class="fc" id="L205">            BigDecimal spent = spentByMonth.getOrDefault(i, BigDecimal.ZERO);</span>
+<span class="fc" id="L206">            totalSpent = totalSpent.add(spent);</span>
+
+<span class="pc bpc" id="L208" title="1 of 2 branches missed.">            BigDecimal ratio = monthlyBudget.compareTo(BigDecimal.ZERO) &gt; 0</span>
+<span class="fc" id="L209">                    ? spent.divide(monthlyBudget, 2, RoundingMode.HALF_UP)</span>
+<span class="pc" id="L210">                    : BigDecimal.ONE;</span>
+
+<span class="fc" id="L212">            monthly.add(new MonthlyDataDTO(</span>
+                    monthNames[i - 1],
+                    spent,
+                    ratio
+            ));
+        }
+
+<span class="pc bpc" id="L219" title="1 of 2 branches missed.">        BigDecimal yearlyFloat = yearlyBudget.compareTo(BigDecimal.ZERO) &gt; 0</span>
+<span class="fc" id="L220">                ? totalSpent.subtract(yearlyBudget)</span>
+<span class="fc" id="L221">                .divide(yearlyBudget, 2, RoundingMode.HALF_UP)</span>
+<span class="pc" id="L222">                : BigDecimal.ZERO;</span>
+
+<span class="fc" id="L224">        return new YearlyReportDTO(</span>
+<span class="fc" id="L225">                String.valueOf(year),</span>
+                yearlyFloat,
+                monthlyBudget,
+                monthly
+        );
+    }
+
+    public CustomReportDTO getCustomRangeExpenseTrend(Long ledgerId, LocalDate startDate, LocalDate endDate) {
+<span class="fc" id="L233">        List&lt;Object[]&gt; rows = transactionRepository.findDailyExpensesByLedgerAndCustomRange(</span>
+                ledgerId, startDate, endDate
+        );
+
+<span class="fc" id="L237">        Map&lt;LocalDate, BigDecimal&gt; spentByDate = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L238" title="All 2 branches covered.">        for (Object[] row : rows) {</span>
+<span class="fc" id="L239">            spentByDate.put((LocalDate) row[0], (BigDecimal) row[1]);</span>
+<span class="fc" id="L240">        }</span>
+
+<span class="fc" id="L242">        Ledger ledger = ledgerService.findById(ledgerId)</span>
+<span class="pc" id="L243">                .orElseThrow(() -&gt; new RuntimeException(&quot;Ledger not found&quot;));</span>
+<span class="fc" id="L244">        BigDecimal monthlyBudget = ledger.getBudget();</span>
+<span class="fc" id="L245">        int daysInMonth = LocalDate.now().lengthOfMonth();</span>
+<span class="fc" id="L246">        BigDecimal dailyBudget = monthlyBudget.divide(</span>
+<span class="fc" id="L247">                BigDecimal.valueOf(daysInMonth), 2, RoundingMode.HALF_UP);</span>
+
+<span class="fc" id="L249">        BigDecimal totalSpent = BigDecimal.ZERO;</span>
+<span class="fc" id="L250">        List&lt;CustomPeriodReportDTO&gt; daily = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L252">        LocalDate currentDate = startDate;</span>
+<span class="fc bfc" id="L253" title="All 2 branches covered.">        while (!currentDate.isAfter(endDate)) {</span>
+<span class="fc" id="L254">            BigDecimal spent = spentByDate.getOrDefault(currentDate, BigDecimal.ZERO);</span>
+<span class="fc" id="L255">            totalSpent = totalSpent.add(spent);</span>
+
+<span class="pc bpc" id="L257" title="1 of 2 branches missed.">            BigDecimal ratio = dailyBudget.compareTo(BigDecimal.ZERO) &gt; 0</span>
+<span class="fc" id="L258">                    ? spent.divide(dailyBudget, 2, RoundingMode.HALF_UP)</span>
+<span class="pc" id="L259">                    : BigDecimal.ONE;</span>
+
+<span class="fc" id="L261">            daily.add(new CustomPeriodReportDTO(</span>
+<span class="fc" id="L262">                    currentDate.format(DateTimeFormatter.ISO_DATE),</span>
+<span class="fc" id="L263">                    currentDate.format(DateTimeFormatter.ofPattern(&quot;MMM dd&quot;)),</span>
+                    spent,
+                    ratio
+            ));
+
+<span class="fc" id="L268">            currentDate = currentDate.plusDays(1);</span>
+<span class="fc" id="L269">        }</span>
+
+<span class="pc bpc" id="L271" title="1 of 2 branches missed.">        BigDecimal customFloat = dailyBudget.compareTo(BigDecimal.ZERO) &gt; 0</span>
+<span class="fc" id="L272">                ? totalSpent.subtract(dailyBudget.multiply(BigDecimal.valueOf(daily.size())))</span>
+<span class="fc" id="L273">                .divide(dailyBudget.multiply(BigDecimal.valueOf(daily.size())), 2, RoundingMode.HALF_UP)</span>
+<span class="pc" id="L274">                : BigDecimal.ZERO;</span>
+
+<span class="fc" id="L276">        return new CustomReportDTO(</span>
+<span class="fc" id="L277">                startDate.format(DateTimeFormatter.ISO_DATE),</span>
+                customFloat,
+                dailyBudget,
+                daily
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

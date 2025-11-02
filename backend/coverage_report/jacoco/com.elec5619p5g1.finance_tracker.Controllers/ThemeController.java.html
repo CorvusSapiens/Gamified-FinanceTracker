@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ThemeController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.Controllers</a> &gt; <span class="el_source">ThemeController.java</span></div><h1>ThemeController.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.Controllers;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.elec5619p5g1.finance_tracker.DTO.Store.StoreGoodsDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Theme.UserThemeDTO;
+import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
+import com.elec5619p5g1.finance_tracker.Services.StoreService;
+import com.elec5619p5g1.finance_tracker.Services.UserService;
+
+@RestController
+@RequestMapping(&quot;/api/settings/theme&quot;)
+<span class="fc" id="L21">public class ThemeController {</span>
+    @Autowired
+    private StoreService storeService;
+    @Autowired
+    private UserService userService;
+
+    @GetMapping(&quot;/allThemes&quot;)
+    public ResponseEntity&lt;List&lt;StoreGoodsDTO&gt;&gt; getUserThemes() {
+<span class="fc" id="L29">        long userId = SecurityUtils.getCurrentUserId();</span>
+        try {
+<span class="fc" id="L31">            List&lt;StoreGoodsDTO&gt; goodsDTOS = storeService.getUserPurchasedThemes(userId);</span>
+
+<span class="fc" id="L33">            return ResponseEntity.ok(goodsDTOS);</span>
+<span class="fc" id="L34">        } catch (Exception e) {</span>
+<span class="fc" id="L35">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/selectedTheme&quot;)
+    public ResponseEntity&lt;UserThemeDTO&gt; getUserSelectedTheme() {
+<span class="fc" id="L41">        long userId = SecurityUtils.getCurrentUserId();</span>
+        try {
+<span class="fc" id="L43">            UserThemeDTO userThemeDTO = userService.getUserSelectedTheme(userId);</span>
+
+<span class="fc" id="L45">            return ResponseEntity.ok(userThemeDTO);</span>
+<span class="nc" id="L46">        } catch (Exception e) {</span>
+<span class="nc" id="L47">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @PutMapping(&quot;/setTheme&quot;)
+    public ResponseEntity&lt;?&gt; setUserSelectedTheme(@RequestParam long themeId) {
+<span class="fc" id="L53">        long userId = SecurityUtils.getCurrentUserId();</span>
+        try {
+<span class="fc bfc" id="L55" title="All 4 branches covered.">            if(themeId != 0 &amp;&amp; !storeService.hasPurchased(userId, themeId)) {</span>
+<span class="fc" id="L56">                return ResponseEntity.badRequest().body(&quot;User hasn't unlock this theme yet&quot;);</span>
+            }
+<span class="fc" id="L58">            UserThemeDTO userThemeDTO = userService.setUserSelectedTheme(userId, themeId);</span>
+
+<span class="fc" id="L60">            return ResponseEntity.ok(userThemeDTO);</span>
+<span class="nc" id="L61">        } catch (Exception e) {</span>
+<span class="nc" id="L62">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

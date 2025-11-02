@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StoreService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.Services</a> &gt; <span class="el_source">StoreService.java</span></div><h1>StoreService.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.Services;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.elec5619p5g1.finance_tracker.DTO.Store.StoreGoodsDTO;
+import com.elec5619p5g1.finance_tracker.Entity.Goods;
+import com.elec5619p5g1.finance_tracker.Entity.User;
+import com.elec5619p5g1.finance_tracker.Entity.UserGoodsPurchase;
+import com.elec5619p5g1.finance_tracker.Repository.GoodsRepository;
+import com.elec5619p5g1.finance_tracker.Repository.UserGoodsPurchaseRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class StoreService {
+    private final UserGoodsPurchaseRepository userGoodsPurchaseRepository;
+    private final UserService userService;
+    private final GoodsRepository goodsRepository;
+
+    public List&lt;Goods&gt; getAllGoods() {
+<span class="fc" id="L26">        return (List&lt;Goods&gt;) goodsRepository.findAll();</span>
+    }
+
+    public List&lt;Goods&gt; getAllGoodsNewToOld(){
+<span class="fc" id="L30">        return goodsRepository.findAllByOrderByCreatedAtDesc();</span>
+    }
+
+    public List&lt;Goods&gt; getAllGoodsOldToNew(){
+<span class="fc" id="L34">        return goodsRepository.findAllByOrderByCreatedAtAsc();</span>
+    }
+
+    public List&lt;UserGoodsPurchase&gt; getUserPurchasedGoodsHistory(long userId) {
+<span class="fc" id="L38">        userService.findById(userId).orElseThrow();</span>
+
+<span class="fc" id="L40">        return userGoodsPurchaseRepository.findByUserId(userId);</span>
+    }
+
+    public List&lt;StoreGoodsDTO&gt; getUserPurchasedThemes(long userId) {
+<span class="fc" id="L44">        userService.findById(userId).orElseThrow();</span>
+<span class="fc" id="L45">        List&lt;StoreGoodsDTO&gt; storeGoodsList = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L46">        List&lt;UserGoodsPurchase&gt; userthemesPurchases = userGoodsPurchaseRepository.findThemePurchasesByUserId(userId);</span>
+
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for (UserGoodsPurchase themePurchase : userthemesPurchases) {</span>
+<span class="fc" id="L49">            StoreGoodsDTO dto = new StoreGoodsDTO(</span>
+<span class="fc" id="L50">                    themePurchase.getGoods().getId(),</span>
+<span class="fc" id="L51">                    themePurchase.getGoods().getTitle(),</span>
+<span class="fc" id="L52">                    themePurchase.getGoods().getDescription(),</span>
+<span class="fc" id="L53">                    themePurchase.getGoods().getPreviewImgSrc(),</span>
+<span class="fc" id="L54">                    themePurchase.getGoods().getPrice(),</span>
+                    true);
+<span class="fc" id="L56">            storeGoodsList.add(dto);</span>
+<span class="fc" id="L57">        }</span>
+
+<span class="fc" id="L59">        return storeGoodsList;</span>
+    }
+
+    public List&lt;StoreGoodsDTO&gt; getUserStoreGoodsList(long userId, List&lt;Goods&gt; goodsList) {
+<span class="fc" id="L63">        userService.findById(userId).orElseThrow();</span>
+<span class="fc" id="L64">        List&lt;StoreGoodsDTO&gt; storeGoodsList = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        for (Goods goods : goodsList) {</span>
+<span class="fc" id="L67">            StoreGoodsDTO dto = new StoreGoodsDTO(</span>
+<span class="fc" id="L68">                    goods.getId(),</span>
+<span class="fc" id="L69">                    goods.getTitle(),</span>
+<span class="fc" id="L70">                    goods.getDescription(),</span>
+<span class="fc" id="L71">                    goods.getPreviewImgSrc(),</span>
+<span class="fc" id="L72">                    goods.getPrice(),</span>
+                    false);
+<span class="fc bfc" id="L74" title="All 2 branches covered.">            if (hasPurchased(userId, goods.getId())) {</span>
+<span class="fc" id="L75">                dto.setPurchased(true);</span>
+            }
+
+<span class="fc" id="L78">            storeGoodsList.add(dto);</span>
+<span class="fc" id="L79">        }</span>
+
+<span class="fc" id="L81">        return storeGoodsList;</span>
+    }
+
+    @Transactional
+    public boolean purchaseGoods(long userId, long goodsId) {
+<span class="fc" id="L86">        User user = userService.findById(userId).orElseThrow();</span>
+<span class="fc" id="L87">        Goods goods = goodsRepository.findById(goodsId).orElseThrow();</span>
+
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        if (user.getTokenBalance() &lt; goods.getPrice()) {</span>
+<span class="fc" id="L90">            return false;</span>
+        }
+
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (hasPurchased(userId, goodsId)) {</span>
+<span class="fc" id="L94">            return true;</span>
+        }
+
+        try {
+<span class="fc" id="L98">            UserGoodsPurchase record = new UserGoodsPurchase(user, goods);</span>
+<span class="fc" id="L99">            userGoodsPurchaseRepository.save(record);</span>
+<span class="fc" id="L100">            userService.setUserTokenBalance(userId, user.getTokenBalance() - goods.getPrice());</span>
+<span class="fc" id="L101">            return true;</span>
+<span class="fc" id="L102">        } catch (Exception e) {</span>
+<span class="fc" id="L103">            e.printStackTrace(); // Log the exception for debugging</span>
+<span class="fc" id="L104">            return false;</span>
+        }
+    }
+
+    public Goods addGoods(String title, String description, String previewImgSrc, long price) {
+<span class="fc" id="L109">        Goods goods = new Goods(title, description, price, previewImgSrc);</span>
+
+<span class="fc" id="L111">        return goodsRepository.save(goods);</span>
+    }
+
+    public boolean removeGoods(long goodsId) {
+<span class="fc" id="L115">        return goodsRepository.removeGoodsById(goodsId);</span>
+    }
+
+    public boolean hasPurchased(long userId, long goodsId) {
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        if (userGoodsPurchaseRepository.findByGoodsIdAndUserId(goodsId, userId).isPresent()) {</span>
+<span class="fc" id="L120">            return true;</span>
+        }
+
+<span class="fc" id="L123">        return false;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LedgerController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.Controllers</a> &gt; <span class="el_source">LedgerController.java</span></div><h1>LedgerController.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.Controllers;
+
+import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.elec5619p5g1.finance_tracker.DTO.DialogFormDataError;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.CheckInvitingUserAvailabilityResponse;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.CreateLedgerRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.CreateLedgerResponse;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.LedgerCollaboratorInvitationUpdateRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.LedgersCollaboratorsItem;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.LedgersInvitationListDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.LedgersListDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.PreCreateLedgerContextDTO;
+import com.elec5619p5g1.finance_tracker.Entity.Ledger;
+import com.elec5619p5g1.finance_tracker.Entity.User;
+import com.elec5619p5g1.finance_tracker.Entity.UserLedgerPermission;
+import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
+import com.elec5619p5g1.finance_tracker.Enum.LedgerInvitationStatus;
+import com.elec5619p5g1.finance_tracker.Enum.LedgerType;
+import com.elec5619p5g1.finance_tracker.Exceptions.InvalidInvitedUserException;
+import com.elec5619p5g1.finance_tracker.Exceptions.UserPermissionDenied;
+import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
+import com.elec5619p5g1.finance_tracker.Services.LedgerService;
+import com.elec5619p5g1.finance_tracker.Services.UserService;
+import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@RestController
+<span class="fc" id="L46">@Slf4j</span>
+@RequiredArgsConstructor
+@RequestMapping(&quot;/api/ledger&quot;)
+public class LedgerController {
+    private final LedgerService ledgerService;
+    private final UserService userService;
+    private final DataUtils dataUtils;
+
+    @GetMapping(&quot;/check-user-available&quot;)
+    public ResponseEntity&lt;?&gt; checkUserAvailable(@RequestParam String email) {
+<span class="fc" id="L56">        long userId = SecurityUtils.getCurrentUserId();</span>
+<span class="fc" id="L57">        Optional&lt;User&gt; requestedUser = userService.findByEmail(email);</span>
+<span class="fc bfc" id="L58" title="All 6 branches covered.">        if (requestedUser.isPresent() &amp;&amp; requestedUser.get().getId() != userId &amp;&amp; !email.equals(&quot;admin@admin.com&quot;)) {</span>
+<span class="fc" id="L59">            CheckInvitingUserAvailabilityResponse response = new CheckInvitingUserAvailabilityResponse();</span>
+<span class="fc" id="L60">            response.setEmail(email);</span>
+
+<span class="fc" id="L62">            return ResponseEntity.ok().body(response);</span>
+        } else {
+<span class="fc" id="L64">            return ResponseEntity.notFound().build();</span>
+        }
+    }
+
+    @PostMapping(&quot;/create&quot;)
+    public ResponseEntity&lt;?&gt; createLedger(@RequestBody CreateLedgerRequest createLedgerRequest) {
+<span class="fc" id="L70">        long userId = SecurityUtils.getCurrentUserId();</span>
+        try {
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            if(ledgerService.ifUserOwnedLedgerWithNameExists(userId, createLedgerRequest.getName())) {</span>
+<span class="fc" id="L73">                DialogFormDataError error = new DialogFormDataError(&quot;name&quot;, &quot;Duplicate names of ledgers owned by yourself. &quot;);</span>
+<span class="fc" id="L74">                return ResponseEntity.badRequest().body(error);</span>
+            }
+
+            CurrencyType currency;
+            try {
+<span class="fc" id="L79">                currency = dataUtils.getCurrencyType(createLedgerRequest.getCurrency());</span>
+<span class="fc" id="L80">            } catch (IllegalArgumentException e) {</span>
+<span class="fc" id="L81">                DialogFormDataError error = new DialogFormDataError(&quot;currency&quot;, &quot;Invalid currency unit. &quot;);</span>
+<span class="fc" id="L82">                return ResponseEntity.badRequest().body(error);</span>
+<span class="fc" id="L83">            }</span>
+
+            BigDecimal budget;
+            try {
+<span class="fc bfc" id="L87" title="All 2 branches covered.">                if(createLedgerRequest.getBudget() == null) {</span>
+<span class="fc" id="L88">                    budget = BigDecimal.ZERO;</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">                } else if (!dataUtils.isValidNumber(createLedgerRequest.getBudget())) {</span>
+<span class="fc" id="L90">                    throw new IllegalArgumentException();</span>
+                } else {
+<span class="fc" id="L92">                    budget = dataUtils.parseAmount(createLedgerRequest.getBudget());</span>
+                }
+<span class="fc" id="L94">            } catch (Exception e) {</span>
+<span class="fc" id="L95">                DialogFormDataError error = new DialogFormDataError(&quot;budget&quot;, &quot;Invalid budget value. &quot;);</span>
+<span class="fc" id="L96">                return ResponseEntity.badRequest().body(error);</span>
+<span class="fc" id="L97">            }</span>
+
+<span class="fc" id="L99">            Ledger newLedger = ledgerService.createNewLedger(userId, createLedgerRequest.getName(), createLedgerRequest.getType());</span>
+<span class="fc" id="L100">            newLedger.setBudget(budget);</span>
+<span class="fc" id="L101">            newLedger.setDefaultCurrency(currency);</span>
+<span class="fc" id="L102">            newLedger = ledgerService.save(newLedger);</span>
+
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (newLedger.getLedgerType() == LedgerType.COLLAB) {</span>
+                try {
+<span class="fc bfc" id="L106" title="All 2 branches covered.">                    for (String email : createLedgerRequest.getInvitedUsers()) {</span>
+<span class="fc" id="L107">                        User invitedUser = userService.findByEmail(email).orElseThrow();</span>
+<span class="fc bfc" id="L108" title="All 4 branches covered.">                        if (invitedUser.getId() == userId || email.equals(&quot;admin@admin.com&quot;)) {</span>
+<span class="fc" id="L109">                            throw new InvalidInvitedUserException();</span>
+                        }
+<span class="fc" id="L111">                        ledgerService.createUserLedgerPermission(userId, invitedUser.getId(), newLedger.getId());</span>
+                    }
+<span class="fc" id="L113">                } catch (Exception e) {</span>
+<span class="fc" id="L114">                    ledgerService.deleteLedger(newLedger.getId());</span>
+<span class="fc" id="L115">                    DialogFormDataError error = new DialogFormDataError(&quot;invitedUser&quot;, &quot;Invalid users to be invited. &quot;);</span>
+<span class="fc" id="L116">                    return ResponseEntity.badRequest().body(error);</span>
+<span class="fc" id="L117">                }</span>
+            }
+
+<span class="fc" id="L120">            CreateLedgerResponse response = new CreateLedgerResponse(newLedger.getId(), newLedger.getName(), newLedger.getLedgerType().name(), newLedger.getOwner().getId());</span>
+<span class="fc" id="L121">            return ResponseEntity.ok(response);</span>
+<span class="fc" id="L122">        } catch (Exception e) {</span>
+<span class="fc" id="L123">            log.error(&quot;Unexpected error when creating ledger for {} with request: {}&quot;, userId, createLedgerRequest);</span>
+<span class="fc" id="L124">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/create-context&quot;)
+    public ResponseEntity&lt;?&gt; precreationContext() {
+<span class="fc" id="L130">        long userId = SecurityUtils.getCurrentUserId();</span>
+        try {
+<span class="fc" id="L132">            List&lt;CurrencyType&gt; userCurrencyList = userService.getUserCurrencies(userId);</span>
+<span class="fc" id="L133">            PreCreateLedgerContextDTO dto = new PreCreateLedgerContextDTO();</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            for(CurrencyType currency : userCurrencyList) {</span>
+<span class="fc" id="L135">                dto.addInfo(currency.getShortCode(), currency.name());</span>
+<span class="fc" id="L136">            }</span>
+
+<span class="fc" id="L138">            return ResponseEntity.ok().body(dto);</span>
+<span class="fc" id="L139">        } catch (Exception e) {</span>
+<span class="fc" id="L140">            log.error(&quot;Unexpected error when creating ledger context&quot;);</span>
+<span class="fc" id="L141">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/&quot;)
+    public ResponseEntity&lt;LedgersListDTO&gt; getLedgersList() {
+<span class="fc" id="L147">        long userId = SecurityUtils.getCurrentUserId();</span>
+        try {
+<span class="fc" id="L149">            LedgersListDTO ledgersListDTO = new LedgersListDTO();</span>
+
+<span class="fc" id="L151">            List&lt;Ledger&gt; userOwnedLedgers = userService.getUserOwnedLedgers(userId);</span>
+<span class="fc" id="L152">            List&lt;Ledger&gt; collaboratedEditableLedgers = userService.getUserCollaboratedEditableLedgers(userId);</span>
+<span class="fc" id="L153">            List&lt;Ledger&gt; collaboratedReadableLedgers = userService.getUserCollaboratedReadableLedgers(userId);</span>
+
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            for(Ledger ledger : userOwnedLedgers) {</span>
+<span class="fc" id="L156">                ledgersListDTO.addItem(</span>
+<span class="fc" id="L157">                        ledger.getId(),</span>
+<span class="fc" id="L158">                        ledger.getName(),</span>
+<span class="fc" id="L159">                        ledger.getBalance(),</span>
+<span class="fc" id="L160">                        dataUtils.getCurrencySymbol(ledger.getDefaultCurrency()),</span>
+<span class="fc" id="L161">                        ledger.getExpense(),</span>
+<span class="fc" id="L162">                        ledger.getIncome(),</span>
+                        false,
+<span class="fc" id="L164">                        userService.getUserName(userId),</span>
+<span class="pc bpc" id="L165" title="1 of 2 branches missed.">                        ledger.getLedgerType() == LedgerType.COLLAB,</span>
+<span class="fc" id="L166">                        userService.getUsernames(ledgerService.getActiveCollaboratedUsers(ledger.getId())),</span>
+<span class="fc" id="L167">                        ledger.isActive()</span>
+                );
+<span class="fc" id="L169">            }</span>
+
+<span class="fc bfc" id="L171" title="All 2 branches covered.">            for(Ledger ledger : collaboratedEditableLedgers) {</span>
+<span class="fc" id="L172">                ledgersListDTO.addItem(</span>
+<span class="fc" id="L173">                        ledger.getId(),</span>
+<span class="fc" id="L174">                        ledger.getName(),</span>
+<span class="fc" id="L175">                        ledger.getBalance(),</span>
+<span class="fc" id="L176">                        dataUtils.getCurrencySymbol(ledger.getDefaultCurrency()),</span>
+<span class="fc" id="L177">                        ledger.getExpense(),</span>
+<span class="fc" id="L178">                        ledger.getIncome(),</span>
+                        true,
+<span class="fc" id="L180">                        userService.getUserName(ledger.getOwner().getId()),</span>
+                        true,
+<span class="fc" id="L182">                        List.of(userService.getUserName(ledger.getOwner().getId())),</span>
+<span class="fc" id="L183">                        ledger.isActive()</span>
+                );
+<span class="fc" id="L185">            }</span>
+
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            for(Ledger ledger : collaboratedReadableLedgers) {</span>
+<span class="fc" id="L188">                ledgersListDTO.addItem(</span>
+<span class="fc" id="L189">                        ledger.getId(),</span>
+<span class="fc" id="L190">                        ledger.getName(),</span>
+<span class="fc" id="L191">                        ledger.getBalance(),</span>
+<span class="fc" id="L192">                        dataUtils.getCurrencySymbol(ledger.getDefaultCurrency()),</span>
+<span class="fc" id="L193">                        ledger.getExpense(),</span>
+<span class="fc" id="L194">                        ledger.getIncome(),</span>
+                        true,
+<span class="fc" id="L196">                        userService.getUserName(ledger.getOwner().getId()),</span>
+                        true,
+<span class="fc" id="L198">                        List.of(userService.getUserName(ledger.getOwner().getId())),</span>
+<span class="fc" id="L199">                        ledger.isActive()</span>
+                );
+<span class="fc" id="L201">            }</span>
+
+<span class="fc" id="L203">            return ResponseEntity.ok(ledgersListDTO);</span>
+<span class="fc" id="L204">        }  catch (Exception e) {</span>
+<span class="fc" id="L205">            log.error(&quot;Unexpected error when getting ledger list for user {}&quot;, userId, e);</span>
+<span class="fc" id="L206">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @PutMapping(&quot;/toggleActivation&quot;)
+    public ResponseEntity&lt;Boolean&gt; toggleActivation(@RequestParam long ledgerId) {
+<span class="fc" id="L212">        long userId = SecurityUtils.getCurrentUserId();</span>
+        try {
+<span class="fc" id="L214">            Ledger ledger = ledgerService.findById(ledgerId).orElseThrow();</span>
+<span class="fc bfc" id="L215" title="All 2 branches covered.">            if(ledger.getOwner().getId() != userId) {</span>
+<span class="fc" id="L216">                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();</span>
+            }
+<span class="pc bpc" id="L218" title="1 of 2 branches missed.">            boolean result = ledgerService.setActive(ledgerId, !ledger.isActive());</span>
+<span class="fc" id="L219">            return ResponseEntity.ok(result);</span>
+<span class="fc" id="L220">        }  catch (Exception e) {</span>
+<span class="fc" id="L221">            log.error(&quot;Unexpected error when toggle activation of ledger {}&quot;, ledgerId, e);</span>
+<span class="fc" id="L222">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/invitations&quot;)
+    public ResponseEntity&lt;LedgersInvitationListDTO&gt; getInvitations() {
+<span class="fc" id="L228">        long userId = SecurityUtils.getCurrentUserId();</span>
+
+        try {
+<span class="fc" id="L231">            LedgersInvitationListDTO invitationListDTO = new LedgersInvitationListDTO();</span>
+<span class="fc" id="L232">            List&lt;UserLedgerPermission&gt; invitations = ledgerService.getUserReceivedLedgerPermissions(userId);</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">            for(UserLedgerPermission invitation : invitations) {</span>
+<span class="fc" id="L234">                invitationListDTO.addInvitation(</span>
+<span class="fc" id="L235">                        invitation.getId(),</span>
+<span class="fc" id="L236">                        invitation.getInvitedBy().getUsername(),</span>
+<span class="fc" id="L237">                        invitation.getLedger().getName(),</span>
+<span class="fc" id="L238">                        invitation.getInvitedAt().format(DateTimeFormatter.ISO_LOCAL_DATE),</span>
+<span class="fc" id="L239">                        invitation.getPermissionType().name(),</span>
+<span class="fc" id="L240">                        invitation.getInvitationStatus().name());</span>
+<span class="fc" id="L241">            }</span>
+
+<span class="fc" id="L243">            return ResponseEntity.ok(invitationListDTO);</span>
+<span class="fc" id="L244">        } catch (Exception e) {</span>
+<span class="fc" id="L245">            log.error(&quot;Unexpected error when getting ledgers invitations for user {}&quot;, userId, e);</span>
+<span class="fc" id="L246">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/invitation-badge&quot;)
+    public ResponseEntity&lt;Integer&gt; getUnrespondedInvitationBadge() {
+<span class="fc" id="L252">        long userId = SecurityUtils.getCurrentUserId();</span>
+
+        try {
+<span class="fc" id="L255">            List&lt;UserLedgerPermission&gt; invitations = ledgerService.getUserReceivedLedgerPermissionsWithStatus(userId, LedgerInvitationStatus.PENDING);</span>
+
+<span class="fc" id="L257">            return ResponseEntity.ok(invitations.size());</span>
+<span class="fc" id="L258">        } catch (Exception e) {</span>
+<span class="fc" id="L259">            log.error(&quot;Unexpected error when getting ledgers invitations for user {}&quot;, userId, e);</span>
+<span class="fc" id="L260">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @PutMapping(&quot;/respond-to-invitations&quot;)
+    public ResponseEntity&lt;String&gt; respondToInvitation(@RequestParam long invitationId, @RequestParam boolean isAccept) {
+<span class="fc" id="L266">        long userId = SecurityUtils.getCurrentUserId();</span>
+        try {
+<span class="fc" id="L268">            LedgerInvitationStatus status = ledgerService.setInvitationStatus(invitationId, userId, isAccept);</span>
+<span class="fc" id="L269">            String result = status.name();</span>
+<span class="fc bfc" id="L270" title="All 2 branches covered.">            if(status == LedgerInvitationStatus.ACTIVE) result = &quot;ACCEPTED&quot;;</span>
+<span class="fc" id="L271">            return ResponseEntity.ok(result);</span>
+<span class="fc" id="L272">        } catch (IllegalArgumentException e) {</span>
+<span class="fc" id="L273">            return ResponseEntity.badRequest().build();</span>
+<span class="fc" id="L274">        } catch (Exception e) {</span>
+<span class="fc" id="L275">            log.error(&quot;Unexpected error when responding to invitation {}&quot;, invitationId, e);</span>
+<span class="fc" id="L276">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/{ledgerId}/collaborators&quot;)
+    public ResponseEntity&lt;List&lt;LedgersCollaboratorsItem&gt;&gt; getLedgerCollaborators(@PathVariable(&quot;ledgerId&quot;) long ledgerId) {
+<span class="fc" id="L282">        long userId = SecurityUtils.getCurrentUserId();</span>
+        try {
+<span class="fc" id="L284">            List&lt;LedgersCollaboratorsItem&gt; collaborators = ledgerService.getAllCollaborators(userId, ledgerId);</span>
+<span class="fc" id="L285">            return ResponseEntity.ok(collaborators);</span>
+<span class="fc" id="L286">        } catch (NoSuchElementException e) {</span>
+<span class="fc" id="L287">            log.error(&quot;Unable to get collaborators list for ledgerId {}, there is no such ledger - &quot;, ledgerId, e);</span>
+<span class="fc" id="L288">            return ResponseEntity.badRequest().build();</span>
+<span class="fc" id="L289">        } catch (Exception e) {</span>
+<span class="fc" id="L290">            log.error(&quot;Unexpected error when getting collaborators for ledger {}, {}: {}&quot;, ledgerId, e, e.getStackTrace());</span>
+<span class="fc" id="L291">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/{ledgerId}/collaborators/{email}&quot;)
+    public ResponseEntity&lt;String&gt; getLedgerCollaborators(@PathVariable(&quot;ledgerId&quot;) long ledgerId, @PathVariable(&quot;email&quot;) String email) {
+<span class="fc" id="L297">        long userId = SecurityUtils.getCurrentUserId();</span>
+        try {
+<span class="fc" id="L299">            String confirmedEmail = ledgerService.checkEmailToInviteForLedgerAvailable(email, ledgerId, userId);</span>
+<span class="fc" id="L300">            return ResponseEntity.ok(confirmedEmail);</span>
+<span class="fc" id="L301">        } catch (InvalidInvitedUserException e) {</span>
+<span class="fc" id="L302">            return ResponseEntity.badRequest().body(&quot;Invalid Invitation Email&quot;);</span>
+<span class="fc" id="L303">        } catch (NoSuchElementException e) {</span>
+<span class="fc" id="L304">            log.error(&quot;Unable to invite collaborators list for ledgerId {}, there is no such ledger - &quot;, ledgerId, e);</span>
+<span class="fc" id="L305">            return ResponseEntity.badRequest().body(&quot;Ledger not found&quot;);</span>
+<span class="fc" id="L306">        } catch (UserPermissionDenied e) {</span>
+<span class="fc" id="L307">            log.debug(&quot;UserPermissionDenied for ledgerId {} - email {} - operator {}&quot;, ledgerId, email, userId, e);</span>
+<span class="fc" id="L308">            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();</span>
+<span class="fc" id="L309">        } catch (Exception e) {</span>
+<span class="fc" id="L310">            log.error(&quot;Unexpected error when checking collaborator {} availability for ledger {}, {}: {}&quot;, email, ledgerId, e, e.getStackTrace());</span>
+<span class="fc" id="L311">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @PostMapping(&quot;/{ledgerId}/collaborators&quot;)
+    public ResponseEntity&lt;Boolean&gt; inviteCollaborators(@PathVariable(&quot;ledgerId&quot;) long ledgerId, @RequestBody List&lt;String&gt; inviteUsers) {
+<span class="fc" id="L317">        long userId = SecurityUtils.getCurrentUserId();</span>
+        try {
+<span class="fc" id="L319">            boolean result = ledgerService.inviteUsersForExistingLedger(userId, ledgerId, inviteUsers);</span>
+<span class="fc" id="L320">            return ResponseEntity.ok(result);</span>
+<span class="fc" id="L321">        } catch (UserPermissionDenied e) {</span>
+<span class="fc" id="L322">            log.error(&quot;User {} invite collaborators for ledger {} failed, permission denied&quot;, userId, ledgerId, e);</span>
+<span class="fc" id="L323">            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();</span>
+<span class="fc" id="L324">        } catch (InvalidInvitedUserException|NoSuchElementException e) {</span>
+<span class="fc" id="L325">            log.error(&quot;User {} invite collaborators for ledger {} failed&quot;, userId, ledgerId, e);</span>
+<span class="fc" id="L326">            return ResponseEntity.badRequest().build();</span>
+<span class="fc" id="L327">        } catch (Exception e) {</span>
+<span class="fc" id="L328">            log.error(&quot;Unexpected error when inviting collaborator {} for ledger {}, {}: {}&quot;, inviteUsers, ledgerId, e, e.getStackTrace());</span>
+<span class="fc" id="L329">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+
+    @PostMapping(&quot;/{ledgerId}/collaborators/{username}&quot;)
+    public ResponseEntity&lt;?&gt; updateInvitation(@PathVariable(&quot;ledgerId&quot;) long ledgerId, @PathVariable(&quot;username&quot;) String username, @RequestBody LedgerCollaboratorInvitationUpdateRequest request) {
+<span class="fc" id="L335">        long userId = SecurityUtils.getCurrentUserId();</span>
+        try {
+<span class="fc bfc" id="L337" title="All 4 branches covered.">            if (request.getOperation().equals(&quot;REVOKE&quot;) || request.getOperation().equals(&quot;RETRY&quot;)) {</span>
+<span class="fc" id="L338">                LedgersCollaboratorsItem item = ledgerService.updateLedgerCollaboratorInvitation(ledgerId, userId, username, request.getOperation());</span>
+<span class="fc" id="L339">                return ResponseEntity.ok(item);</span>
+<span class="fc bfc" id="L340" title="All 2 branches covered.">            } else if (request.getOperation().equals(&quot;SET&quot;)) {</span>
+<span class="fc" id="L341">                LedgersCollaboratorsItem item = ledgerService.alterLedgerCollaborationPermission(ledgerId, userId, username, request.getPermission());</span>
+<span class="fc" id="L342">                return ResponseEntity.ok(item);</span>
+            }
+<span class="fc" id="L344">            return ResponseEntity.badRequest().build();</span>
+<span class="fc" id="L345">        } catch (InvalidInvitedUserException|NoSuchElementException e) {</span>
+<span class="fc" id="L346">            return ResponseEntity.badRequest().body(&quot;Invalid Collaboration Entry&quot;);</span>
+<span class="fc" id="L347">        } catch (UserPermissionDenied e) {</span>
+<span class="fc" id="L348">            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();</span>
+<span class="fc" id="L349">        } catch (Exception e) {</span>
+<span class="fc" id="L350">            log.error(&quot;Unexpected error when modifying collaboration entry for username {} for ledger {}, {}: {}&quot;, username, ledgerId, e, e.getStackTrace());</span>
+<span class="fc" id="L351">            return ResponseEntity.internalServerError().build();</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

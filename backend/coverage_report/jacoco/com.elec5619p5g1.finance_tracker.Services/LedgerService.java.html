@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LedgerService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.Services</a> &gt; <span class="el_source">LedgerService.java</span></div><h1>LedgerService.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.Services;
+
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.LedgersCollaboratorsItem;
+import com.elec5619p5g1.finance_tracker.Entity.Ledger;
+import com.elec5619p5g1.finance_tracker.Entity.User;
+import com.elec5619p5g1.finance_tracker.Entity.UserLedgerPermission;
+import com.elec5619p5g1.finance_tracker.Enum.LedgerInvitationStatus;
+import com.elec5619p5g1.finance_tracker.Enum.LedgerPermissionType;
+import com.elec5619p5g1.finance_tracker.Enum.LedgerType;
+import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
+import com.elec5619p5g1.finance_tracker.Exceptions.InvalidInvitedUserException;
+import com.elec5619p5g1.finance_tracker.Exceptions.UserPermissionDenied;
+import com.elec5619p5g1.finance_tracker.Repository.LedgerRepository;
+import com.elec5619p5g1.finance_tracker.Repository.UserLedgerPermissionRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.*;
+
+<span class="fc" id="L23">@Slf4j</span>
+@Service
+@RequiredArgsConstructor
+public class LedgerService {
+    private final LedgerRepository ledgerRepository;
+    private final UserLedgerPermissionRepository userLedgerPermissionRepository;
+    private final UserService userService;
+
+    public Optional&lt;Ledger&gt; findById(long id) {
+<span class="fc" id="L32">        return ledgerRepository.findById(id);</span>
+    }
+
+    public Ledger createNewLedger(long userId, String name, String type) {
+<span class="fc" id="L36">        User user = userService.findById(userId).orElseThrow();</span>
+
+        LedgerType ledgerType;
+<span class="fc bfc" id="L39" title="All 3 branches covered.">        switch(type){</span>
+            case &quot;personal&quot;:
+<span class="fc" id="L41">                ledgerType = LedgerType.PERSONAL;</span>
+<span class="fc" id="L42">                break;</span>
+            case &quot;collab&quot;:
+<span class="fc" id="L44">                ledgerType = LedgerType.COLLAB;</span>
+<span class="fc" id="L45">                break;</span>
+            default:
+<span class="fc" id="L47">                throw new IllegalArgumentException(&quot;Invalid ledger type&quot;);</span>
+        }
+
+<span class="fc" id="L50">        Ledger ledger = new Ledger(name, ledgerType, user);</span>
+<span class="fc" id="L51">        ledgerRepository.save(ledger);</span>
+<span class="fc" id="L52">        return ledger;</span>
+    }
+
+    public boolean ifUserOwnedLedgerWithNameExists(long userId, String name) {
+<span class="fc" id="L56">        List&lt;Ledger&gt; ledgers = userService.getUserOwnedLedgers(userId);</span>
+
+<span class="fc" id="L58">        return ledgers.stream().anyMatch(ledger -&gt; ledger.getName().equals(name));</span>
+    }
+
+    public UserLedgerPermission createUserLedgerPermission(long inviterId, long invitedId, long ledgerId) {
+<span class="fc" id="L62">        User invitedUser = userService.findById(invitedId).orElseThrow();</span>
+<span class="fc" id="L63">        User invitedByUser = userService.findById(inviterId).orElseThrow();</span>
+<span class="fc" id="L64">        Ledger ledger = ledgerRepository.findById(ledgerId).orElseThrow();</span>
+
+<span class="fc" id="L66">        UserLedgerPermission userLedgerPermission = new UserLedgerPermission();</span>
+<span class="fc" id="L67">        userLedgerPermission.setUser(invitedUser);</span>
+<span class="fc" id="L68">        userLedgerPermission.setInvitedBy(invitedByUser);</span>
+<span class="fc" id="L69">        userLedgerPermission.setLedger(ledger);</span>
+<span class="fc" id="L70">        userLedgerPermission.setPermissionType(LedgerPermissionType.EDITABLE);</span>
+<span class="fc" id="L71">        userLedgerPermission.setInvitationStatus(LedgerInvitationStatus.PENDING);</span>
+
+<span class="fc" id="L73">        return userLedgerPermissionRepository.save(userLedgerPermission);</span>
+    }
+
+    public List&lt;UserLedgerPermission&gt; getUserReceivedLedgerPermissions(long userId) {
+<span class="fc" id="L77">        userService.findById(userId).orElseThrow();</span>
+<span class="fc" id="L78">        List&lt;UserLedgerPermission&gt; userLedgerPermissions = userLedgerPermissionRepository.findByUserIdOrderByInvitedAtDesc(userId);</span>
+<span class="fc" id="L79">        return userLedgerPermissions;</span>
+    }
+
+    public List&lt;UserLedgerPermission&gt; getUserReceivedLedgerPermissionsWithStatus(long userId, LedgerInvitationStatus status) {
+<span class="fc" id="L83">        userService.findById(userId).orElseThrow();</span>
+<span class="fc" id="L84">        List&lt;UserLedgerPermission&gt; userLedgerPermissions = userLedgerPermissionRepository.findByUserIdAndInvitationStatusOrderByInvitedAtDesc(userId, status);</span>
+<span class="fc" id="L85">        return userLedgerPermissions;</span>
+    }
+
+    public LedgerInvitationStatus setInvitationStatus(long permissionId, long userId, boolean accept) {
+<span class="fc" id="L89">        userService.findById(userId).orElseThrow();</span>
+<span class="fc" id="L90">        UserLedgerPermission permission = userLedgerPermissionRepository.findById(permissionId).orElseThrow();</span>
+
+<span class="fc bfc" id="L92" title="All 4 branches covered.">        if(permission.getUser().getId() == userId &amp;&amp; permission.getInvitationStatus().equals(LedgerInvitationStatus.PENDING)) {</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">            if (accept) {</span>
+<span class="fc" id="L94">                permission.setInvitationStatus(LedgerInvitationStatus.ACTIVE);</span>
+<span class="fc" id="L95">                userLedgerPermissionRepository.save(permission);</span>
+            } else {
+<span class="fc" id="L97">                permission.setInvitationStatus(LedgerInvitationStatus.DECLINE);</span>
+<span class="fc" id="L98">                userLedgerPermissionRepository.save(permission);</span>
+            }
+
+<span class="fc" id="L101">            return permission.getInvitationStatus();</span>
+        }
+
+<span class="fc" id="L104">        throw new IllegalArgumentException(&quot;Invalid invitation&quot;);</span>
+    }
+
+    public List&lt;LedgersCollaboratorsItem&gt; getAllCollaborators(long userId, long ledgerId) {
+<span class="fc" id="L108">        Ledger ledger = ledgerRepository.findById(ledgerId).orElseThrow();</span>
+<span class="fc" id="L109">        List&lt;LedgersCollaboratorsItem&gt; collaborators = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L110">        List&lt;UserLedgerPermission&gt; userLedgerPermissions = ledger.getUserPermissions();</span>
+
+<span class="fc" id="L112">        User owner = ledger.getOwner();</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">        boolean canEditCollaborators = owner.getId() == userId;</span>
+
+<span class="fc" id="L115">        collaborators.add(new LedgersCollaboratorsItem(owner.getAvatarUrl(), owner.getUsername(), &quot;Owner&quot;, &quot;&quot;, false));</span>
+<span class="pc" id="L116">        userLedgerPermissions.sort(Comparator.comparing(a -&gt; a.getUser().getUsername()));</span>
+
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (owner.getId() != userId) {</span>
+<span class="fc" id="L119">            User selfUser = userService.findById(userId).orElseThrow();</span>
+<span class="fc" id="L120">            collaborators.add(new LedgersCollaboratorsItem(selfUser.getAvatarUrl(), selfUser.getUsername(), &quot;Me&quot;, &quot;ACTIVE&quot;, false));</span>
+        }
+
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        for (UserLedgerPermission permission : userLedgerPermissions) {</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">            if(permission.getUser().getId() == owner.getId()) continue;</span>
+<span class="pc bpc" id="L125" title="3 of 4 branches missed.">            if(!permission.getInvitationStatus().equals(LedgerInvitationStatus.ACTIVE) &amp;&amp; owner.getId() != userId) continue;</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">            if(permission.getInvitationStatus().equals(LedgerInvitationStatus.REVOKED)) continue;</span>
+
+<span class="fc" id="L128">            collaborators.add(new LedgersCollaboratorsItem(permission.getUser().getAvatarUrl(), permission.getUser().getUsername(), permission.getPermissionType().name(), permission.getInvitationStatus().name(), canEditCollaborators));</span>
+<span class="fc" id="L129">        }</span>
+
+<span class="fc" id="L131">        return collaborators;</span>
+    }
+
+    public String checkEmailToInviteForLedgerAvailable(String email, long ledgerId, long userId) {
+<span class="fc" id="L135">        User user = userService.findByEmail(email).orElseThrow(InvalidInvitedUserException::new);</span>
+<span class="fc" id="L136">        Ledger ledger = ledgerRepository.findById(ledgerId).orElseThrow();</span>
+
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (ledger.getOwner().getId() != userId) {</span>
+<span class="fc" id="L139">            throw new UserPermissionDenied();</span>
+        }
+
+<span class="fc bfc" id="L142" title="All 4 branches covered.">        if (email.equals(&quot;admin@admin.com&quot;) || user.getId() == userId) {</span>
+<span class="fc" id="L143">            throw new InvalidInvitedUserException();</span>
+        }
+
+<span class="fc" id="L146">        List&lt;UserLedgerPermission&gt; userLedgerPermissions = ledger.getUserPermissions();</span>
+<span class="pc bpc" id="L147" title="2 of 6 branches missed.">        if (userLedgerPermissions.stream().anyMatch(permission -&gt; permission.getUser().getEmail().equals(email) &amp;&amp; !permission.getInvitationStatus().equals(LedgerInvitationStatus.REVOKED))) {</span>
+<span class="fc" id="L148">            throw new InvalidInvitedUserException();</span>
+        }
+
+<span class="fc" id="L151">        return user.getEmail();</span>
+    }
+
+    @Transactional
+    public Boolean inviteUsersForExistingLedger(long userId, long ledgerId, List&lt;String&gt; emails) {
+<span class="fc" id="L156">        log.debug(&quot;Invited emails: {}&quot;, emails);</span>
+
+<span class="fc" id="L158">        Ledger ledger = ledgerRepository.findById(ledgerId).orElseThrow();</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        if (ledger.getLedgerType().equals(LedgerType.PERSONAL)) throw new UserPermissionDenied();</span>
+
+<span class="fc bfc" id="L161" title="All 2 branches covered.">        if (ledger.getOwner().getId() != userId) {</span>
+<span class="fc" id="L162">            throw new UserPermissionDenied();</span>
+        }
+
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        for (String email : emails) {</span>
+<span class="fc" id="L166">            User invitedUser = userService.findByEmail(email).orElseThrow(InvalidInvitedUserException::new);</span>
+<span class="fc" id="L167">            Optional&lt;UserLedgerPermission&gt; existingPermission = userLedgerPermissionRepository.findByUserIdAndLedgerId(invitedUser.getId(), ledgerId);</span>
+
+<span class="fc bfc" id="L169" title="All 2 branches covered.">            if (existingPermission.isPresent()){</span>
+<span class="fc" id="L170">                UserLedgerPermission permission = existingPermission.get();</span>
+<span class="fc" id="L171">                log.debug(&quot;Ledger {} Permission Invitation Status: {}, id: {}, Status Ordinal: {}, Invited User Id: {}&quot;, permission.getLedger().getId(), permission.getInvitationStatus(), permission.getId(), permission.getInvitationStatus().ordinal(), invitedUser.getId());</span>
+
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">                if (permission.getInvitationStatus().equals(LedgerInvitationStatus.REVOKED)) {</span>
+<span class="fc" id="L174">                    permission.setInvitationStatus(LedgerInvitationStatus.PENDING);</span>
+<span class="fc" id="L175">                    userLedgerPermissionRepository.save(permission);</span>
+
+<span class="fc" id="L177">                    continue;</span>
+                }
+
+<span class="nc" id="L180">                throw new InvalidInvitedUserException();</span>
+            }
+
+<span class="fc" id="L183">            createUserLedgerPermission(userId, invitedUser.getId(), ledgerId);</span>
+<span class="fc" id="L184">        }</span>
+
+<span class="fc" id="L186">        return true;</span>
+    }
+
+    public LedgersCollaboratorsItem updateLedgerCollaboratorInvitation(long ledgerId, long userId, String username, String operation) {
+<span class="fc" id="L190">        Ledger ledger = ledgerRepository.findById(ledgerId).orElseThrow();</span>
+<span class="fc" id="L191">        User invitedUser = userService.findByUsername(username).orElseThrow(InvalidInvitedUserException::new);</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        if (ledger.getOwner().getId() != userId) {</span>
+<span class="fc" id="L193">            throw new UserPermissionDenied();</span>
+        }
+
+<span class="fc bfc" id="L196" title="All 2 branches covered.">        if (invitedUser.getId() == userId) {</span>
+<span class="fc" id="L197">            throw new InvalidInvitedUserException();</span>
+        }
+
+<span class="fc" id="L200">        UserLedgerPermission permission = userLedgerPermissionRepository.findByUserIdAndLedgerId(invitedUser.getId(), ledgerId).orElseThrow();</span>
+
+<span class="fc bfc" id="L202" title="All 3 branches covered.">        switch (operation) {</span>
+            case &quot;REVOKE&quot;:
+<span class="fc" id="L204">                permission.setInvitationStatus(LedgerInvitationStatus.REVOKED);</span>
+<span class="fc" id="L205">                break;</span>
+            case &quot;RETRY&quot;:
+<span class="fc bfc" id="L207" title="All 2 branches covered.">                if (permission.getInvitationStatus().equals(LedgerInvitationStatus.DECLINE)) {</span>
+<span class="fc" id="L208">                    permission.setInvitationStatus(LedgerInvitationStatus.PENDING);</span>
+                } else {
+<span class="fc" id="L210">                    throw new IllegalArgumentException();</span>
+                }
+                break;
+            default:
+<span class="fc" id="L214">                throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L216">        userLedgerPermissionRepository.save(permission);</span>
+
+<span class="pc bpc" id="L218" title="1 of 2 branches missed.">        return new LedgersCollaboratorsItem(invitedUser.getAvatarUrl(), invitedUser.getUsername(), permission.getPermissionType().name(), permission.getInvitationStatus().name(), ledger.getOwner().getId() == userId);</span>
+    }
+
+    public LedgersCollaboratorsItem alterLedgerCollaborationPermission(long ledgerId, long userId, String username, int newPermissionType) {
+<span class="fc" id="L222">        Ledger ledger = ledgerRepository.findById(ledgerId).orElseThrow();</span>
+<span class="fc" id="L223">        User invitedUser = userService.findByUsername(username).orElseThrow(InvalidInvitedUserException::new);</span>
+<span class="pc bpc" id="L224" title="1 of 2 branches missed.">        if (ledger.getOwner().getId() != userId) {</span>
+<span class="nc" id="L225">            throw new UserPermissionDenied();</span>
+        }
+
+<span class="pc bpc" id="L228" title="1 of 2 branches missed.">        if (invitedUser.getId() == userId) {</span>
+<span class="nc" id="L229">            throw new InvalidInvitedUserException();</span>
+        }
+
+<span class="fc" id="L232">        UserLedgerPermission permission = userLedgerPermissionRepository.findByUserIdAndLedgerId(invitedUser.getId(), ledgerId).orElseThrow();</span>
+
+<span class="pc bpc" id="L234" title="1 of 4 branches missed.">        if (!permission.getInvitationStatus().equals(LedgerInvitationStatus.ACTIVE) &amp;&amp; !permission.getInvitationStatus().equals(LedgerInvitationStatus.PENDING)) {</span>
+<span class="fc" id="L235">            throw new InvalidInvitedUserException();</span>
+        }
+
+<span class="fc bfc" id="L238" title="All 3 branches covered.">        switch (newPermissionType) {</span>
+            case 0:
+<span class="fc" id="L240">                permission.setPermissionType(LedgerPermissionType.READONLY);</span>
+<span class="fc" id="L241">                break;</span>
+            case 1:
+<span class="fc" id="L243">                permission.setPermissionType(LedgerPermissionType.EDITABLE);</span>
+<span class="fc" id="L244">                break;</span>
+            default:
+<span class="fc" id="L246">                throw new IllegalArgumentException();</span>
+        }
+<span class="fc" id="L248">        userLedgerPermissionRepository.save(permission);</span>
+
+<span class="pc bpc" id="L250" title="1 of 2 branches missed.">        return new LedgersCollaboratorsItem(invitedUser.getAvatarUrl(), invitedUser.getUsername(), permission.getPermissionType().name(), permission.getInvitationStatus().name(), ledger.getOwner().getId() == userId);</span>
+    }
+
+    public void updateMoney(Ledger ledger, BigDecimal moneyAmount, TransactionType transactionType) {
+<span class="pc bpc" id="L254" title="1 of 3 branches missed.">        switch(transactionType){</span>
+            case EXPENSE:
+<span class="fc" id="L256">                ledger.setExpense(ledger.getExpense().add(moneyAmount));</span>
+<span class="fc" id="L257">                ledger.setBalance(ledger.getBalance().subtract(moneyAmount));</span>
+<span class="fc" id="L258">                break;</span>
+            case INCOME:
+<span class="fc" id="L260">                ledger.setIncome(ledger.getIncome().add(moneyAmount));</span>
+<span class="fc" id="L261">                ledger.setBalance(ledger.getBalance().add(moneyAmount));</span>
+<span class="fc" id="L262">                break;</span>
+            default:
+<span class="nc" id="L264">                throw new IllegalArgumentException(&quot;Invalid transaction type&quot;);</span>
+        }
+
+<span class="fc" id="L267">        ledgerRepository.save(ledger);</span>
+<span class="fc" id="L268">    }</span>
+
+    public List&lt;User&gt; getActiveCollaboratedUsers(long ledgerId) {
+<span class="fc" id="L271">        Ledger ledger = ledgerRepository.findById(ledgerId).orElseThrow();</span>
+
+<span class="fc" id="L273">        List&lt;User&gt; userList = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L274">        List&lt;UserLedgerPermission&gt; userLedgerPermissionList = ledger.getUserPermissions();</span>
+<span class="fc bfc" id="L275" title="All 2 branches covered.">        for(UserLedgerPermission userLedgerPermission : userLedgerPermissionList){</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">            if (userLedgerPermission.getInvitationStatus() == LedgerInvitationStatus.ACTIVE) {</span>
+<span class="fc" id="L277">                userList.add(userService.findById(userLedgerPermission.getUser().getId()).orElseThrow());</span>
+            }
+<span class="fc" id="L279">        }</span>
+
+<span class="fc" id="L281">        return userList;</span>
+    }
+
+    public boolean setActive(long ledgerId, boolean active) {
+<span class="fc" id="L285">        Ledger ledger = ledgerRepository.findById(ledgerId).orElseThrow();</span>
+<span class="fc" id="L286">        ledger.setActive(active);</span>
+<span class="fc" id="L287">        ledgerRepository.save(ledger);</span>
+<span class="fc" id="L288">        return ledger.isActive();</span>
+    }
+
+    public void deleteLedger(long ledgerId) {
+<span class="fc" id="L292">        ledgerRepository.deleteById(ledgerId);</span>
+<span class="fc" id="L293">    }</span>
+
+    public Ledger save(Ledger ledger) {
+<span class="fc" id="L296">        return ledgerRepository.save(ledger);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

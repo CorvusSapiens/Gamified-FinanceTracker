@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SeedDataGenerator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.seed</a> &gt; <span class="el_source">SeedDataGenerator.java</span></div><h1>SeedDataGenerator.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.seed;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.elec5619p5g1.finance_tracker.Entity.Account;
+import com.elec5619p5g1.finance_tracker.Entity.Category;
+import com.elec5619p5g1.finance_tracker.Entity.CategoryBudget;
+import com.elec5619p5g1.finance_tracker.Entity.Ledger;
+import com.elec5619p5g1.finance_tracker.Entity.Transaction;
+import com.elec5619p5g1.finance_tracker.Entity.User;
+import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
+import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
+import com.elec5619p5g1.finance_tracker.Repository.CategoryBudgetRepository;
+import com.elec5619p5g1.finance_tracker.Repository.TransactionRepository;
+import com.elec5619p5g1.finance_tracker.Repository.UserRepository;
+import com.elec5619p5g1.finance_tracker.Services.AccountService;
+import com.elec5619p5g1.finance_tracker.Services.CategoryService;
+import com.elec5619p5g1.finance_tracker.Services.LedgerService;
+import com.elec5619p5g1.finance_tracker.Services.UserService;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+<span class="fc" id="L37">@Slf4j</span>
+@Service
+@RequiredArgsConstructor
+public class SeedDataGenerator {
+    private final UserService userService;
+    private final CategoryService categoryService;
+    private final LedgerService ledgerService;
+    private final AccountService accountService;
+    private final TransactionRepository transactionRepository;
+    private final CategoryBudgetRepository categoryBudgetRepository;
+    private final UserRepository userRepository;
+
+    @Value(&quot;${app.seed.demo-user.username:demo}&quot;)
+    private String demoUsername;
+
+    @Transactional
+    public void generateSeedData() {
+<span class="fc" id="L54">        log.info(&quot;Starting seed data generation...&quot;);</span>
+
+        try {
+            // Check if demo user already exists
+<span class="fc" id="L58">            Optional&lt;User&gt; existingUser = userService.findByUsername(demoUsername);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            if (existingUser.isPresent()) {</span>
+<span class="fc" id="L60">                log.warn(&quot;Demo user '{}' already exists. Skipping seed data generation.&quot;, demoUsername);</span>
+<span class="fc" id="L61">                throw new IllegalStateException(&quot;Demo user already exists. Cannot generate seed data.&quot;);</span>
+            }
+
+            // Create demo user
+<span class="fc" id="L65">            User demoUser = createDemoUser();</span>
+<span class="fc" id="L66">            log.info(&quot;Created demo user: {}&quot;, demoUsername);</span>
+
+            // Assign default categories to user
+<span class="fc" id="L69">            categoryService.impartUserDefaultCategories(demoUser);</span>
+<span class="fc" id="L70">            log.info(&quot;Assigned default categories to demo user&quot;);</span>
+
+            // Get categories
+<span class="fc" id="L73">            List&lt;Category&gt; expenseCategories = getCategoriesByType(TransactionType.EXPENSE);</span>
+<span class="fc" id="L74">            List&lt;Category&gt; incomeCategories = getCategoriesByType(TransactionType.INCOME);</span>
+
+            // Create accounts
+<span class="fc" id="L77">            Account savingsAccount = accountService.create(</span>
+<span class="fc" id="L78">                    demoUser.getId(),</span>
+                    &quot;Savings Account&quot;,
+                    new BigDecimal(&quot;5000.00&quot;),
+                    CurrencyType.AUD,
+                    false,
+                    null
+            );
+
+<span class="fc" id="L86">            Account checkingAccount = accountService.create(</span>
+<span class="fc" id="L87">                    demoUser.getId(),</span>
+                    &quot;Checking Account&quot;,
+                    new BigDecimal(&quot;1200.00&quot;),
+                    CurrencyType.AUD,
+                    false,
+                    null
+            );
+
+<span class="fc" id="L95">            Account creditCard = accountService.create(</span>
+<span class="fc" id="L96">                    demoUser.getId(),</span>
+                    &quot;Credit Card&quot;,
+                    new BigDecimal(&quot;0.00&quot;),
+                    CurrencyType.AUD,
+                    true,
+                    &quot;4532-****-****-1234&quot;
+            );
+
+<span class="fc" id="L104">            log.info(&quot;Created 3 accounts for demo user&quot;);</span>
+
+            // Create ledger
+<span class="fc" id="L107">            Ledger mainLedger = ledgerService.createNewLedger(demoUser.getId(), &quot;Main Ledger&quot;, &quot;personal&quot;);</span>
+<span class="fc" id="L108">            mainLedger.setBudget(new BigDecimal(&quot;3000.00&quot;)); // Monthly budget</span>
+<span class="fc" id="L109">            ledgerService.save(mainLedger);</span>
+<span class="fc" id="L110">            log.info(&quot;Created ledger: {}&quot;, mainLedger.getName());</span>
+
+            // Generate transactions for the past 2 weeks
+<span class="fc" id="L113">            LocalDate endDate = LocalDate.now();</span>
+<span class="fc" id="L114">            LocalDate startDate = endDate.minusDays(13); // 14 days total (including today)</span>
+
+<span class="fc" id="L116">            generateTransactions(</span>
+                    demoUser,
+                    mainLedger,
+<span class="fc" id="L119">                    Arrays.asList(savingsAccount, checkingAccount, creditCard),</span>
+                    expenseCategories,
+                    incomeCategories,
+                    startDate,
+                    endDate
+            );
+
+            // Set category budgets
+<span class="fc" id="L127">            setCategoryBudgets(mainLedger, expenseCategories);</span>
+
+<span class="fc" id="L129">            log.info(&quot;Seed data generation completed successfully!&quot;);</span>
+<span class="fc" id="L130">            log.info(&quot;Demo user credentials: username={}, password=demo123&quot;, demoUsername);</span>
+
+<span class="fc" id="L132">        } catch (IllegalStateException e) {</span>
+            // Re-throw IllegalStateException (e.g., user already exists)
+<span class="fc" id="L134">            throw e;</span>
+<span class="fc" id="L135">        } catch (Exception e) {</span>
+<span class="fc" id="L136">            log.error(&quot;Error generating seed data&quot;, e);</span>
+<span class="fc" id="L137">            throw new RuntimeException(&quot;Failed to generate seed data: &quot; + e.getMessage(), e);</span>
+<span class="fc" id="L138">        }</span>
+<span class="fc" id="L139">    }</span>
+
+    private User createDemoUser() {
+<span class="fc" id="L142">        User user = userService.createUser(demoUsername, demoUsername + &quot;@demo.com&quot;, &quot;demo123&quot;);</span>
+<span class="fc" id="L143">        user.setFirstName(&quot;Demo&quot;);</span>
+<span class="fc" id="L144">        user.setLastName(&quot;User&quot;);</span>
+<span class="fc" id="L145">        user.setIsActive(true);</span>
+<span class="fc" id="L146">        user.setDefaultCurrencyType(CurrencyType.AUD);</span>
+<span class="fc" id="L147">        return userRepository.save(user);</span>
+    }
+
+    private List&lt;Category&gt; getCategoriesByType(TransactionType type) {
+<span class="fc" id="L151">        List&lt;Category&gt; categories = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        String[] categoryNames = type == TransactionType.EXPENSE</span>
+<span class="fc" id="L153">                ? categoryService.expenseDefaultCategories</span>
+<span class="fc" id="L154">                : categoryService.incomeDefaultCategories;</span>
+
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        for (String name : categoryNames) {</span>
+<span class="fc" id="L157">            categoryService.findByNameAndTransactionType(name, type)</span>
+<span class="fc" id="L158">                    .ifPresent(categories::add);</span>
+        }
+<span class="fc" id="L160">        return categories;</span>
+    }
+
+    private void generateTransactions(
+            User user,
+            Ledger ledger,
+            List&lt;Account&gt; accounts,
+            List&lt;Category&gt; expenseCategories,
+            List&lt;Category&gt; incomeCategories,
+            LocalDate startDate,
+            LocalDate endDate) {
+
+<span class="fc" id="L172">        Random random = new Random(42); // Fixed seed for reproducible data</span>
+<span class="fc" id="L173">        List&lt;Transaction&gt; transactions = new ArrayList&lt;&gt;();</span>
+
+        // Track account balances
+<span class="fc" id="L176">        Map&lt;Account, BigDecimal&gt; accountBalances = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        for (Account account : accounts) {</span>
+<span class="fc" id="L178">            accountBalances.put(account, account.getBalance());</span>
+<span class="fc" id="L179">        }</span>
+
+        // Generate transactions for each day
+<span class="fc" id="L182">        LocalDate currentDate = startDate;</span>
+<span class="fc bfc" id="L183" title="All 2 branches covered.">        while (!currentDate.isAfter(endDate)) {</span>
+<span class="fc" id="L184">            int dayOfWeek = currentDate.getDayOfWeek().getValue(); // 1=Monday, 7=Sunday</span>
+
+            // Generate income (less frequent - maybe 1-2 times per week)
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            if (random.nextDouble() &lt; 0.15) { // 15% chance of income on any given day</span>
+<span class="fc" id="L188">                generateIncomeTransaction(user, ledger, accounts, incomeCategories, currentDate, random, accountBalances);</span>
+            }
+
+            // Generate expenses (more frequent - 1-4 per day)
+<span class="fc" id="L192">            int expenseCount = generateExpenseCount(dayOfWeek, random);</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">            for (int i = 0; i &lt; expenseCount; i++) {</span>
+<span class="fc" id="L194">                Transaction transaction = generateExpenseTransaction(</span>
+                        user, ledger, accounts, expenseCategories, currentDate, random, accountBalances
+                );
+<span class="pc bpc" id="L197" title="1 of 2 branches missed.">                if (transaction != null) {</span>
+<span class="fc" id="L198">                    transactions.add(transaction);</span>
+                }
+            }
+
+<span class="fc" id="L202">            currentDate = currentDate.plusDays(1);</span>
+<span class="fc" id="L203">        }</span>
+
+        // Save all transactions
+<span class="fc" id="L206">        transactionRepository.saveAll(transactions);</span>
+<span class="fc" id="L207">        log.info(&quot;Generated {} transactions for the period {} to {}&quot;, </span>
+<span class="fc" id="L208">                transactions.size(), startDate, endDate);</span>
+
+        // Update account balances
+<span class="fc bfc" id="L211" title="All 2 branches covered.">        for (Account account : accounts) {</span>
+<span class="fc" id="L212">            account.setBalance(accountBalances.get(account));</span>
+<span class="fc" id="L213">            accountService.save(account);</span>
+<span class="fc" id="L214">        }</span>
+<span class="fc" id="L215">    }</span>
+
+    private int generateExpenseCount(int dayOfWeek, Random random) {
+        // Weekends have more expenses
+<span class="fc bfc" id="L219" title="All 4 branches covered.">        if (dayOfWeek == 6 || dayOfWeek == 7) { // Saturday or Sunday</span>
+<span class="fc" id="L220">            return random.nextInt(3) + 2; // 2-4 expenses</span>
+        } else {
+<span class="fc" id="L222">            return random.nextInt(3) + 1; // 1-3 expenses</span>
+        }
+    }
+
+    private void generateIncomeTransaction(
+            User user,
+            Ledger ledger,
+            List&lt;Account&gt; accounts,
+            List&lt;Category&gt; incomeCategories,
+            LocalDate date,
+            Random random,
+            Map&lt;Account, BigDecimal&gt; accountBalances) {
+
+<span class="pc bpc" id="L235" title="1 of 2 branches missed.">        if (incomeCategories.isEmpty()) return;</span>
+
+<span class="fc" id="L237">        Category category = incomeCategories.get(random.nextInt(incomeCategories.size()));</span>
+<span class="fc" id="L238">        Account account = accounts.get(0); // Usually goes to savings or checking</span>
+
+        // Income amounts
+        BigDecimal amount;
+        String name;
+<span class="pc bpc" id="L243" title="4 of 5 branches missed.">        switch (category.getName()) {</span>
+            case &quot;Salary&quot; -&gt; {
+<span class="fc" id="L245">                amount = new BigDecimal(&quot;3500.00&quot;);</span>
+<span class="fc" id="L246">                name = &quot;Monthly Salary&quot;;</span>
+<span class="fc" id="L247">            }</span>
+            case &quot;Scholarship&quot; -&gt; {
+<span class="nc" id="L249">                amount = new BigDecimal(&quot;1200.00&quot;);</span>
+<span class="nc" id="L250">                name = &quot;University Scholarship&quot;;</span>
+<span class="nc" id="L251">            }</span>
+            case &quot;Bonus&quot; -&gt; {
+<span class="nc" id="L253">                amount = new BigDecimal(&quot;500.00&quot;);</span>
+<span class="nc" id="L254">                name = &quot;Performance Bonus&quot;;</span>
+<span class="nc" id="L255">            }</span>
+            case &quot;Investment&quot; -&gt; {
+<span class="nc" id="L257">                amount = new BigDecimal(&quot;150.00&quot;).add(</span>
+<span class="nc" id="L258">                        new BigDecimal(random.nextDouble() * 200).setScale(2, RoundingMode.HALF_UP)</span>
+                );
+<span class="nc" id="L260">                name = &quot;Investment Returns&quot;;</span>
+<span class="nc" id="L261">            }</span>
+            default -&gt; {
+<span class="nc" id="L263">                amount = new BigDecimal(&quot;200.00&quot;).add(</span>
+<span class="nc" id="L264">                        new BigDecimal(random.nextDouble() * 300).setScale(2, RoundingMode.HALF_UP)</span>
+                );
+<span class="nc" id="L266">                name = &quot;Other Income&quot;;</span>
+            }
+        }
+
+<span class="fc" id="L270">        createTransaction(user, ledger, account, category, TransactionType.INCOME, name, amount, date, accountBalances);</span>
+<span class="fc" id="L271">    }</span>
+
+    private Transaction generateExpenseTransaction(
+            User user,
+            Ledger ledger,
+            List&lt;Account&gt; accounts,
+            List&lt;Category&gt; expenseCategories,
+            LocalDate date,
+            Random random,
+            Map&lt;Account, BigDecimal&gt; accountBalances) {
+
+<span class="pc bpc" id="L282" title="1 of 2 branches missed.">        if (expenseCategories.isEmpty()) return null;</span>
+
+<span class="fc" id="L284">        Category category = expenseCategories.get(random.nextInt(expenseCategories.size()));</span>
+        
+        // Select account based on category (some expenses use credit card more often)
+<span class="pc bpc" id="L287" title="2 of 3 branches missed.">        Account account = switch (category.getName()) {</span>
+<span class="nc" id="L288">            case &quot;Shopping&quot;, &quot;Entertainment&quot; -&gt; accounts.get(random.nextInt(3)); // Can use any account</span>
+<span class="nc" id="L289">            case &quot;Rent&quot; -&gt; accounts.get(0); // Usually checking or savings</span>
+<span class="fc" id="L290">            default -&gt; accounts.get(random.nextInt(2) + 1); // Checking or credit card</span>
+        };
+
+        // Generate realistic amounts based on category
+<span class="fc" id="L294">        BigDecimal amount = generateExpenseAmount(category.getName(), random);</span>
+<span class="fc" id="L295">        String name = generateTransactionName(category.getName(), random);</span>
+
+        // Check if account has enough balance (for non-credit accounts)
+<span class="pc bpc" id="L298" title="1 of 4 branches missed.">        if (!account.isCard() &amp;&amp; accountBalances.get(account).compareTo(amount) &lt; 0) {</span>
+            // Use a different account or reduce amount
+<span class="nc" id="L300">            account = accounts.stream()</span>
+<span class="nc bnc" id="L301" title="All 4 branches missed.">                    .filter(acc -&gt; acc.isCard() || accountBalances.get(acc).compareTo(amount) &gt;= 0)</span>
+<span class="nc" id="L302">                    .findFirst()</span>
+<span class="nc" id="L303">                    .orElse(accounts.get(2)); // Default to credit card</span>
+        }
+
+<span class="fc" id="L306">        return createTransaction(user, ledger, account, category, TransactionType.EXPENSE, name, amount, date, accountBalances);</span>
+    }
+
+    private BigDecimal generateExpenseAmount(String categoryName, Random random) {
+<span class="pc bpc" id="L310" title="7 of 8 branches missed.">        return switch (categoryName) {</span>
+<span class="nc" id="L311">            case &quot;Rent&quot; -&gt; new BigDecimal(&quot;1200.00&quot;); // Fixed rent</span>
+<span class="fc" id="L312">            case &quot;Food&quot; -&gt; new BigDecimal(&quot;15.00&quot;).add(</span>
+<span class="fc" id="L313">                    new BigDecimal(random.nextDouble() * 45).setScale(2, RoundingMode.HALF_UP)</span>
+            ); // $15-$60
+<span class="nc" id="L315">            case &quot;Grocery&quot; -&gt; new BigDecimal(&quot;30.00&quot;).add(</span>
+<span class="nc" id="L316">                    new BigDecimal(random.nextDouble() * 120).setScale(2, RoundingMode.HALF_UP)</span>
+            ); // $30-$150
+<span class="nc" id="L318">            case &quot;Shopping&quot; -&gt; new BigDecimal(&quot;25.00&quot;).add(</span>
+<span class="nc" id="L319">                    new BigDecimal(random.nextDouble() * 175).setScale(2, RoundingMode.HALF_UP)</span>
+            ); // $25-$200
+<span class="nc" id="L321">            case &quot;Entertainment&quot; -&gt; new BigDecimal(&quot;20.00&quot;).add(</span>
+<span class="nc" id="L322">                    new BigDecimal(random.nextDouble() * 80).setScale(2, RoundingMode.HALF_UP)</span>
+            ); // $20-$100
+<span class="nc" id="L324">            case &quot;Loan&quot; -&gt; new BigDecimal(&quot;300.00&quot;); // Fixed loan payment</span>
+<span class="nc" id="L325">            case &quot;Debt&quot; -&gt; new BigDecimal(&quot;150.00&quot;).add(</span>
+<span class="nc" id="L326">                    new BigDecimal(random.nextDouble() * 100).setScale(2, RoundingMode.HALF_UP)</span>
+            ); // $150-$250
+<span class="nc" id="L328">            default -&gt; new BigDecimal(&quot;10.00&quot;).add(</span>
+<span class="nc" id="L329">                    new BigDecimal(random.nextDouble() * 90).setScale(2, RoundingMode.HALF_UP)</span>
+            ); // $10-$100
+        };
+    }
+
+    private String generateTransactionName(String categoryName, Random random) {
+<span class="fc" id="L335">        Map&lt;String, List&lt;String&gt;&gt; nameMap = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L336">        nameMap.put(&quot;Food&quot;, Arrays.asList(&quot;Lunch at Cafe&quot;, &quot;Dinner&quot;, &quot;Breakfast&quot;, &quot;Coffee&quot;, &quot;Fast Food&quot;, &quot;Restaurant&quot;));</span>
+<span class="fc" id="L337">        nameMap.put(&quot;Grocery&quot;, Arrays.asList(&quot;Woolworths&quot;, &quot;Coles&quot;, &quot;Local Market&quot;, &quot;Supermarket&quot;, &quot;Grocery Shopping&quot;));</span>
+<span class="fc" id="L338">        nameMap.put(&quot;Shopping&quot;, Arrays.asList(&quot;Amazon Purchase&quot;, &quot;Clothing Store&quot;, &quot;Electronics&quot;, &quot;Online Shopping&quot;, &quot;Department Store&quot;));</span>
+<span class="fc" id="L339">        nameMap.put(&quot;Entertainment&quot;, Arrays.asList(&quot;Movie Tickets&quot;, &quot;Concert&quot;, &quot;Netflix Subscription&quot;, &quot;Spotify&quot;, &quot;Game Purchase&quot;));</span>
+<span class="fc" id="L340">        nameMap.put(&quot;Rent&quot;, Arrays.asList(&quot;Monthly Rent&quot;, &quot;Apartment Rent&quot;));</span>
+<span class="fc" id="L341">        nameMap.put(&quot;Loan&quot;, Arrays.asList(&quot;Car Loan Payment&quot;, &quot;Student Loan&quot;, &quot;Personal Loan&quot;));</span>
+<span class="fc" id="L342">        nameMap.put(&quot;Debt&quot;, Arrays.asList(&quot;Credit Card Payment&quot;, &quot;Debt Repayment&quot;));</span>
+<span class="fc" id="L343">        nameMap.put(&quot;Others&quot;, Arrays.asList(&quot;Miscellaneous Expense&quot;, &quot;Other Purchase&quot;));</span>
+
+<span class="fc" id="L345">        List&lt;String&gt; names = nameMap.getOrDefault(categoryName, Arrays.asList(categoryName + &quot; Expense&quot;));</span>
+<span class="fc" id="L346">        return names.get(random.nextInt(names.size()));</span>
+    }
+
+    private Transaction createTransaction(
+            User user,
+            Ledger ledger,
+            Account account,
+            Category category,
+            TransactionType type,
+            String name,
+            BigDecimal amount,
+            LocalDate date,
+            Map&lt;Account, BigDecimal&gt; accountBalances) {
+
+<span class="fc" id="L360">        Transaction transaction = new Transaction(</span>
+                type,
+                name,
+                amount,
+                CurrencyType.AUD,
+                date,
+                user,
+                ledger,
+                category,
+                account
+        );
+
+        // Update account balance in memory
+<span class="fc" id="L373">        BigDecimal currentBalance = accountBalances.get(account);</span>
+<span class="fc bfc" id="L374" title="All 2 branches covered.">        if (type == TransactionType.INCOME) {</span>
+<span class="fc" id="L375">            accountBalances.put(account, currentBalance.add(amount));</span>
+        } else {
+<span class="fc" id="L377">            accountBalances.put(account, currentBalance.subtract(amount));</span>
+        }
+
+        // Update ledger and account balances (these will be persisted when transaction is saved)
+<span class="fc" id="L381">        ledgerService.updateMoney(ledger, amount, type);</span>
+<span class="fc" id="L382">        accountService.updateMoney(account, amount, type);</span>
+
+<span class="fc" id="L384">        return transaction;</span>
+    }
+
+    private void setCategoryBudgets(Ledger ledger, List&lt;Category&gt; expenseCategories) {
+<span class="fc" id="L388">        Map&lt;String, BigDecimal&gt; budgetMap = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L389">        budgetMap.put(&quot;Food&quot;, new BigDecimal(&quot;400.00&quot;));</span>
+<span class="fc" id="L390">        budgetMap.put(&quot;Grocery&quot;, new BigDecimal(&quot;350.00&quot;));</span>
+<span class="fc" id="L391">        budgetMap.put(&quot;Shopping&quot;, new BigDecimal(&quot;500.00&quot;));</span>
+<span class="fc" id="L392">        budgetMap.put(&quot;Entertainment&quot;, new BigDecimal(&quot;300.00&quot;));</span>
+<span class="fc" id="L393">        budgetMap.put(&quot;Rent&quot;, new BigDecimal(&quot;1200.00&quot;));</span>
+<span class="fc" id="L394">        budgetMap.put(&quot;Loan&quot;, new BigDecimal(&quot;300.00&quot;));</span>
+<span class="fc" id="L395">        budgetMap.put(&quot;Debt&quot;, new BigDecimal(&quot;200.00&quot;));</span>
+<span class="fc" id="L396">        budgetMap.put(&quot;Others&quot;, new BigDecimal(&quot;200.00&quot;));</span>
+
+<span class="fc bfc" id="L398" title="All 2 branches covered.">        for (Category category : expenseCategories) {</span>
+<span class="fc" id="L399">            BigDecimal budget = budgetMap.getOrDefault(category.getName(), new BigDecimal(&quot;100.00&quot;));</span>
+<span class="fc" id="L400">            CategoryBudget categoryBudget = new CategoryBudget();</span>
+<span class="fc" id="L401">            categoryBudget.setLedger(ledger);</span>
+<span class="fc" id="L402">            categoryBudget.setCategory(category);</span>
+<span class="fc" id="L403">            categoryBudget.setBudget(budget);</span>
+<span class="fc" id="L404">            categoryBudgetRepository.save(categoryBudget);</span>
+<span class="fc" id="L405">        }</span>
+
+<span class="fc" id="L407">        log.info(&quot;Set category budgets for {} categories&quot;, expenseCategories.size());</span>
+<span class="fc" id="L408">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

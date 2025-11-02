@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TransactionController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.Controllers</a> &gt; <span class="el_source">TransactionController.java</span></div><h1>TransactionController.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.Controllers;
+
+import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.elec5619p5g1.finance_tracker.DTO.DialogFormDataError;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateRecurrentTransactionDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionOptionsDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionLogDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionLogRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionSummary;
+import com.elec5619p5g1.finance_tracker.Entity.Account;
+import com.elec5619p5g1.finance_tracker.Entity.Category;
+import com.elec5619p5g1.finance_tracker.Entity.Ledger;
+import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
+import com.elec5619p5g1.finance_tracker.Enum.RecurrenceIntervalUnit;
+import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
+import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
+import com.elec5619p5g1.finance_tracker.Services.AccountService;
+import com.elec5619p5g1.finance_tracker.Services.CategoryService;
+import com.elec5619p5g1.finance_tracker.Services.LedgerService;
+import com.elec5619p5g1.finance_tracker.Services.RecurringTransactionService;
+import com.elec5619p5g1.finance_tracker.Services.TransactionService;
+import com.elec5619p5g1.finance_tracker.Services.UserService;
+import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+<span class="fc" id="L42">@Slf4j</span>
+@RestController
+@RequiredArgsConstructor
+@RequestMapping(&quot;/api/transaction&quot;)
+
+public class TransactionController {
+    private final TransactionService transactionService;
+    private final RecurringTransactionService recurringTransactionService;
+    private final UserService userService;
+    private final DataUtils dataUtils;
+    private final LedgerService ledgerService;
+    private final AccountService accountService;
+    private final CategoryService categoryService;
+
+    @PostMapping(&quot;/create&quot;)
+    public ResponseEntity&lt;?&gt; createTransaction(@RequestBody CreateTransactionRequest createTransactionRequest) {
+<span class="fc" id="L58">        long userId = SecurityUtils.getCurrentUserId();</span>
+<span class="fc" id="L59">        log.info(&quot;Creating transaction, {}&quot;, createTransactionRequest);</span>
+        // Category Validate
+        Category category;
+        try {
+<span class="pc bpc" id="L63" title="1 of 4 branches missed.">            if (!userService.getUserAccessibleCategories(userId).stream().anyMatch(c -&gt; c.getId() == dataUtils.parseId(createTransactionRequest.getCategory()))) {</span>
+<span class="fc" id="L64">                throw new IllegalArgumentException();</span>
+            } else {
+<span class="fc" id="L66">                category = categoryService.findById(dataUtils.parseId(createTransactionRequest.getCategory()));</span>
+            }
+<span class="fc" id="L68">        } catch (Exception e) {</span>
+<span class="fc" id="L69">            DialogFormDataError dialogFormDataError = new DialogFormDataError(&quot;category&quot;, &quot;Invalid category selection for this transaction&quot;);</span>
+<span class="fc" id="L70">            log.error(&quot;Error creating transaction: category error, {}&quot;, e.getMessage());</span>
+<span class="fc" id="L71">            return ResponseEntity.badRequest().body(dialogFormDataError);</span>
+<span class="fc" id="L72">        }</span>
+
+        // Type Validate
+        TransactionType type;
+        try {
+<span class="fc" id="L77">            type = dataUtils.getTransactionType(createTransactionRequest.getType());</span>
+<span class="nc" id="L78">        } catch (Exception e) {</span>
+<span class="nc" id="L79">            DialogFormDataError dialogFormDataError = new DialogFormDataError(&quot;type&quot;, &quot;Invalid type selection for this transaction&quot;);</span>
+<span class="nc" id="L80">            log.error(&quot;Error creating transaction: type error, {}&quot;, e.getMessage());</span>
+<span class="nc" id="L81">            return ResponseEntity.badRequest().body(dialogFormDataError);</span>
+<span class="fc" id="L82">        }</span>
+
+        // Money Amount Validate
+        BigDecimal amount;
+        try {
+<span class="fc" id="L87">            amount = dataUtils.parseAmount(createTransactionRequest.getAmount());</span>
+<span class="fc" id="L88">        } catch (Exception e) {</span>
+<span class="fc" id="L89">            DialogFormDataError dialogFormDataError = new DialogFormDataError(&quot;amount&quot;, &quot;Invalid money amount for the new transaction. &quot;);</span>
+<span class="fc" id="L90">            log.error(&quot;Error creating transaction: amount error, {}&quot;, e.getMessage());</span>
+<span class="fc" id="L91">            return ResponseEntity.badRequest().body(dialogFormDataError);</span>
+<span class="fc" id="L92">        }</span>
+
+        // Ledger Option Validate
+        Ledger ledger;
+        try {
+<span class="pc bpc" id="L97" title="1 of 4 branches missed.">            if (!userService.getUserEditableLedgers(userId).stream().anyMatch(l -&gt; l.getId() == dataUtils.parseId(createTransactionRequest.getLedger()))){</span>
+<span class="fc" id="L98">                throw new IllegalArgumentException();</span>
+            } else {
+<span class="fc" id="L100">                ledger = ledgerService.findById(dataUtils.parseId(createTransactionRequest.getLedger())).orElseThrow();</span>
+            }
+<span class="fc" id="L102">        }  catch (Exception e) {</span>
+<span class="fc" id="L103">            DialogFormDataError dialogFormDataError = new DialogFormDataError(&quot;ledger&quot;, &quot;Invalid ledger selection for the new transaction. &quot;);</span>
+<span class="fc" id="L104">            log.error(&quot;Error creating transaction: ledger error, {}&quot;, e.getMessage());</span>
+<span class="fc" id="L105">            return ResponseEntity.badRequest().body(dialogFormDataError);</span>
+<span class="fc" id="L106">        }</span>
+
+        // Account Option Validate
+        Account account;
+        try {
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            if (accountService.findByIdAndUserId(dataUtils.parseId(createTransactionRequest.getAccount()), userId).isEmpty()) {</span>
+<span class="fc" id="L112">                throw new IllegalArgumentException();</span>
+            } else {
+<span class="fc" id="L114">                account = accountService.findById(dataUtils.parseId(createTransactionRequest.getAccount())).orElseThrow();</span>
+            }
+<span class="fc" id="L116">        } catch (Exception e) {</span>
+<span class="fc" id="L117">            DialogFormDataError dialogFormDataError = new DialogFormDataError(&quot;account&quot;, &quot;Invalid account selection for the new transaction. &quot;);</span>
+<span class="fc" id="L118">            log.error(&quot;Error creating transaction: account error, {}&quot;, e.getMessage());</span>
+<span class="fc" id="L119">            return ResponseEntity.badRequest().body(dialogFormDataError);</span>
+<span class="fc" id="L120">        }</span>
+
+        // Currency Validate
+        CurrencyType currency;
+        try {
+<span class="fc" id="L125">            currency = dataUtils.getCurrencyType(createTransactionRequest.getCurrency());</span>
+<span class="fc" id="L126">        }  catch (Exception e) {</span>
+<span class="fc" id="L127">            DialogFormDataError dialogFormDataError = new DialogFormDataError(&quot;currency&quot;, &quot;Invalid currency selection for the new transaction. &quot;);</span>
+<span class="fc" id="L128">            log.error(&quot;Error creating transaction: currency error, {}&quot;, e.getMessage());</span>
+<span class="fc" id="L129">            return ResponseEntity.badRequest().body(dialogFormDataError);</span>
+<span class="fc" id="L130">        }</span>
+
+        // Date Validate
+<span class="fc" id="L133">        LocalDate transactionDate =  LocalDate.now();</span>
+<span class="fc" id="L134">        LocalDate recurStartDate = LocalDate.now();</span>
+<span class="fc" id="L135">        LocalDate recurEndDate = LocalDate.now().plusDays(1);</span>
+<span class="fc" id="L136">        int interval = 0;</span>
+<span class="fc" id="L137">        RecurrenceIntervalUnit intervalUnit = RecurrenceIntervalUnit.DAILY;</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (!createTransactionRequest.isRecurrent()) {</span>
+            try {
+<span class="fc" id="L140">                transactionDate = LocalDate.parse(createTransactionRequest.getDate());</span>
+<span class="fc" id="L141">            } catch (Exception e) {</span>
+<span class="fc" id="L142">                DialogFormDataError dialogFormDataError = new DialogFormDataError(&quot;date&quot;, &quot;Invalid date for the new transaction. &quot;);</span>
+<span class="fc" id="L143">                log.error(&quot;Error creating transaction: date error, {}&quot;, e.getMessage());</span>
+<span class="fc" id="L144">                return ResponseEntity.badRequest().body(dialogFormDataError);</span>
+<span class="fc" id="L145">            }</span>
+        } else {
+            try {
+<span class="fc" id="L148">                recurStartDate = LocalDate.parse(createTransactionRequest.getRecurStartDate());</span>
+<span class="fc" id="L149">            }  catch (Exception e) {</span>
+<span class="fc" id="L150">                DialogFormDataError dialogFormDataError = new DialogFormDataError(&quot;recurStartDate&quot;, &quot;Invalid date for the new transaction. &quot;);</span>
+<span class="fc" id="L151">                log.error(&quot;Error creating transaction: recurStartDate error, {}&quot;, e.getMessage());</span>
+<span class="fc" id="L152">                return ResponseEntity.badRequest().body(dialogFormDataError);</span>
+<span class="fc" id="L153">            }</span>
+
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            if (createTransactionRequest.isHasEndDate()) {</span>
+                try {
+<span class="fc" id="L157">                    recurEndDate = LocalDate.parse(createTransactionRequest.getRecurEndDate());</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">                    if (!recurStartDate.isBefore(recurEndDate)) {</span>
+<span class="fc" id="L159">                        throw new IllegalArgumentException();</span>
+                    }
+<span class="fc" id="L161">                } catch (Exception e) {</span>
+<span class="fc" id="L162">                    DialogFormDataError dialogFormDataError = new DialogFormDataError(&quot;recurEndDate&quot;, &quot;Invalid date for the new transaction. &quot;);</span>
+<span class="fc" id="L163">                    log.error(&quot;Error creating transaction: recurEndDate error, {}&quot;, e.getMessage());</span>
+<span class="fc" id="L164">                    return ResponseEntity.badRequest().body(dialogFormDataError);</span>
+<span class="fc" id="L165">                }</span>
+            }
+
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            if (!createTransactionRequest.getInterval().matches(&quot;^[0-9]+$&quot;)) {</span>
+<span class="fc" id="L169">                DialogFormDataError dialogFormDataError = new DialogFormDataError(&quot;interval&quot;, &quot;Invalid interval for the new transaction. &quot;);</span>
+<span class="fc" id="L170">                log.error(&quot;Error creating transaction: interval error&quot;);</span>
+<span class="fc" id="L171">                return ResponseEntity.badRequest().body(dialogFormDataError);</span>
+            }
+<span class="fc" id="L173">            interval = Integer.parseInt(createTransactionRequest.getInterval());</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">            if(interval &lt;= 0) {</span>
+<span class="fc" id="L175">                DialogFormDataError dialogFormDataError = new DialogFormDataError(&quot;interval&quot;, &quot;Invalid interval for the new transaction. &quot;);</span>
+<span class="fc" id="L176">                log.error(&quot;Error creating transaction: Interval must be a positive integer&quot;);</span>
+<span class="fc" id="L177">                return ResponseEntity.badRequest().body(dialogFormDataError);</span>
+            }
+
+            try {
+<span class="fc" id="L181">                intervalUnit = dataUtils.getRecurrenceType(createTransactionRequest.getUnit());</span>
+<span class="fc" id="L182">            } catch (IllegalArgumentException e) {</span>
+<span class="fc" id="L183">                DialogFormDataError dialogFormDataError = new DialogFormDataError(&quot;unit&quot;, &quot;Invalid unit selection for the new transaction. &quot;);</span>
+<span class="fc" id="L184">                log.error(&quot;Error creating transaction: unit error, {}&quot;, e.getMessage());</span>
+<span class="fc" id="L185">                return ResponseEntity.badRequest().body(dialogFormDataError);</span>
+<span class="fc" id="L186">            }</span>
+        }
+
+<span class="fc" id="L189">        log.info(&quot;Transaction is recurrent: {}&quot;, createTransactionRequest.isRecurrent());</span>
+        try {
+<span class="fc bfc" id="L191" title="All 2 branches covered.">            if(!createTransactionRequest.isRecurrent()) {</span>
+<span class="fc" id="L192">                CreateTransactionDTO dto = transactionService.createTransaction(userId, createTransactionRequest.getName(), category, account, type, currency, amount, transactionDate, ledger);</span>
+<span class="fc" id="L193">                log.info(&quot;Created transaction record for user {}, transaction id: {}&quot;, userId, dto.getTransactionId());</span>
+<span class="fc" id="L194">                return ResponseEntity.ok(dto);</span>
+            } else {
+<span class="fc" id="L196">                CreateRecurrentTransactionDTO dto = recurringTransactionService.newRecurrentTransactionTemplate(userId, createTransactionRequest.getName(), ledger, category, account, type, currency, amount, intervalUnit, interval, recurStartDate, createTransactionRequest.isHasEndDate(), recurEndDate);</span>
+<span class="fc" id="L197">                log.info(&quot;Created recurrent  transaction record for user {}, template id: {}&quot;, userId, dto.getTemplateId());</span>
+<span class="fc" id="L198">                return ResponseEntity.ok(dto);</span>
+            }
+<span class="fc" id="L200">        } catch (Exception e) {</span>
+<span class="fc" id="L201">            log.error(&quot;Error when creating transaction (isRecurrent:{}) for user {}: {}&quot;, createTransactionRequest.isRecurrent(), userId, e.getMessage(), e.getStackTrace());</span>
+<span class="fc" id="L202">            return ResponseEntity.badRequest().body(e.getMessage());</span>
+        }
+    }
+
+    @GetMapping(&quot;/options&quot;)
+    public ResponseEntity&lt;CreateTransactionOptionsDTO&gt; getTransactionOptions() {
+<span class="fc" id="L208">        long userId = SecurityUtils.getCurrentUserId();</span>
+
+        try {
+<span class="fc" id="L211">            CreateTransactionOptionsDTO dto = new CreateTransactionOptionsDTO();</span>
+
+<span class="fc" id="L213">            List&lt;CurrencyType&gt; userCurrencies = userService.getUserCurrencies(userId);</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">            for (CurrencyType c : userCurrencies) {</span>
+<span class="fc" id="L215">                dto.addOptions(CreateTransactionOptionsDTO.OptionsType.Currency, c.getShortCode(), c.name());</span>
+<span class="fc" id="L216">            }</span>
+
+<span class="fc" id="L218">            List&lt;Category&gt; userCategories = userService.getUserAccessibleCategories(userId);</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">            for (Category c : userCategories) {</span>
+<span class="pc bpc" id="L220" title="1 of 2 branches missed.">                if (c.getTransactionType() == TransactionType.EXPENSE) {</span>
+<span class="fc" id="L221">                    dto.addOptions(CreateTransactionOptionsDTO.OptionsType.ExpenseCategory, String.valueOf(c.getId()), c.getName());</span>
+                } else {
+<span class="nc" id="L223">                    dto.addOptions(CreateTransactionOptionsDTO.OptionsType.IncomeCategory, String.valueOf(c.getId()), c.getName());</span>
+                }
+<span class="fc" id="L225">            }</span>
+
+<span class="fc" id="L227">            List&lt;Account&gt; userAccounts = userService.getUserAccounts(userId);</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">            for (Account a : userAccounts) {</span>
+<span class="fc" id="L229">                dto.addOptions(CreateTransactionOptionsDTO.OptionsType.Account, String.valueOf(a.getId()), a.getName());</span>
+<span class="fc" id="L230">            }</span>
+
+<span class="fc" id="L232">            List&lt;Ledger&gt; userLedgers = userService.getUserEditableLedgers(userId);</span>
+<span class="fc bfc" id="L233" title="All 2 branches covered.">            for (Ledger l : userLedgers) {</span>
+<span class="fc" id="L234">                dto.addOptions(CreateTransactionOptionsDTO.OptionsType.Ledger, String.valueOf(l.getId()), l.getName(), l.getLedgerType().getCode());</span>
+<span class="fc" id="L235">            }</span>
+
+<span class="fc" id="L237">            return ResponseEntity.ok(dto);</span>
+<span class="fc" id="L238">        } catch (Exception e) {</span>
+<span class="fc" id="L239">            log.error(&quot;Error when getting transaction options for user {}: {}&quot;, userId, e.getMessage());</span>
+<span class="fc" id="L240">            return ResponseEntity.badRequest().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/list&quot;)
+    public ResponseEntity&lt;TransactionLogDTO&gt; listTransactionLog(TransactionLogRequest transactionLogRequest) {
+<span class="fc" id="L246">        long userId = SecurityUtils.getCurrentUserId();</span>
+<span class="fc" id="L247">        System.out.println(transactionLogRequest);</span>
+        try {
+<span class="fc" id="L249">            TransactionLogDTO dto = transactionService.listTransactionLog(userId, transactionLogRequest);</span>
+
+<span class="fc" id="L251">            return ResponseEntity.ok(dto);</span>
+<span class="fc" id="L252">        } catch (Exception e) {</span>
+<span class="fc" id="L253">            log.error(&quot;Error when getting transaction logs for user {}: {}&quot;, userId, e.getMessage());</span>
+<span class="fc" id="L254">            return ResponseEntity.badRequest().build();</span>
+        }
+    }
+
+    @GetMapping(&quot;/summary&quot;)
+    public ResponseEntity&lt;List&lt;TransactionSummary&gt;&gt; getExpenseSummary(
+        @RequestParam(required = false) String startDate,
+        @RequestParam(required = false) String endDate,
+        @RequestParam(required = false) Long ledgerId
+    ) {
+
+        LocalDate start;
+        LocalDate end;
+       
+<span class="pc bpc" id="L268" title="1 of 4 branches missed.">        if (startDate == null || endDate == null) {</span>
+            // Default to current week: Monday → Sunday
+<span class="fc" id="L270">            LocalDate now = LocalDate.now();</span>
+<span class="fc" id="L271">            start = now.with(DayOfWeek.MONDAY);</span>
+<span class="fc" id="L272">            end = now.with(DayOfWeek.SUNDAY);</span>
+<span class="fc" id="L273">        } else {</span>
+<span class="fc" id="L274">            start = LocalDate.parse(startDate);</span>
+<span class="fc" id="L275">            end = LocalDate.parse(endDate);</span>
+        }
+       
+
+<span class="fc" id="L279">        long userId = SecurityUtils.getCurrentUserId();</span>
+
+<span class="fc bfc" id="L281" title="All 2 branches covered.">        long ledgerIdValue = ledgerId != null ? ledgerId : 0L;</span>
+<span class="fc" id="L282">        List&lt;TransactionSummary&gt; summary = transactionService.getExpenseSummaryByDateRange(userId, start, end, ledgerIdValue);</span>
+
+<span class="fc" id="L284">        return ResponseEntity.ok(summary);</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

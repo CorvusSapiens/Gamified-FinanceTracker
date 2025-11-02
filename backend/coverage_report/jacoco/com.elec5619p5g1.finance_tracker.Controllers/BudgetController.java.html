@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BudgetController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.Controllers</a> &gt; <span class="el_source">BudgetController.java</span></div><h1>BudgetController.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.Controllers;
+
+import com.elec5619p5g1.finance_tracker.DTO.Budget.CategoryBudgetRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Budget.BudgetResponseDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Budget.CategoryBudgetDTO;
+import com.elec5619p5g1.finance_tracker.Entity.Ledger;
+import com.elec5619p5g1.finance_tracker.Services.BudgetService;
+import com.elec5619p5g1.finance_tracker.Services.LedgerService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/budget&quot;)
+@RequiredArgsConstructor
+<span class="fc" id="L20">@Slf4j</span>
+public class BudgetController {
+
+    private final BudgetService budgetService;
+    private final LedgerService ledgerService;
+
+    @GetMapping(&quot;/{ledgerId}&quot;)
+    public BudgetResponseDTO getBudget(@PathVariable Long ledgerId) {
+<span class="fc" id="L28">        return budgetService.getBudget(ledgerId);</span>
+    }
+
+    @PutMapping(&quot;/{ledgerId}&quot;)
+    public ResponseEntity&lt;?&gt; updateBudget(@PathVariable long ledgerId,
+                                          @RequestBody BigDecimal newBudget) {
+<span class="fc" id="L34">        budgetService.updateBudget(ledgerId, newBudget);</span>
+<span class="fc" id="L35">        return ResponseEntity.ok().build();</span>
+    }
+    @GetMapping(&quot;/{ledgerId}/category&quot;)
+    public ResponseEntity&lt;List&lt;CategoryBudgetDTO&gt;&gt; getCategoryBudgets(@PathVariable long ledgerId){
+<span class="fc" id="L39">        return ResponseEntity.ok(budgetService.getCategoryBudgets(ledgerId));</span>
+    }
+
+    @PostMapping(&quot;/{ledgerId}/categories/{categoryId}&quot;)
+    public ResponseEntity&lt;?&gt; setCategoryBudget(
+            @RequestBody CategoryBudgetRequest request) {
+<span class="fc" id="L45">        long ledgerId = request.getLedgerId();</span>
+<span class="fc" id="L46">        long categoryId = request.getCategoryId();</span>
+<span class="fc" id="L47">        BigDecimal newBudget = request.toBigDecimalBudget();</span>
+<span class="fc" id="L48">        budgetService.setCategoryBudget(ledgerId, categoryId, newBudget);</span>
+<span class="fc" id="L49">        return ResponseEntity.ok().build();</span>
+    }
+    @DeleteMapping(&quot;/{ledgerId}/categories/{categoryId}&quot;)
+    public ResponseEntity&lt;?&gt; deleteCategoryBudget(@PathVariable long ledgerId,
+                                                  @PathVariable long categoryId) {
+<span class="fc" id="L54">        budgetService.deleteCategoryBudget(ledgerId, categoryId);</span>
+<span class="fc" id="L55">        return ResponseEntity.noContent().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
