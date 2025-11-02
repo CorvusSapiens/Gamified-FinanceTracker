@@ -1,4 +1,6 @@
-# Personal Finance & Budget Tracker - Working Features
+# [Back to README](../README.md)
+
+# Working Features
 
 Our finance tracker provides a complete solution for personal and collaborative financial management. Users can track expenses, set budgets, collaborate with others, visualize spending patterns, and receive AI-powered insights. The application includes gamification elements through achievements and a virtual store to keep users engaged. All features are fully functional and ready for daily use.
 
@@ -64,7 +66,8 @@ The Insights page offers comprehensive financial analytics with flexible date ra
 - Show data for the selected time period
 - Smart Bar Chart
   - Automatically chooses best visualization based on date range
-- Spending trend charts (income vs expense)
+- Smart Spending trend charts (income vs expense)
+  - Automatically chooses best visualization based on date range
 - Pie chart for category breakdown
 - Transaction table
 
@@ -199,7 +202,7 @@ Users can unlock achievements by reaching milestones, and use tokens to purchase
 - Responsive design for mobile and desktop devices
   - The page is divided into three areas: left, center, and right. The left is the navigation bar, the center shows main information, and the right shows secondary information
   - In mobile view, the left and right panels collapse and can be toggled by clicking
-  - The “new transaction” button, originally in the navigation bar, is centered for easier operation on small screens
+  - The "new transaction" button, originally in the navigation bar, is centered for easier operation on small screens
 - LocalStorage persistence for user preferences
 - Theme customization for personalization
 
