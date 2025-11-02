@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.Services</a> &gt; <span class="el_source">UserService.java</span></div><h1>UserService.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.Services;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.BeanUtils;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.elec5619p5g1.finance_tracker.DTO.Theme.UserThemeDTO;
+import com.elec5619p5g1.finance_tracker.Entity.Account;
+import com.elec5619p5g1.finance_tracker.Entity.Category;
+import com.elec5619p5g1.finance_tracker.Entity.Ledger;
+import com.elec5619p5g1.finance_tracker.Entity.Theme;
+import com.elec5619p5g1.finance_tracker.Entity.User;
+import com.elec5619p5g1.finance_tracker.Entity.UserCategoryAvailability;
+import com.elec5619p5g1.finance_tracker.Entity.UserLedgerPermission;
+import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
+import com.elec5619p5g1.finance_tracker.Enum.LedgerInvitationStatus;
+import com.elec5619p5g1.finance_tracker.Enum.LedgerPermissionType;
+import com.elec5619p5g1.finance_tracker.Enum.Role;
+import com.elec5619p5g1.finance_tracker.Repository.ThemeRepository;
+import com.elec5619p5g1.finance_tracker.Repository.UserRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+@Service
+public class UserService {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final ThemeRepository themeRepository;
+
+    public User createUser(String username, String email, String password) {
+<span class="fc" id="L36">        User newUser = new User();</span>
+<span class="fc" id="L37">        newUser.setUsername(username);</span>
+<span class="fc" id="L38">        newUser.setEmail(email);</span>
+<span class="fc" id="L39">        newUser.setPassword(passwordEncoder.encode(password));</span>
+
+<span class="fc" id="L41">        return userRepository.save(newUser);</span>
+    }
+
+    public User createAdminUser(String username, String email, String password) {
+<span class="fc" id="L45">        User newUser = createUser(username, email, password);</span>
+<span class="fc" id="L46">        newUser.setRole(Role.ADMIN);</span>
+
+<span class="fc" id="L48">        return userRepository.save(newUser);</span>
+    }
+
+    public boolean userPasswordMatches(User user, String requestPassword) {
+<span class="fc" id="L52">        return passwordEncoder.matches(requestPassword, user.getPassword());</span>
+    }
+
+    private User updateUser(User user) {
+<span class="fc" id="L56">        return userRepository.save(user);</span>
+    }
+
+    public Optional&lt;User&gt; findById(long id) {
+<span class="fc" id="L60">        return userRepository.findById(id);</span>
+    }
+
+    public Optional&lt;User&gt; findByUsername(String username) {
+<span class="fc" id="L64">        return userRepository.findByUsername(username);</span>
+    }
+
+    public Optional&lt;User&gt; findByEmail(String email) {
+<span class="fc" id="L68">        return userRepository.findByEmail(email);</span>
+    }
+
+    public List&lt;Account&gt; getUserAccounts(long id) {
+<span class="fc" id="L72">        User user = userRepository.findById(id).orElseThrow();</span>
+
+<span class="fc" id="L74">        return user.getAccounts();</span>
+    }
+
+    public List&lt;CurrencyType&gt; getUserCurrencies(long id) {
+<span class="fc" id="L78">        User user = userRepository.findById(id).orElseThrow();</span>
+
+<span class="fc" id="L80">        List&lt;CurrencyType&gt; currencies = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L81">        CurrencyType userDefaultCurrencyType = user.getDefaultCurrencyType();</span>
+
+<span class="fc" id="L83">        currencies.add(userDefaultCurrencyType);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        for(CurrencyType currencyType : CurrencyType.values()) {</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if(!currencyType.equals(userDefaultCurrencyType))  {</span>
+<span class="fc" id="L86">                currencies.add(currencyType);</span>
+            }
+        }
+
+<span class="fc" id="L90">        return currencies;</span>
+    }
+
+    public List&lt;Category&gt; getUserAccessibleCategories(long id) {
+<span class="fc" id="L94">        User user = userRepository.findById(id).orElseThrow();</span>
+
+<span class="fc" id="L96">        List&lt;UserCategoryAvailability&gt; availability = user.getCategoryAvailabilities();</span>
+<span class="fc" id="L97">        List&lt;Category&gt; categories = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        for(UserCategoryAvailability avail : availability) {</span>
+<span class="fc" id="L100">            categories.add(avail.getCategory());</span>
+<span class="fc" id="L101">        }</span>
+
+<span class="fc" id="L103">        return categories;</span>
+    }
+
+    public List&lt;Ledger&gt; getUserEditableLedgers(long id) {
+<span class="fc" id="L107">        List&lt;Ledger&gt; ledgers = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L109">        ledgers.addAll(getUserOwnedLedgers(id));</span>
+<span class="fc" id="L110">        ledgers.addAll(getUserCollaboratedEditableLedgers(id));</span>
+
+<span class="fc" id="L112">        return ledgers;</span>
+    }
+
+    public List&lt;Ledger&gt; getUserCollaboratedEditableLedgers(long id) {
+<span class="fc" id="L116">        User user = userRepository.findById(id).orElseThrow();</span>
+
+<span class="fc" id="L118">        List&lt;UserLedgerPermission&gt; permissions = user.getUserLedgerPermissions();</span>
+<span class="fc" id="L119">        List&lt;Ledger&gt; ledgers = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">        for(UserLedgerPermission permission : permissions) {</span>
+<span class="pc bpc" id="L121" title="2 of 4 branches missed.">            if(permission.getPermissionType() == LedgerPermissionType.EDITABLE &amp;&amp; permission.getInvitationStatus() == LedgerInvitationStatus.ACTIVE) {</span>
+<span class="fc" id="L122">                ledgers.add(permission.getLedger());</span>
+            }
+<span class="fc" id="L124">        }</span>
+
+<span class="fc" id="L126">        return ledgers;</span>
+    }
+
+    public List&lt;Ledger&gt; getUserCollaboratedReadableLedgers(long id) {
+<span class="fc" id="L130">        User user = userRepository.findById(id).orElseThrow();</span>
+
+<span class="fc" id="L132">        List&lt;UserLedgerPermission&gt; permissions = user.getUserLedgerPermissions();</span>
+<span class="fc" id="L133">        List&lt;Ledger&gt; ledgers = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        for(UserLedgerPermission permission : permissions) {</span>
+<span class="pc bpc" id="L135" title="2 of 4 branches missed.">            if(permission.getPermissionType() == LedgerPermissionType.READONLY &amp;&amp; permission.getInvitationStatus() == LedgerInvitationStatus.ACTIVE) {</span>
+<span class="fc" id="L136">                ledgers.add(permission.getLedger());</span>
+            }
+<span class="fc" id="L138">        }</span>
+
+<span class="fc" id="L140">        return ledgers;</span>
+    }
+
+    public String getUserName(long id) {
+<span class="fc" id="L144">        User user = userRepository.findById(id).orElseThrow();</span>
+
+<span class="fc" id="L146">        return user.getUsername();</span>
+    }
+
+    public List&lt;String&gt; getUsernames(List&lt;User&gt; userList) {
+<span class="fc" id="L150">        List&lt;String&gt; usernames = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        for(User user : userList) {</span>
+<span class="fc" id="L152">            usernames.add(user.getUsername());</span>
+<span class="fc" id="L153">        }</span>
+
+<span class="fc" id="L155">        return usernames;</span>
+    }
+
+    public List&lt;Ledger&gt; getUserOwnedLedgers(long id) {
+<span class="fc" id="L159">        User user = userRepository.findById(id).orElseThrow();</span>
+
+<span class="fc" id="L161">        return user.getOwnedLedgers();</span>
+    }
+
+    public long setUserTokenBalance(long id, long tokenBalance) {
+<span class="fc" id="L165">        User user = userRepository.findById(id).orElseThrow();</span>
+<span class="fc" id="L166">        user.setTokenBalance(tokenBalance);</span>
+<span class="fc" id="L167">        return userRepository.save(user).getTokenBalance();</span>
+    }
+
+    public long getUserTokenBalance(long id) {
+<span class="fc" id="L171">        User user = userRepository.findById(id).orElseThrow();</span>
+<span class="fc" id="L172">        return user.getTokenBalance();</span>
+    }
+
+    public UserThemeDTO getUserSelectedTheme(long userId) {
+<span class="fc" id="L176">        User user = userRepository.findById(userId).orElseThrow();</span>
+<span class="fc" id="L177">        Theme theme = user.getSelectedTheme();</span>
+<span class="fc" id="L178">        UserThemeDTO userThemeDTO = new UserThemeDTO();</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        if(theme != null) {</span>
+<span class="fc" id="L180">            BeanUtils.copyProperties(theme, userThemeDTO);</span>
+<span class="fc" id="L181">            userThemeDTO.setId(theme.getId());</span>
+        }
+<span class="fc" id="L183">        return userThemeDTO;</span>
+    }
+
+    public UserThemeDTO setUserSelectedTheme(long userId, long themeId) {
+<span class="fc" id="L187">        User user = userRepository.findById(userId).orElseThrow();</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        if (themeId == 0) {</span>
+<span class="fc" id="L189">            user.setSelectedTheme(null);</span>
+        } else {
+<span class="fc" id="L191">            Theme theme = themeRepository.findById(themeId).orElseThrow();</span>
+<span class="fc" id="L192">            user.setSelectedTheme(theme);</span>
+        }
+<span class="fc" id="L194">        return getUserSelectedTheme(userRepository.save(user).getId());</span>
+    }
+
+    public User updateUserEmail(long userId, String newEmail) {
+<span class="fc" id="L198">        User user = userRepository.findById(userId).orElseThrow();</span>
+        
+        // Check if email is already taken by another user
+<span class="fc bfc" id="L201" title="All 4 branches covered.">        if (userRepository.existsByEmail(newEmail) &amp;&amp; !user.getEmail().equals(newEmail)) {</span>
+<span class="fc" id="L202">            throw new IllegalArgumentException(&quot;Email already exists&quot;);</span>
+        }
+        
+        // Update email
+<span class="fc" id="L206">        user.setEmail(newEmail);</span>
+<span class="fc" id="L207">        return updateUser(user);</span>
+    }
+
+    public User changeUserPassword(long userId, String currentPassword, String newPassword) {
+<span class="fc" id="L211">        User user = userRepository.findById(userId).orElseThrow();</span>
+        
+        // Verify current password
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        if (!userPasswordMatches(user, currentPassword)) {</span>
+<span class="fc" id="L215">            throw new IllegalArgumentException(&quot;Current password is incorrect&quot;);</span>
+        }
+        
+        // Validate new password length
+<span class="fc bfc" id="L219" title="All 4 branches covered.">        if (newPassword == null || newPassword.length() &lt; 6) {</span>
+<span class="fc" id="L220">            throw new IllegalArgumentException(&quot;New password must be at least 6 characters&quot;);</span>
+        }
+        
+        // Encode new password using the same logic as createUser
+<span class="fc" id="L224">        user.setPassword(passwordEncoder.encode(newPassword));</span>
+<span class="fc" id="L225">        return updateUser(user);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>User.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.Entity</a> &gt; <span class="el_source">User.java</span></div><h1>User.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.Entity;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
+import com.elec5619p5g1.finance_tracker.Enum.Role;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+@Entity
+@Getter
+@Setter
+@Table(name=&quot;Users&quot;)
+public class User {
+    @Id
+    @GeneratedValue
+    private long id;
+
+    @Column(unique=true, nullable=false)
+    private String username;
+
+    @Column(unique=true, nullable=false)
+    private String email;
+
+    @Column(nullable=false)
+    private String password;
+
+<span class="pc" id="L45">    private CurrencyType defaultCurrencyType = CurrencyType.AUD;</span>
+
+    private String firstName;
+    private String lastName;
+    private String avatarUrl;
+    private LocalDate dateOfBirth;
+<span class="pc" id="L51">    private Role role = Role.USER;</span>
+<span class="pc" id="L52">    private long tokenBalance = 0;</span>
+
+    @Column(nullable = false)
+    private LocalDateTime createdAt;
+
+    @Column(nullable = false)
+    private LocalDateTime updatedAt;
+
+<span class="pc" id="L60">    @Column(nullable = false)</span>
+<span class="pc" id="L61">    private Boolean isActive = false;</span>
+
+<span class="pc" id="L63">    @OneToMany(mappedBy=&quot;user&quot;, cascade=CascadeType.ALL, fetch=FetchType.LAZY)</span>
+    private List&lt;Transaction&gt; transactions = new ArrayList&lt;&gt;();
+
+<span class="pc" id="L66">    @OneToMany(mappedBy=&quot;user&quot;, cascade=CascadeType.ALL, fetch=FetchType.LAZY)</span>
+    private List&lt;TransactionTemplate&gt; transactionTemplates = new ArrayList&lt;&gt;();
+
+<span class="pc" id="L69">    @OneToMany(mappedBy=&quot;owner&quot;, cascade=CascadeType.ALL, fetch=FetchType.LAZY)</span>
+    private List&lt;Ledger&gt; ownedLedgers = new ArrayList&lt;&gt;();
+
+<span class="pc" id="L72">    @OneToMany(mappedBy=&quot;user&quot;, cascade=CascadeType.ALL, fetch=FetchType.LAZY)</span>
+    private List&lt;UserLedgerPermission&gt; userLedgerPermissions = new ArrayList&lt;&gt;();
+
+<span class="pc" id="L75">    @OneToMany(mappedBy=&quot;owner&quot;, cascade=CascadeType.ALL, fetch=FetchType.LAZY)</span>
+    private List&lt;Account&gt; accounts = new ArrayList&lt;&gt;();
+
+<span class="pc" id="L78">    @OneToMany(mappedBy=&quot;user&quot;, cascade=CascadeType.ALL, fetch=FetchType.LAZY)</span>
+    private List&lt;UserCategoryAvailability&gt; categoryAvailabilities = new ArrayList&lt;&gt;();
+
+<span class="pc" id="L81">    @OneToMany(mappedBy=&quot;user&quot;, cascade=CascadeType.ALL, fetch=FetchType.LAZY)</span>
+    private List&lt;UserGoodsPurchase&gt;  userGoodsPurchases = new ArrayList&lt;&gt;();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;selected_theme_goods_id&quot;, foreignKey = @ForeignKey(name=&quot;fk_user_selected_theme&quot;))
+    private Theme selectedTheme;
+
+<span class="fc" id="L88">    public User() {}</span>
+
+<span class="nc" id="L90">    public User(String username, String email, String password){</span>
+<span class="nc" id="L91">        this.username = username;</span>
+<span class="nc" id="L92">        this.email = email;</span>
+<span class="nc" id="L93">        this.password = password;</span>
+<span class="nc" id="L94">    }</span>
+
+    @PrePersist
+    protected void onCreate() {
+<span class="nc" id="L98">        createdAt = LocalDateTime.now();</span>
+<span class="nc" id="L99">        updatedAt = LocalDateTime.now();</span>
+<span class="nc" id="L100">    }</span>
+
+    @PreUpdate
+    protected void onUpdate() {
+<span class="nc" id="L104">        updatedAt = LocalDateTime.now();</span>
+<span class="nc" id="L105">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

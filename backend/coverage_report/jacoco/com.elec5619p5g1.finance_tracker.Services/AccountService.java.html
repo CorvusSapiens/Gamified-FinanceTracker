@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AccountService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.Services</a> &gt; <span class="el_source">AccountService.java</span></div><h1>AccountService.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.Services;
+
+import com.elec5619p5g1.finance_tracker.Entity.Account;
+import com.elec5619p5g1.finance_tracker.Entity.User;
+import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
+import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
+import com.elec5619p5g1.finance_tracker.Repository.AccountRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+@RequiredArgsConstructor
+@Service
+public class AccountService {
+    private final AccountRepository accountRepository;
+    private final UserService userService;
+
+    public Optional&lt;Account&gt; findById(Long id) {
+<span class="fc" id="L23">        return accountRepository.findById(id);</span>
+    }
+
+    public Account create(long userId, String name, BigDecimal initialBalance, CurrencyType currencyType, boolean isCard, String cardNumber) {
+<span class="fc" id="L27">        User user = userService.findById(userId).orElseThrow();</span>
+
+<span class="fc" id="L29">        Account account = new Account(name, user);</span>
+<span class="fc" id="L30">        account.setBalance(initialBalance);</span>
+<span class="fc" id="L31">        account.setCurrency(currencyType);</span>
+<span class="fc" id="L32">        account.setCard(isCard);</span>
+<span class="fc" id="L33">        account.setCardNumber(cardNumber);</span>
+
+<span class="fc" id="L35">        return accountRepository.save(account);</span>
+    }
+
+    public Optional&lt;Account&gt; findByIdAndUserId(long id, long userId) {
+<span class="fc" id="L39">        Optional&lt;Account&gt; account = accountRepository.findByIdAndOwnerId(id, userId);</span>
+<span class="fc" id="L40">        return account;</span>
+    }
+
+    public boolean ifUserOwnedAccountWithNameExists(long userId, String name) {
+<span class="fc" id="L44">        List&lt;Account&gt; accounts = userService.getUserAccounts(userId);</span>
+
+<span class="fc" id="L46">        return accounts.stream().anyMatch(account -&gt; account.getName().equals(name));</span>
+    }
+
+    public void deleteAccount(long accountId) {
+<span class="fc" id="L50">        accountRepository.deleteById(accountId);</span>
+<span class="fc" id="L51">    }</span>
+
+    public Account save(Account account) {
+<span class="fc" id="L54">        return accountRepository.save(account);</span>
+    }
+
+    public void updateMoney(Account account, BigDecimal moneyAmount, TransactionType transactionType) {
+<span class="pc bpc" id="L58" title="1 of 3 branches missed.">        switch(transactionType){</span>
+            case EXPENSE:
+<span class="fc" id="L60">                account.setExpense(account.getExpense().add(moneyAmount));</span>
+<span class="fc" id="L61">                account.setBalance(account.getBalance().subtract(moneyAmount));</span>
+<span class="fc" id="L62">                break;</span>
+            case INCOME:
+<span class="fc" id="L64">                account.setIncome(account.getIncome().add(moneyAmount));</span>
+<span class="fc" id="L65">                account.setBalance(account.getBalance().add(moneyAmount));</span>
+<span class="fc" id="L66">                break;</span>
+            default:
+<span class="nc" id="L68">                throw new IllegalArgumentException(&quot;Invalid transaction type&quot;);</span>
+        }
+
+<span class="fc" id="L71">        accountRepository.save(account);</span>
+<span class="fc" id="L72">    }</span>
+    
+    public boolean setActive(long accountId, boolean active) {
+<span class="fc" id="L75">        Account account = accountRepository.findById(accountId).orElseThrow();</span>
+<span class="fc" id="L76">        account.setActive(active);</span>
+<span class="fc" id="L77">        accountRepository.save(account);</span>
+<span class="fc" id="L78">        return account.isActive();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

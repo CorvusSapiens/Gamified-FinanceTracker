@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreateTransactionOptionsDTO.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.DTO.Transaction</a> &gt; <span class="el_source">CreateTransactionOptionsDTO.java</span></div><h1>CreateTransactionOptionsDTO.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.DTO.Transaction;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Getter
+@Setter
+public class CreateTransactionOptionsDTO {
+    List&lt;GeneralInfoDTO&gt; AccountOptions;
+    List&lt;GeneralInfoDTO&gt; CurrencyOptions;
+    List&lt;GeneralInfoDTO&gt; ExpenseCategoryOptions;
+    List&lt;GeneralInfoDTO&gt; IncomeCategoryOptions;
+    List&lt;LedgerInfoDTO&gt; LedgerOptions;
+
+<span class="fc" id="L18">    public CreateTransactionOptionsDTO() {</span>
+<span class="fc" id="L19">        AccountOptions = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L20">        CurrencyOptions = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L21">        ExpenseCategoryOptions = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L22">        IncomeCategoryOptions = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L23">        LedgerOptions = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L24">    }</span>
+
+    public void addOptions(OptionsType type, String idValue, String displayLabel){
+        List list;
+<span class="pc bpc" id="L28" title="3 of 6 branches missed.">        switch (type){</span>
+            case Account:
+<span class="fc" id="L30">                list = AccountOptions;</span>
+<span class="fc" id="L31">                break;</span>
+            case Currency:
+<span class="fc" id="L33">                list = CurrencyOptions;</span>
+<span class="fc" id="L34">                break;</span>
+            case ExpenseCategory:
+<span class="fc" id="L36">                list = ExpenseCategoryOptions;</span>
+<span class="fc" id="L37">                break;</span>
+            case IncomeCategory:
+<span class="nc" id="L39">                list = IncomeCategoryOptions;</span>
+<span class="nc" id="L40">                break;</span>
+            case Ledger:
+<span class="nc" id="L42">                throw new IllegalArgumentException(&quot;Ledger List needs more parameters&quot;);</span>
+            default:
+<span class="nc" id="L44">                throw new IllegalArgumentException(&quot;Unknown option type&quot;);</span>
+        }
+
+<span class="fc" id="L47">        GeneralInfoDTO dto = new GeneralInfoDTO(idValue, displayLabel);</span>
+<span class="fc" id="L48">        list.add(dto);</span>
+<span class="fc" id="L49">    }</span>
+
+    public void addOptions(OptionsType type, String idValue, String displayLabel, String ledgerType){
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        if(type != OptionsType.Ledger){</span>
+<span class="nc" id="L53">            throw new IllegalArgumentException(&quot;Options other than Ledger should not use this method. &quot;);</span>
+        }
+
+<span class="fc" id="L56">        LedgerInfoDTO dto = new LedgerInfoDTO(idValue, displayLabel, ledgerType);</span>
+<span class="fc" id="L57">        LedgerOptions.add(dto);</span>
+<span class="fc" id="L58">    }</span>
+
+<span class="fc" id="L60">    public enum OptionsType {</span>
+<span class="fc" id="L61">        Account,</span>
+<span class="fc" id="L62">        Currency,</span>
+<span class="fc" id="L63">        ExpenseCategory,</span>
+<span class="fc" id="L64">        IncomeCategory,</span>
+<span class="fc" id="L65">        Ledger</span>
+    }
+
+    @Getter
+    @Setter
+    class LedgerInfoDTO {
+        String value; // Id
+        String label; // Name
+        String type; // Type
+
+<span class="fc" id="L75">        public LedgerInfoDTO(String value, String label, String type) {</span>
+<span class="fc" id="L76">            this.value = value;</span>
+<span class="fc" id="L77">            this.label = label;</span>
+<span class="fc" id="L78">            this.type = type;</span>
+<span class="fc" id="L79">        }</span>
+    }
+
+    @Getter
+    @Setter
+    class GeneralInfoDTO {
+        String value;
+        String label;
+
+<span class="fc" id="L88">        public GeneralInfoDTO(String value, String label) {</span>
+<span class="fc" id="L89">            this.value = value;</span>
+<span class="fc" id="L90">            this.label = label;</span>
+<span class="fc" id="L91">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

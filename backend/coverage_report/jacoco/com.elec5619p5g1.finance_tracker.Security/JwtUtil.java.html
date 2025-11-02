@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JwtUtil.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.Security</a> &gt; <span class="el_source">JwtUtil.java</span></div><h1>JwtUtil.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.Security;
+
+import com.elec5619p5g1.finance_tracker.Entity.User;
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Map;
+
+@RequiredArgsConstructor
+@Service
+public class JwtUtil {
+    private final JwtEncoder jwtEncoder;
+    private final JwtDecoder jwtDecoder;
+<span class="fc" id="L23">    private static final Logger logger = LoggerFactory.getLogger(JwtUtil.class);</span>
+
+    @PostConstruct
+    public void checkInjection() {
+<span class="nc bnc" id="L27" title="All 2 branches missed.">        logger.info(&quot;JwtEncoder injected: {}&quot;, jwtEncoder != null);</span>
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        logger.info(&quot;JwtDecoder injected: {}&quot;, jwtDecoder != null);</span>
+<span class="nc" id="L29">        logger.info(&quot;JwtEncoder class: {}&quot;, jwtEncoder.getClass().getName());</span>
+<span class="nc" id="L30">        logger.info(&quot;JwtDecoder class: {}&quot;, jwtDecoder.getClass().getName());</span>
+<span class="nc" id="L31">    }</span>
+
+    @Value(&quot;${jwt.expiration}&quot;)
+    private Long jwtExpiration;
+
+    public String generateToken(User user) {
+<span class="fc" id="L37">        Instant now = Instant.now();</span>
+<span class="fc" id="L38">        Instant expiry = now.plusMillis(jwtExpiration);</span>
+
+<span class="fc" id="L40">        JwtClaimsSet claims = JwtClaimsSet.builder()</span>
+<span class="fc" id="L41">                .issuer(&quot;com.elec5619p5g1.finance_tracker&quot;)</span>
+<span class="fc" id="L42">                .issuedAt(now)</span>
+<span class="fc" id="L43">                .expiresAt(expiry)</span>
+<span class="fc" id="L44">                .subject(user.getUsername())</span>
+<span class="fc" id="L45">                .claim(&quot;userId&quot;, user.getId())</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">                .claim(&quot;role&quot;, user.getRole() != null ? user.getRole().name() : &quot;USER&quot;)</span>
+<span class="fc" id="L47">                .build();</span>
+
+<span class="fc" id="L49">        JwsHeader jwsHeader = JwsHeader.with(MacAlgorithm.HS256).build();</span>
+
+<span class="fc" id="L51">        return jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();</span>
+    }
+
+    public String generateTokenWithClaims(User user, Map&lt;String, Object&gt; additionalClaims) {
+<span class="fc" id="L55">        Instant now = Instant.now();</span>
+<span class="fc" id="L56">        Instant expiry = now.plusMillis(jwtExpiration);</span>
+
+<span class="fc" id="L58">        JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder()</span>
+<span class="fc" id="L59">                .issuer(&quot;com.elec5619p5g1.finance_tracker&quot;)</span>
+<span class="fc" id="L60">                .issuedAt(now)</span>
+<span class="fc" id="L61">                .expiresAt(expiry)</span>
+<span class="fc" id="L62">                .subject(user.getUsername())</span>
+<span class="fc" id="L63">                .claim(&quot;userId&quot;, user.getId())</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">                .claim(&quot;role&quot;, user.getRole() != null ? user.getRole().name() : &quot;USER&quot;);</span>
+
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">        if (additionalClaims != null) {</span>
+<span class="fc" id="L67">            additionalClaims.forEach(claimsBuilder::claim);</span>
+        }
+
+<span class="fc" id="L70">        JwtClaimsSet claims = claimsBuilder.build();</span>
+<span class="fc" id="L71">        JwsHeader jwsHeader = JwsHeader.with(MacAlgorithm.HS256).build();</span>
+
+<span class="fc" id="L73">        return jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();</span>
+    }
+
+    public Jwt validateAndParseToken(String token) throws JwtException {
+<span class="fc" id="L77">        return jwtDecoder.decode(token);</span>
+    }
+
+    public String extractUsername(String token) {
+<span class="fc" id="L81">        Jwt jwt = validateAndParseToken(token);</span>
+<span class="fc" id="L82">        return jwt.getSubject();</span>
+    }
+
+    public Long extractUserId(String token) {
+<span class="fc" id="L86">        Jwt jwt = validateAndParseToken(token);</span>
+<span class="fc" id="L87">        return jwt.getClaim(&quot;userId&quot;);</span>
+    }
+
+    public String extractRole(String token) {
+<span class="fc" id="L91">        Jwt jwt = validateAndParseToken(token);</span>
+<span class="fc" id="L92">        return jwt.getClaim(&quot;role&quot;);</span>
+    }
+
+    public boolean isTokenValid(String token) {
+        try {
+<span class="fc" id="L97">            Jwt jwt = validateAndParseToken(token);</span>
+<span class="fc" id="L98">            Instant expiry = jwt.getExpiresAt();</span>
+<span class="pc bpc" id="L99" title="1 of 4 branches missed.">            return expiry != null &amp;&amp; expiry.isAfter(Instant.now());</span>
+<span class="fc" id="L100">        } catch (JwtException e) {</span>
+<span class="fc" id="L101">            return false;</span>
+        }
+    }
+
+    public String generateRefreshToken(User user) {
+<span class="fc" id="L106">        Instant now = Instant.now();</span>
+<span class="fc" id="L107">        Instant expiry = now.plus(7, ChronoUnit.DAYS);</span>
+
+<span class="fc" id="L109">        JwtClaimsSet claims = JwtClaimsSet.builder()</span>
+<span class="fc" id="L110">                .issuer(&quot;com.elec5619p5g1.finance_tracker&quot;)</span>
+<span class="fc" id="L111">                .issuedAt(now)</span>
+<span class="fc" id="L112">                .expiresAt(expiry)</span>
+<span class="fc" id="L113">                .subject(user.getUsername())</span>
+<span class="fc" id="L114">                .claim(&quot;userId&quot;, user.getId())</span>
+<span class="fc" id="L115">                .claim(&quot;type&quot;, &quot;refresh&quot;)</span>
+<span class="fc" id="L116">                .build();</span>
+
+<span class="fc" id="L118">        JwsHeader jwsHeader = JwsHeader.with(MacAlgorithm.HS256).build();</span>
+
+<span class="fc" id="L120">        return jwtEncoder.encode(JwtEncoderParameters.from(jwsHeader, claims)).getTokenValue();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

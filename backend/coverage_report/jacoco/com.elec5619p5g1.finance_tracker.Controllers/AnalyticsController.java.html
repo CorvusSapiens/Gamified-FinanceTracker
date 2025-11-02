@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AnalyticsController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Finance Tracker</a> &gt; <a href="index.source.html" class="el_package">com.elec5619p5g1.finance_tracker.Controllers</a> &gt; <span class="el_source">AnalyticsController.java</span></div><h1>AnalyticsController.java</h1><pre class="source lang-java linenums">package com.elec5619p5g1.finance_tracker.Controllers;
+
+import java.time.LocalDate;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.CustomReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.MonthlyReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.WeeklyIncomeReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.WeeklyReportDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Analytics.YearlyReportDTO;
+import com.elec5619p5g1.finance_tracker.Services.AnalyticsService;
+
+@RequiredArgsConstructor
+@RestController
+@RequestMapping(&quot;api/analytics&quot;)
+public class AnalyticsController {
+    private final AnalyticsService analyticsService;
+
+    @GetMapping(&quot;/barchart/{ledgerId}&quot;)
+    public WeeklyReportDTO getWeeklyReport(@PathVariable Long ledgerId) {
+<span class="fc" id="L28">        return analyticsService.getWeeklyExpenseTrend(ledgerId);</span>
+    }
+
+    @GetMapping(&quot;/spendtrend/{ledgerId}&quot;)
+    public WeeklyIncomeReportDTO getWeeklyIncomeTrend(@PathVariable Long ledgerId){
+<span class="fc" id="L33">        return analyticsService.getWeeklyIncomeTrend(ledgerId);</span>
+    }
+
+    @GetMapping(&quot;/monthly/{ledgerId}&quot;)
+    public MonthlyReportDTO getMonthlyReport(
+            @PathVariable Long ledgerId,
+            @RequestParam int year,
+            @RequestParam int month) {
+<span class="fc" id="L41">        return analyticsService.getMonthlyExpenseTrend(ledgerId, year, month);</span>
+    }
+
+    @GetMapping(&quot;/yearly/{ledgerId}&quot;)
+    public YearlyReportDTO getYearlyReport(
+            @PathVariable Long ledgerId,
+            @RequestParam int year) {
+<span class="fc" id="L48">        return analyticsService.getYearlyExpenseTrend(ledgerId, year);</span>
+    }
+
+    @GetMapping(&quot;/custom/{ledgerId}&quot;)
+    public CustomReportDTO getCustomRangeReport(
+            @PathVariable Long ledgerId,
+            @RequestParam String startDate,
+            @RequestParam String endDate) {
+<span class="fc" id="L56">        LocalDate start = LocalDate.parse(startDate);</span>
+<span class="fc" id="L57">        LocalDate end = LocalDate.parse(endDate);</span>
+<span class="fc" id="L58">        return analyticsService.getCustomRangeExpenseTrend(ledgerId, start, end);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
