@@ -13,7 +13,6 @@ import type { LayoutOutletContext } from "@/components/pageLayout";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
 import { useCurrentLedger } from "@/service/currentLedgerContext";
 import { TransactionsContext } from "@/components/pageLayout"
-import { Button } from "@/stories/Button";
 import showAchievementToast from "@/components/achievement/achivementToast";
 
 const Home = () => {
@@ -21,8 +20,10 @@ const Home = () => {
   const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const weekIndexMonStart = (d: Date) => (d.getDay() + 6) % 7; // 0..6, 0=Mon
   const startOfWeekMon = (d: Date) => addDays(startOfDay(d), -weekIndexMonStart(d));
-  const begin = formatLocalDate(startOfWeekMon(new Date()));
-  const end   = formatLocalDate(addDays(startOfWeekMon(new Date()), 6));
+  const weekStart = startOfWeekMon(new Date());
+  const weekEnd = addDays(weekStart, 6);
+  const begin = formatLocalDate(weekStart);
+  const end   = formatLocalDate(weekEnd);
   const [items, setItems] = useState<Transaction[]>([]);
 
   const { currentLedgerId } = useCurrentLedger();
@@ -74,7 +75,11 @@ const Home = () => {
 
   const RightNode = (
     <Stack spaceY={4}>
-      <SpendingTrend color="grey" />
+      <SpendingTrend 
+        color="grey" 
+        startDate={weekStart}
+        endDate={weekEnd}
+      />
       <SpendingPieChart color="grey" />
     </Stack>
   );

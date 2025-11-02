@@ -211,7 +211,9 @@ const Ledgers = () => {
                             <BudgetCard items={categories} onSave={handleSaveCategory} />
                         </>
                     )}
-                    <TransactionTable items={transactionLogItems} />
+                    <TransactionTable 
+                        color="grey"
+                        items={transactionLogItems} />
                 </Stack>
             ) : (
                 <Flex id="EmptyState" flexDirection={"column"} justifyContent={"center"} placeItems={"center"} h={"full"}>

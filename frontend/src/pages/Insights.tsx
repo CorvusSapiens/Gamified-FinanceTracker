@@ -60,7 +60,11 @@ const Insights = () => {
         endDate={range?.end}
         color="white"
       />
-      <SpendTrend />
+      <SpendTrend 
+        startDate={range?.begin} 
+        endDate={range?.end}
+        ledgerId={currentLedgerId}
+      />
       <SpendingPieChart 
         startDate={range?.begin} 
         endDate={range?.end} 
