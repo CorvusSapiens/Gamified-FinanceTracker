@@ -113,6 +113,14 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - PYTHONUNBUFFERED=1
       - CORS_DOMAINS=${CORS_DOMAINS}
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_USER=${MYSQL_USER:-elec5619p5g1}
+      - DB_PASSWORD=${MYSQL_PASSWORD:-financetrackeristhebestprojectforelec5619}
+      - DB_NAME=${MYSQL_DATABASE:-finance_tracker}
+    depends_on:
+      mysql:
+        condition: service_healthy
     deploy:
       resources:
         limits:
