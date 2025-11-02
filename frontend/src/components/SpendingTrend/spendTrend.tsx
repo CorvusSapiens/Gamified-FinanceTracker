@@ -46,6 +46,17 @@ const formatDate = (date: Date): string => {
   return `${year}-${month}-${day}`;
 };
 
+// Safely parse a date string (YYYY-MM-DD) without timezone issues
+const parseDateString = (dateStr: string): Date | null => {
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return null;
+  const year = parseInt(parts[0], 10);
+  const month = parseInt(parts[1], 10) - 1; // Month is 0-indexed
+  const day = parseInt(parts[2], 10);
+  if (isNaN(year) || isNaN(month) || isNaN(day)) return null;
+  return new Date(year, month, day);
+};
+
 const SpendTrend = ({color = "white", startDate, endDate, ledgerId}:SpendTrendProps) => {
     const bgColor = color === "grey" ? "#F2F2F2" : "#FFF";
 
@@ -61,7 +72,6 @@ const SpendTrend = ({color = "white", startDate, endDate, ledgerId}:SpendTrendPr
       const fetchTrend = async () => {
         setLoading(true);
         try {
-          let incomeData: any[] = [];
           let expenseData: any[] = [];
           // If no dates provided, default to current week
           const dimension = startDate && endDate 
@@ -69,27 +79,103 @@ const SpendTrend = ({color = "white", startDate, endDate, ledgerId}:SpendTrendPr
             : "week";
 
           if (dimension === "week") {
-            // Week view: use existing weekly APIs
-            const [incomeRes, expenseRes] = await Promise.all([
-              userAPI.getWeeklySpendingTrend(targetLedgerId),
-              userAPI.getWeeklyReport(targetLedgerId),
-            ]);
+            // Week view: use custom range report to support any selected week
+            if (!startDate || !endDate) return;
             
-            incomeData = incomeRes.daily || [];
+            const startStr = formatDate(startDate);
+            const endStr = formatDate(endDate);
+
+            // Get expense data from custom range report
+            const expenseRes = await userAPI.getCustomRangeReport(targetLedgerId, startStr, endStr);
             expenseData = expenseRes.daily || [];
 
-            const merged = incomeData.map((incomeItem: any) => {
-              const expenseItem = expenseData.find(
-                (e: any) => e.day === incomeItem.day
-              );
-              return {
-                day: incomeItem.day,
-                income: incomeItem.income ?? 0,
-                expense: expenseItem?.spent ?? 0,
-              };
-            });
+            // Get income data from transaction log
+            try {
+              const transactionRes = await userAPI.getTransactionLog(startStr, endStr, undefined, targetLedgerId);
+              const transactions = transactionRes?.transactions || [];
+              
+              // Group income transactions by date
+              const incomeByDate: { [key: string]: number } = {};
+              transactions.forEach((t: any) => {
+                if (t.amount > 0) { // Income has positive amount
+                  const dateStr = t.transactionDate?.slice(0, 10) || "";
+                  if (dateStr) {
+                    incomeByDate[dateStr] = (incomeByDate[dateStr] || 0) + (Number(t.amount) || 0);
+                  }
+                }
+              });
 
-            setData(merged);
+              // Map day abbreviations: JavaScript getDay() returns 0=Sunday, 1=Monday, etc.
+              const jsDayToAbbrev: { [key: number]: string } = {
+                0: 'Sun', 1: 'Mon', 2: 'Tue', 3: 'Wed', 
+                4: 'Thu', 5: 'Fri', 6: 'Sat'
+              };
+
+              // Build a map of date string to expense data
+              const dateToExpenseMap: { [key: string]: any } = {};
+              expenseData.forEach((entry: any) => {
+                if (entry.date) {
+                  dateToExpenseMap[entry.date] = entry;
+                }
+              });
+
+              // Generate chart data for each day of the week based on startDate
+              const merged = Array.from({ length: 7 }, (_, i) => {
+                const currentDate = new Date(startDate);
+                currentDate.setDate(startDate.getDate() + i);
+                const dateStr = formatDate(currentDate);
+                const jsDayIndex = currentDate.getDay();
+                const dayAbbrev = jsDayToAbbrev[jsDayIndex] || 'Mon';
+                
+                // Get expense data
+                const expenseEntry = dateToExpenseMap[dateStr];
+                const expense = expenseEntry ? (Number(expenseEntry.spent) || 0) : 0;
+                
+                // Get income data
+                const income = incomeByDate[dateStr] || 0;
+
+                return {
+                  day: dayAbbrev,
+                  income: income,
+                  expense: expense,
+                };
+              });
+
+              setData(merged);
+            } catch (incomeError) {
+              console.error("Failed to fetch income data:", incomeError);
+              // Fallback: only show expense data
+              const jsDayToAbbrev: { [key: number]: string } = {
+                0: 'Sun', 1: 'Mon', 2: 'Tue', 3: 'Wed', 
+                4: 'Thu', 5: 'Fri', 6: 'Sat'
+              };
+
+              const dateToExpenseMap: { [key: string]: any } = {};
+              expenseData.forEach((entry: any) => {
+                if (entry.date) {
+                  dateToExpenseMap[entry.date] = entry;
+                }
+              });
+
+              const merged = Array.from({ length: 7 }, (_, i) => {
+                const currentDate = new Date(startDate);
+                currentDate.setDate(startDate.getDate() + i);
+                const dateStr = formatDate(currentDate);
+                const jsDayIndex = currentDate.getDay();
+                const dayAbbrev = jsDayToAbbrev[jsDayIndex] || 'Mon';
+                
+                const expenseEntry = dateToExpenseMap[dateStr];
+                const expense = expenseEntry ? (Number(expenseEntry.spent) || 0) : 0;
+
+                return {
+                  day: dayAbbrev,
+                  income: 0,
+                  expense: expense,
+                };
+              });
+
+              setData(merged);
+            }
           } else if (dimension === "month") {
             // Month view: group by weeks (7 days per group), show as w1, w2, w3, etc.
             if (!startDate || !endDate) return;
@@ -120,16 +206,20 @@ const SpendTrend = ({color = "white", startDate, endDate, ledgerId}:SpendTrendPr
               // Merge expense and income data by date
               const dailyDataMap: { [key: number]: { income: number; expense: number } } = {};
               
-              // Process expense data
+              // Process expense data from CustomPeriodReportDTO (has 'date' field, not 'day')
               expenseData.forEach((expenseItem: any) => {
-                const dayNum = typeof expenseItem.day === 'number' 
-                  ? expenseItem.day 
-                  : parseInt(expenseItem.day, 10);
-                if (dayNum && !isNaN(dayNum)) {
-                  if (!dailyDataMap[dayNum]) {
-                    dailyDataMap[dayNum] = { income: 0, expense: 0 };
+                if (expenseItem.date) {
+                  // Parse date to get day of month (avoid timezone issues)
+                  const date = parseDateString(expenseItem.date);
+                  if (date) {
+                    const dayNum = date.getDate();
+                    if (dayNum && !isNaN(dayNum)) {
+                      if (!dailyDataMap[dayNum]) {
+                        dailyDataMap[dayNum] = { income: 0, expense: 0 };
+                      }
+                      dailyDataMap[dayNum].expense = Number(expenseItem.spent) || 0;
+                    }
                   }
-                  dailyDataMap[dayNum].expense = Number(expenseItem.spent) || 0;
                 }
               });
 
@@ -149,8 +239,8 @@ const SpendTrend = ({color = "white", startDate, endDate, ledgerId}:SpendTrendPr
               const weeklyData: TrendData[] = [];
               
               for (let weekIndex = 0; weekIndex < numWeeks; weekIndex++) {
-                const weekStartDay = weekIndex * 7 + 1;
-                const weekEndDay = Math.min((weekIndex + 1) * 7, daysInMonth);
+                const weekStartDay = weekIndex * 7;
+                const weekEndDay = Math.min((weekIndex) * 7, daysInMonth);
                 
                 // Sum up income and expense for this week
                 let weekIncome = 0;
@@ -164,7 +254,7 @@ const SpendTrend = ({color = "white", startDate, endDate, ledgerId}:SpendTrendPr
                 }
                 
                 weeklyData.push({
-                  day: `w${weekIndex + 1}`,
+                  day: `w${weekIndex}`,
                   income: weekIncome,
                   expense: weekExpense,
                 });
@@ -178,11 +268,15 @@ const SpendTrend = ({color = "white", startDate, endDate, ledgerId}:SpendTrendPr
               const expenseMap: { [key: number]: number } = {};
               
               expenseData.forEach((item: any) => {
-                const dayNum = typeof item.day === 'number' 
-                  ? item.day 
-                  : parseInt(item.day, 10);
-                if (dayNum && !isNaN(dayNum)) {
-                  expenseMap[dayNum] = Number(item.spent) || 0;
+                if (item.date) {
+                  // Parse date to get day of month (avoid timezone issues)
+                  const date = parseDateString(item.date);
+                  if (date) {
+                    const dayNum = date.getDate();
+                    if (dayNum && !isNaN(dayNum)) {
+                      expenseMap[dayNum] = Number(item.spent) || 0;
+                    }
+                  }
                 }
               });
 
@@ -191,8 +285,8 @@ const SpendTrend = ({color = "white", startDate, endDate, ledgerId}:SpendTrendPr
               const weeklyData: TrendData[] = [];
               
               for (let weekIndex = 0; weekIndex < numWeeks; weekIndex++) {
-                const weekStartDay = weekIndex * 7 + 1;
-                const weekEndDay = Math.min((weekIndex + 1) * 7, daysInMonth);
+                const weekStartDay = weekIndex * 7;
+                const weekEndDay = Math.min((weekIndex) * 7, daysInMonth);
                 
                 let weekExpense = 0;
                 for (let day = weekStartDay; day <= weekEndDay; day++) {
@@ -200,7 +294,7 @@ const SpendTrend = ({color = "white", startDate, endDate, ledgerId}:SpendTrendPr
                 }
                 
                 weeklyData.push({
-                  day: `w${weekIndex + 1}`,
+                  day: `w${weekIndex}`,
                   income: 0,
                   expense: weekExpense,
                 });

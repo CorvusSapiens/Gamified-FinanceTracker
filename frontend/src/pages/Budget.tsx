@@ -5,14 +5,12 @@ import CreateCategoryBudgetDialog from "./modal/CreateBudget/CreateCategoryBudge
 import Overview from "@/components/budget/budgetOverview";
 import BudgetCard from "@/components/budget/budgetCard";
 import { userAPI } from "@/service/api";
-import LedgerSelectButton from "@/components/ledgersList/LedgerSelectButton";
 import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
 import type { LayoutOutletContext } from "@/components/pageLayout";
 import HeaderNode from "@/components/layoutNodes/HeaderNode";
 import SpendTrend from "@/components/SpendingTrend/spendTrend";
 import SpendingPiechart from "@/components/spendingPieChart/spendingPieChart";
-import { EnhancedBarChartCard } from "@/components/barChartCards";
 import { useCurrentLedger } from "@/service/currentLedgerContext";
 import { SimpleBarChartCard as BarChartCard } from "@/components/barChartCards";
 import showAchievementToast from "@/components/achievement/achivementToast";
@@ -41,7 +39,15 @@ const Budget = () => {
   // const [ledgers, setLedgers] = useState<Ledger[]>([]);
   // const [selectedLedger, setSelectedLedger] = useState<number | null>(null);
   const [openNewBudgetDialog, setOpenNewBudgetDialog] = useState(false);
-  const { currentLedgerId, isLoading: ledgerLoading } = useCurrentLedger();
+  const { currentLedgerId } = useCurrentLedger();
+
+  // Calculate current week dates for SpendTrend component
+  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const weekIndexMonStart = (d: Date) => (d.getDay() + 6) % 7; // 0..6, 0=Mon
+  const startOfWeekMon = (d: Date) => addDays(startOfDay(d), -weekIndexMonStart(d));
+  const weekStart = startOfWeekMon(new Date());
+  const weekEnd = addDays(weekStart, 6);
 
 
   // const fetchLedgerList = async () => {
@@ -62,7 +68,7 @@ const Budget = () => {
         left: data.monthlyBudget - data.totalSpent,
         daily: Math.round(data.monthlyBudget / 30),
         percentUsed: data.monthlyBudget ? Math.round((data.totalSpent / data.monthlyBudget) * 100) : 0,
-        categories: data.categories.map((c) => c.categoryName),
+        categories: data.categories.map((c: { categoryName: string }) => c.categoryName),
         note: "Consider reviewing your upcoming expenses and see where you can save.",
       });
       setCategories(data.categories);
@@ -151,7 +157,9 @@ const Budget = () => {
         // endDate={new Date()}
       />
       <SpendTrend 
-      color="grey" 
+        color="grey" 
+        startDate={weekStart}
+        endDate={weekEnd}
       />
       <SpendingPiechart 
         startDate={new Date()}
@@ -176,7 +184,7 @@ const Budget = () => {
       {headerHost && createPortal(headerNode, headerHost)}
       {middleHost && createPortal(MiddleNode, middleHost)}
       {rightHost  && createPortal(RightNode,  rightHost)}
-      <CreateCategoryBudgetDialog isOpen={openNewBudgetDialog} onClose={() => setOpenNewBudgetDialog(false)} ledgerId={currentLedgerId} onSuccess={()=> fetchBudgetData(currentLedgerId!)} />
+      <CreateCategoryBudgetDialog isOpen={openNewBudgetDialog} onClose={() => setOpenNewBudgetDialog(false)} ledgerId={currentLedgerId ?? undefined} onSuccess={()=> fetchBudgetData(currentLedgerId!)} />
     </>
   );
 };
