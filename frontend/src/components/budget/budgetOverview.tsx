@@ -15,6 +15,7 @@ interface OverviewCardProps {
   categories: string[];
   note: string;
   onSave: (newMonthly: number) => void;
+  color?: "white" | "grey";
 }
 
 const COLORS = ["#FF5F00", "#EBEBEB"];
@@ -28,6 +29,7 @@ export default function OverviewCard({
   categories,
   note,
   onSave,
+  color = "white",
 }: OverviewCardProps) {
   const [open, setOpen] = useState(false);
   const [tempMonthly, setTempMonthly] = useState(monthly);
@@ -49,8 +51,10 @@ export default function OverviewCard({
     setOpen(false);
   };
 
+  const bgColor = color === "grey" ? "#F2F2F2" : "#FFF";
+
   return (
-    <Flex gap={6} wrap="wrap" align="center" borderRadius="2xl" p={4} bg="#FFF">
+    <Flex gap={6} wrap="wrap" align="center" borderRadius="2xl" p={4} bg={bgColor}>
 
       <Flex direction="column" flex="1" minW="260px" maxW="320px">
         <Heading size="sm" color="gray.700" mb={2} ml={2}>

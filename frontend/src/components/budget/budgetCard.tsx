@@ -44,10 +44,12 @@ function getBarColor(ratio: number) {
 function BudgetItem({
   item,
   onSave,
+  color = "white",
 }: {
   item: BudgetItemData;
   index: number;
   onSave: (id: number, newBudget: number) => void;
+  color?: "white" | "grey";
 }) {
   const [tempBudget, setTempBudget] = useState(item.budget);
 
@@ -56,10 +58,11 @@ function BudgetItem({
   const barColor = getBarColor(ratio);
 
   const icon = categoryIconMap[item.categoryName] || defaultIcon;
+  const bgColor = color === "grey" ? "#F2F2F2" : "#FFF";
 
   return (
     <Box
-      bg="white"
+      bg={bgColor}
       p={5}
       rounded="xl"
       // shadow="sm"
@@ -77,7 +80,11 @@ function BudgetItem({
 
           <Popover.Root>
             <Popover.Trigger asChild>
-              <button className="text-gray-400 hover:text-gray-600">
+              <button 
+                className="text-gray-400 hover:text-gray-600"
+                aria-label="Edit budget"
+                title="Edit budget"
+              >
                 <BiPencil className="w-4 h-4" />
               </button>
             </Popover.Trigger>
@@ -135,14 +142,16 @@ function BudgetItem({
 export default function BudgetCard({
   items,
   onSave,
+  color = "white",
 }: {
   items: BudgetItemData[];
   onSave: (index: number, newBudget: number) => void;
+  color?: "white" | "grey";
 }) {
   return (
     <Stack>
       {items.map((item, i) => (
-        <BudgetItem key={i} item={item} index={i} onSave={onSave} />
+        <BudgetItem key={i} item={item} index={i} onSave={onSave} color={color} />
       ))}
     </Stack>
   );

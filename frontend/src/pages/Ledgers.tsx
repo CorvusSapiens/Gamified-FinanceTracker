@@ -198,7 +198,9 @@ const Ledgers = () => {
                     {selectedLedger.isCollaborated && <LedgersCollaborators />}
                     {overview && (
                         <>
-                            <OverviewCard key={selectedLedger.id}
+                            <OverviewCard 
+                                color="grey"
+                                key={selectedLedger.id}
                                 spent={overview.spent}
                                 left={overview.left}
                                 monthly={overview.monthly}
@@ -208,7 +210,10 @@ const Ledgers = () => {
                                 note={overview.note}
                                 onSave={handleSaveOverview}
                             />
-                            <BudgetCard items={categories} onSave={handleSaveCategory} />
+                            <BudgetCard 
+                                color="grey"
+                                items={categories} 
+                                onSave={handleSaveCategory} />
                         </>
                     )}
                     <TransactionTable 
