@@ -41,10 +41,10 @@ def generate_consumption_insight(transactions: List[Transaction], categories: Li
     """
     # Step 1: Simple consumption data analysis
     analysis = _analyze_consumption_simple(transactions, categories)
-    
+
     # Step 2: Build AI prompt
     prompt = build_simple_analysis_prompt(analysis)
-    
+
     # Step 3: Call AI to generate evaluation
     try:
         response = client.responses.create(
@@ -53,31 +53,31 @@ def generate_consumption_insight(transactions: List[Transaction], categories: Li
             input=prompt,
             reasoning={"effort": "medium"},
         )
-        
+
         return response.output_text or "AI did not return a valid response."
-        
+
     except Exception as e:
         return f"AI analysis failed: {str(e)}"
 
 
 def generate_historical_consumption_insight(
-    user_id: int,
-    current_transactions: List[Transaction],
-    historical_transactions: List[Transaction],
-    categories: List[Category],
-    period_type: PeriodType = PeriodType.WEEKLY
+        user_id: int,
+        current_transactions: List[Transaction],
+        historical_transactions: List[Transaction],
+        categories: List[Category],
+        period_type: PeriodType = PeriodType.WEEKLY
 ) -> str:
     """
     Generate consumption insight based on historical patterns
     Main function for intelligent historical analysis
-    
+
     Args:
         user_id: User ID
         current_transactions: Current period transactions
         historical_transactions: Historical transactions for learning
         categories: Category data
         period_type: Analysis period type
-        
+
     Returns:
         str: AI-generated text evaluation based on historical patterns
     """
@@ -89,10 +89,10 @@ def generate_historical_consumption_insight(
             historical_transactions=historical_transactions,
             categories=categories
         )
-        
+
         # Step 2: Build historical comparison prompt
         prompt = build_historical_comparison_prompt(comparison)
-        
+
         # Step 3: Call AI to generate evaluation
         response = client.responses.create(
             model="gpt-5-mini",
@@ -100,9 +100,9 @@ def generate_historical_consumption_insight(
             input=prompt,
             reasoning={"effort": "medium"},
         )
-        
+
         return response.output_text or "AI did not return a valid response."
-        
+
     except Exception as e:
         return f"Historical analysis failed: {str(e)}"
 
@@ -111,18 +111,18 @@ def _analyze_consumption_simple(transactions: List[Transaction], categories: Lis
     """Simple consumption analysis for frontend usage"""
     # Calculate total spending
     total_spent = sum(txn.amount for txn in transactions)
-    
+
     # Group by category
     category_spending = {}
     category_map = {cat.id: cat.name for cat in categories}
-    
+
     for txn in transactions:
         if txn.category_id in category_map:
             cat_name = category_map[txn.category_id]
             if cat_name not in category_spending:
                 category_spending[cat_name] = Decimal("0")
             category_spending[cat_name] += txn.amount
-    
+
     # Create category summary
     category_summary = []
     for cat_name, amount in category_spending.items():
@@ -132,14 +132,14 @@ def _analyze_consumption_simple(transactions: List[Transaction], categories: Lis
             "amount": amount,
             "ratio": ratio
         })
-    
+
     # Sort by amount descending
     category_summary.sort(key=lambda x: x["amount"], reverse=True)
-    
+
     # Detect anomalies (transactions > 2x average)
     avg_transaction = total_spent / len(transactions) if transactions else Decimal("0")
     has_anomalies = any(txn.amount > avg_transaction * 2 for txn in transactions)
-    
+
     return {
         "total_spent": total_spent,
         "transaction_count": len(transactions),
@@ -157,7 +157,7 @@ def _convert_to_simple_format(analysis: ConsumptionAnalysisResult) -> dict:
             "amount": cat.total_spent,
             "ratio": cat.spend_ratio
         })
-    
+
     return {
         "total_spent": analysis.total_spent,
         "transaction_count": len(analysis.category_summary),

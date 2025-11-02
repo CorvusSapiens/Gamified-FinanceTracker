@@ -4,7 +4,7 @@ Simplified data models module
 
 Core models for AI consumption analysis:
 - Base enums and types
-- Transaction and category models  
+- Transaction and category models
 - Analysis result models
 """
 
@@ -29,10 +29,10 @@ from .analysis import (
 __all__ = [
     # Base types
     "TransactionType", "PeriodType", "DeviationType", "SignificanceLevel",
-    
+
     # Transaction
     "Category", "Transaction",
-    
+
     # Analysis
     "CategorySpendSummary", "TransactionAnomaly", "ConsumptionAnalysisResult",
     "CategoryPattern", "ConsumptionPattern", "DeviationAnalysis", "PatternComparison",

@@ -1,23 +1,29 @@
 package com.elec5619p5g1.finance_tracker.Services;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.BeanUtils;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
 import com.elec5619p5g1.finance_tracker.DTO.Theme.UserThemeDTO;
-import com.elec5619p5g1.finance_tracker.Entity.*;
+import com.elec5619p5g1.finance_tracker.Entity.Account;
+import com.elec5619p5g1.finance_tracker.Entity.Category;
+import com.elec5619p5g1.finance_tracker.Entity.Ledger;
+import com.elec5619p5g1.finance_tracker.Entity.Theme;
+import com.elec5619p5g1.finance_tracker.Entity.User;
+import com.elec5619p5g1.finance_tracker.Entity.UserCategoryAvailability;
+import com.elec5619p5g1.finance_tracker.Entity.UserLedgerPermission;
 import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerInvitationStatus;
 import com.elec5619p5g1.finance_tracker.Enum.LedgerPermissionType;
 import com.elec5619p5g1.finance_tracker.Enum.Role;
 import com.elec5619p5g1.finance_tracker.Repository.ThemeRepository;
-import com.elec5619p5g1.finance_tracker.Repository.UserGoodsPurchaseRepository;
 import com.elec5619p5g1.finance_tracker.Repository.UserRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @Service
@@ -186,5 +192,36 @@ public class UserService {
             user.setSelectedTheme(theme);
         }
         return getUserSelectedTheme(userRepository.save(user).getId());
+    }
+
+    public User updateUserEmail(long userId, String newEmail) {
+        User user = userRepository.findById(userId).orElseThrow();
+        
+        // Check if email is already taken by another user
+        if (userRepository.existsByEmail(newEmail) && !user.getEmail().equals(newEmail)) {
+            throw new IllegalArgumentException("Email already exists");
+        }
+        
+        // Update email
+        user.setEmail(newEmail);
+        return updateUser(user);
+    }
+
+    public User changeUserPassword(long userId, String currentPassword, String newPassword) {
+        User user = userRepository.findById(userId).orElseThrow();
+        
+        // Verify current password
+        if (!userPasswordMatches(user, currentPassword)) {
+            throw new IllegalArgumentException("Current password is incorrect");
+        }
+        
+        // Validate new password length
+        if (newPassword == null || newPassword.length() < 6) {
+            throw new IllegalArgumentException("New password must be at least 6 characters");
+        }
+        
+        // Encode new password using the same logic as createUser
+        user.setPassword(passwordEncoder.encode(newPassword));
+        return updateUser(user);
     }
 }

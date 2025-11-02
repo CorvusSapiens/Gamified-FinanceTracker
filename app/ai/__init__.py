@@ -13,11 +13,11 @@ __all__ = [
     # Prompt functions
     "build_simple_analysis_prompt",
     "get_ai_instructions",
-    
+
     # AI functions
     "generate_ai_insights",
     "generate_consumption_insight",
-    
+
     # Client
     "client"
 ]
