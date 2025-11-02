@@ -60,7 +60,19 @@ type YearlyReport = {
   monthly: YearlyExpense[];
 };
 
-type ReportData = WeeklyReport | MonthlyReport | YearlyReport;
+type CustomReport = {
+  reportDate: string;
+  customFloat: number;
+  dailyBudget: number;
+  daily: Array<{
+    date: string;
+    period: string;
+    spent: number;
+    ratio: number;
+  }>;
+};
+
+type ReportData = WeeklyReport | MonthlyReport | YearlyReport | CustomReport;
 
 type EnhancedBarChartCardProps = {
   report?: ReportData;
@@ -71,6 +83,13 @@ type EnhancedBarChartCardProps = {
 };
 
 // ================== Utility Functions ==================
+const formatDate = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
 const getTimeDimension = (startDate: Date, endDate: Date): TimeDimension => {
   const diffTime = endDate.getTime() - startDate.getTime();
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -114,7 +133,6 @@ const RoundedBar = (props: RectangleProps) => {
 };
 
 // ================== Component ==================
-const weekDays = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const monthNumbers = ["1","2","3","4","5","6","7","8","9","10","11","12"];
 
 const EnhancedBarChartCard = ({ 
@@ -155,7 +173,10 @@ const EnhancedBarChartCard = ({
         
         switch (dimension) {
           case "week":
-            data = await userAPI.getWeeklyReport(targetLedgerId);
+            // Use custom range report for week view to support any selected week
+            const weekStartStr = formatDate(startDate);
+            const weekEndStr = formatDate(endDate);
+            data = await userAPI.getCustomRangeReport(targetLedgerId, weekStartStr, weekEndStr);
             break;
           case "month":
             data = await userAPI.getMonthlyReport(targetLedgerId, startDate.getFullYear(), startDate.getMonth() + 1);
@@ -228,9 +249,17 @@ const EnhancedBarChartCard = ({
       : "";
 
   // Extract budget and float values based on report type
-  const getBudgetAndFloat = (report: ReportData) => {
+  const getBudgetAndFloat = (report: ReportData): { budget: number; float: number } => {
     if ('dailyBudget' in report) {
-      return { budget: report.dailyBudget, float: 'weeklyFloat' in report ? report.weeklyFloat : 'monthlyFloat' in report ? report.monthlyFloat : 0 };
+      const budgetValue = report.dailyBudget;
+      if ('weeklyFloat' in report) {
+        return { budget: budgetValue, float: report.weeklyFloat };
+      } else if ('monthlyFloat' in report) {
+        return { budget: budgetValue, float: report.monthlyFloat };
+      } else if ('customFloat' in report) {
+        return { budget: budgetValue, float: report.customFloat };
+      }
+      return { budget: budgetValue, float: 0 };
     }
     if ('monthlyBudget' in report) {
       return { budget: report.monthlyBudget, float: report.yearlyFloat };
@@ -251,15 +280,38 @@ const EnhancedBarChartCard = ({
       const dailyData = report.daily;
       
       if (timeDimension === "week") {
-        // Week view (<=7 days): show days of week using correct mapping
-        return weekDays.map(day => {
-          const dayMapping: { [key: string]: string } = {
-            'Mon': 'MON', 'Tue': 'TUE', 'Wed': 'WED', 'Thu': 'THU',
-            'Fri': 'FRI', 'Sat': 'SAT', 'Sun': 'SUN'
-          };
-          const apiDayName = dayMapping[day];
-          const existing = dailyData.find(d => 'day' in d && d.day === apiDayName);
-          return existing ? { ...existing, day } : { day, spent: 0, ratio: 0 };
+        // Week view (<=7 days): handle CustomPeriodReportDTO from getCustomRangeReport
+        if (!startDate) return [];
+        
+        // Map day abbreviations: JavaScript getDay() returns 0=Sunday, 1=Monday, etc.
+        const jsDayToAbbrev: { [key: number]: string } = {
+          0: 'Sun', 1: 'Mon', 2: 'Tue', 3: 'Wed', 
+          4: 'Thu', 5: 'Fri', 6: 'Sat'
+        };
+        
+        // Build a map of date string to entry data
+        const dateToEntryMap: { [key: string]: any } = {};
+        dailyData.forEach((entry: any) => {
+          if (entry.date) {
+            dateToEntryMap[entry.date] = entry;
+          }
+        });
+        
+        // Generate chart data for each day of the week based on startDate
+        return Array.from({ length: 7 }, (_, i) => {
+          const currentDate = new Date(startDate);
+          currentDate.setDate(startDate.getDate() + i);
+          const dateStr = formatDate(currentDate);
+          const jsDayIndex = currentDate.getDay();
+          const dayAbbrev = jsDayToAbbrev[jsDayIndex] || 'Mon';
+          
+          // Find corresponding entry by date string
+          const entry = dateToEntryMap[dateStr];
+          if (entry) {
+            return { ...entry, day: dayAbbrev };
+          }
+          
+          return { day: dayAbbrev, spent: 0, ratio: 0 };
         });
       } else if (timeDimension === "month") {
         // Month view: group by weeks (7 days per group), show as w1, w2, w3, etc.
@@ -277,9 +329,16 @@ const EnhancedBarChartCard = ({
           // Sum up spent for this week
           let weekSpent = 0;
           for (let day = weekStartDay; day <= weekEndDay; day++) {
-            const dailyEntry = dailyData.find(d => 'day' in d && typeof d.day === 'number' && d.day === day);
+            // Backend returns day as string, so we need to convert and compare
+            const dailyEntry = dailyData.find(d => {
+              if (!('day' in d)) return false;
+              const dayValue = d.day;
+              // Handle both string and number types
+              const dayNum = typeof dayValue === 'number' ? dayValue : parseInt(dayValue, 10);
+              return !isNaN(dayNum) && dayNum === day;
+            });
             if (dailyEntry) {
-              weekSpent += dailyEntry.spent;
+              weekSpent += Number(dailyEntry.spent) || 0;
             }
           }
           

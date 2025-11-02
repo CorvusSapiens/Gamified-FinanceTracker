@@ -15,17 +15,18 @@ def generate_ai_insights(analysis: ConsumptionAnalysisResult) -> str:
     prompt = build_simple_analysis_prompt(_convert_to_simple_format(analysis))
     instructions = get_ai_instructions()
 
-    # Step 2: Call the Responses API
+    # Step 2: Call the Chat Completions API
     try:
-        response = client.responses.create(
-            model="gpt-5-mini",
-            instructions=instructions,
-            input=prompt,
-            reasoning={"effort": "medium"},
+        response = client.chat.completions.create(
+            model="gpt-3.5-turbo",
+            messages=[
+                {"role": "system", "content": instructions},
+                {"role": "user", "content": prompt}
+            ]
         )
 
         # Step 3: Extract text output
-        ai_message = response.output_text
+        ai_message = response.choices[0].message.content
         if not ai_message:
             ai_message = "AI did not return a valid response."
     except Exception as e:
@@ -51,14 +52,15 @@ def generate_consumption_insight(transactions: List[Transaction], categories: Li
 
     # Step 3: Call AI to generate evaluation
     try:
-        response = client.responses.create(
-            model="gpt-5-mini",
-            instructions=get_ai_instructions(),
-            input=prompt,
-            reasoning={"effort": "medium"},
+        response = client.chat.completions.create(
+            model="gpt-3.5-turbo",
+            messages=[
+                {"role": "system", "content": get_ai_instructions()},
+                {"role": "user", "content": prompt}
+            ]
         )
 
-        return response.output_text or "AI did not return a valid response."
+        return response.choices[0].message.content or "AI did not return a valid response."
 
     except Exception as e:
         return f"AI analysis failed: {str(e)}"
@@ -98,14 +100,15 @@ def generate_historical_consumption_insight(
         prompt = build_historical_comparison_prompt(comparison)
 
         # Step 3: Call AI to generate evaluation
-        response = client.responses.create(
-            model="gpt-5-mini",
-            instructions=get_ai_instructions(),
-            input=prompt,
-            reasoning={"effort": "medium"},
+        response = client.chat.completions.create(
+            model="gpt-3.5-turbo",
+            messages=[
+                {"role": "system", "content": get_ai_instructions()},
+                {"role": "user", "content": prompt}
+            ]
         )
 
-        return response.output_text or "AI did not return a valid response."
+        return response.choices[0].message.content or "AI did not return a valid response."
 
     except Exception as e:
         return f"Historical analysis failed: {str(e)}"
