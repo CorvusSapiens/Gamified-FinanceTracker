@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -62,6 +64,30 @@ public class OpsController {
         } catch (Exception e) {
             log.error("{},\n {}", e.getMessage(), e.getStackTrace());
             return ResponseEntity.internalServerError().body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/disableGoods")
+    public ResponseEntity<?> disableGoods(@RequestParam long goodsId) {
+        try {
+            boolean result = storeService.removeGoods(goodsId);
+            if (result) {
+                return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "message", "Goods disabled successfully"
+                ));
+            } else {
+                return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", "Failed to disable goods"
+                ));
+            }
+        } catch (Exception e) {
+            log.error("Error disabling goods: {}", e.getMessage(), e);
+            return ResponseEntity.internalServerError().body(Map.of(
+                "success", false,
+                "message", "Error occurred while disabling goods: " + e.getMessage()
+            ));
         }
     }
 

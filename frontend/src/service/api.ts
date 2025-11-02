@@ -300,6 +300,14 @@ export const opsAPI = {
   getAllGoods: async() => {
     const response = await apiClient.get('/ops/allGoods');
     return response.data;
+  },
+  disableGoods: async(goodsId: number) => {
+    const response = await apiClient.delete('/ops/disableGoods', {
+      params: {
+        goodsId: goodsId
+      }
+    });
+    return response.data;
   }
 };
 

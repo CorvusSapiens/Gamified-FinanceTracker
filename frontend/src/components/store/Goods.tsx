@@ -1,12 +1,12 @@
-import { Button, Card, Flex, Image, ProgressCircle, Spinner } from "@chakra-ui/react"
+import { Button, Card, Flex, Image, Spinner, Menu, Portal } from "@chakra-ui/react"
 import { IoEllipsisHorizontalSharp } from "react-icons/io5" 
 import { API_CONFIG } from "@/config/api"
 import { useContext, useEffect, useState } from "react"
 import { StoreContext } from "./Store"
-import { userAPI } from "@/service/api"
-import { data } from "react-router-dom"
-import { Small } from "@/stories/Button.stories"
+import { userAPI, opsAPI } from "@/service/api"
+import { StoreManagementContext } from "@/pages/ops/StoreManagement"
 import COIN from "@/assets/icons/coin.png"
+import { toaster } from "@/components/ui/toaster"
 
 type GoodsDetail = {
     id?: number,
@@ -30,8 +30,9 @@ const PriceIndicator = ({ className, price }: { className?: string; price?: numb
     )
 }
 
-const Goods = ({ detail, className, isMockMode, isOpsMode, ...props }: { detail: GoodsDetail, className?: string, isMockMode?:boolean, isOpsMode?: boolean, props?: React.ReactNode }) => {
+const Goods = ({ detail, className, isMockMode, isOpsMode }: { detail: GoodsDetail, className?: string, isMockMode?:boolean, isOpsMode?: boolean }) => {
     const { token, setToken } = useContext(StoreContext)!;
+    const storeManagementContext = useContext(StoreManagementContext);
     const [goods, setGoods] = useState<GoodsDetail>();
     const [dataReady, setDataReady] = useState(false);
 
@@ -51,7 +52,30 @@ const Goods = ({ detail, className, isMockMode, isOpsMode, ...props }: { detail:
                 }
             } catch (error) {
                 console.error(error);
+                // Show error message for any purchase error
+                toaster.create({
+                    title: "Purchase Failed",
+                    description: "This item is no longer available",
+                    type: "error",
+                    duration: 5000,
+                });
             }
+        }
+    }
+
+    const handleDisable = async () => {
+        if (goods?.id === undefined) return;
+        try {
+            await opsAPI.disableGoods(goods.id);
+            // Refresh the admin goods list after disabling
+            if (storeManagementContext?.fetchGoodsList) {
+                await storeManagementContext.fetchGoodsList();
+            }
+            // Trigger event to refresh user-facing store as well
+            console.log("Dispatching storeRefresh event after disabling goods");
+            window.dispatchEvent(new Event('storeRefresh'));
+        } catch (error) {
+            console.error("Error disabling goods:", error);
         }
     }
 
@@ -115,9 +139,22 @@ const Goods = ({ detail, className, isMockMode, isOpsMode, ...props }: { detail:
                         )}</Button>) : (
                         <Flex w={"full"} justifyContent={"space-between"} justifyItems={"center"}>
                             <PriceIndicator price={goods!.price}/>
-                            <Button variant={"surface"} rounded={"full"} p={0} w={5} h={5} gap={0} minW={0} minH={0}>
-                                    <IoEllipsisHorizontalSharp className="!w-3 !h-3 !p-0 !m-0" />
-                                </Button>
+                            <Menu.Root closeOnSelect={true}>
+                                <Menu.Trigger asChild>
+                                    <Button variant={"surface"} rounded={"full"} p={0} w={5} h={5} gap={0} minW={0} minH={0}>
+                                        <IoEllipsisHorizontalSharp className="!w-3 !h-3 !p-0 !m-0" />
+                                    </Button>
+                                </Menu.Trigger>
+                                <Portal>
+                                    <Menu.Positioner>
+                                        <Menu.Content minW="8rem">
+                                            <Menu.Item value="disable" onClick={handleDisable}>
+                                                Disable
+                                            </Menu.Item>
+                                        </Menu.Content>
+                                    </Menu.Positioner>
+                                </Portal>
+                            </Menu.Root>
                         </Flex>
                     )}
             </Card.Footer>

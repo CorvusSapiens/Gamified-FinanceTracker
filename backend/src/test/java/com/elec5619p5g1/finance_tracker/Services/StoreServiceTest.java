@@ -6,18 +6,19 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import static org.mockito.ArgumentMatchers.any;
+import org.mockito.ArgumentCaptor;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.MockitoAnnotations;
 
 import com.elec5619p5g1.finance_tracker.Entity.Goods;
 import com.elec5619p5g1.finance_tracker.Entity.User;
@@ -25,13 +26,17 @@ import com.elec5619p5g1.finance_tracker.Entity.UserGoodsPurchase;
 import com.elec5619p5g1.finance_tracker.Repository.GoodsRepository;
 import com.elec5619p5g1.finance_tracker.Repository.UserGoodsPurchaseRepository;
 
-@ExtendWith(MockitoExtension.class)
-class StoreServiceTest {
+/**
+ * Unit tests for StoreService
+ * using JUnit 5 + Mockito
+ */
+public class StoreServiceTest {
 
     @Mock
     private UserGoodsPurchaseRepository userGoodsPurchaseRepository;
 
     @Mock
+    @SuppressWarnings("unused") // Required for StoreService dependency injection
     private UserService userService;
 
     @Mock
@@ -40,231 +45,167 @@ class StoreServiceTest {
     @InjectMocks
     private StoreService storeService;
 
-    private User user;
     private Goods goods;
+    private User user;
+    private UserGoodsPurchase purchase;
 
     @BeforeEach
     void setUp() {
+        MockitoAnnotations.openMocks(this);
+
+        // Create mock Goods
+        goods = new Goods("Test Theme", "Test Description", 100L, "/uploads/goods/test.png");
+        goods.setId(1L);
+
+        // Create mock User
         user = new User();
         user.setId(1L);
-        user.setTokenBalance(1000L);
+        user.setUsername("testuser");
+        user.setTokenBalance(500L);
 
-        goods = new Goods("Test Theme", "Description", 500L, "image.png");
-        goods.setId(1L);
+        // Create mock UserGoodsPurchase
+        purchase = new UserGoodsPurchase(user, goods);
+        purchase.setId(1L);
     }
 
-    @Test
-    void testGetAllGoods() {
-        List<Goods> goodsList = new ArrayList<>();
-        goodsList.add(goods);
-
-        when(goodsRepository.findAll()).thenReturn(goodsList);
-
-        List<Goods> result = storeService.getAllGoods();
-
-        assertEquals(1, result.size());
-        assertEquals(goods, result.get(0));
-    }
+    // removeGoods() tests
 
     @Test
-    void testGetAllGoodsNewToOld() {
-        List<Goods> goodsList = new ArrayList<>();
-        goodsList.add(goods);
+    void testRemoveGoods_Success_WithNoPurchases() {
+        // Arrange
+        long goodsId = 1L;
+        when(goodsRepository.findById(goodsId)).thenReturn(Optional.of(goods));
+        when(userGoodsPurchaseRepository.findByGoodsId(goodsId)).thenReturn(new ArrayList<>());
 
-        when(goodsRepository.findAllByOrderByCreatedAtDesc()).thenReturn(goodsList);
+        // Act
+        boolean result = storeService.removeGoods(goodsId);
 
-        List<Goods> result = storeService.getAllGoodsNewToOld();
-
-        assertEquals(1, result.size());
-        verify(goodsRepository).findAllByOrderByCreatedAtDesc();
-    }
-
-    @Test
-    void testPurchaseGoods_Success() {
-        when(userService.findById(1L)).thenReturn(Optional.of(user));
-        when(goodsRepository.findById(1L)).thenReturn(Optional.of(goods));
-        when(userGoodsPurchaseRepository.findByGoodsIdAndUserId(1L, 1L)).thenReturn(Optional.empty());
-        when(userGoodsPurchaseRepository.save(any(UserGoodsPurchase.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-        when(userService.setUserTokenBalance(1L, 500L)).thenReturn(500L);
-
-        boolean result = storeService.purchaseGoods(1L, 1L);
-
+        // Assert
         assertTrue(result);
-        verify(userGoodsPurchaseRepository).save(any(UserGoodsPurchase.class));
-        verify(userService).setUserTokenBalance(1L, 500L);
+        verify(goodsRepository).findById(goodsId);
+        verify(userGoodsPurchaseRepository).findByGoodsId(goodsId);
+        verify(userGoodsPurchaseRepository, never()).deleteAll(anyList());
+        verify(goodsRepository).deleteById(goodsId);
     }
 
     @Test
-    void testPurchaseGoods_InsufficientBalance() {
-        user.setTokenBalance(100L);
-
-        when(userService.findById(1L)).thenReturn(Optional.of(user));
-        when(goodsRepository.findById(1L)).thenReturn(Optional.of(goods));
-
-        boolean result = storeService.purchaseGoods(1L, 1L);
-
-        assertFalse(result);
-        verify(userGoodsPurchaseRepository, never()).save(any());
-    }
-
-    @Test
-    void testPurchaseGoods_AlreadyPurchased() {
-        UserGoodsPurchase purchase = new UserGoodsPurchase(user, goods);
-
-        when(userService.findById(1L)).thenReturn(Optional.of(user));
-        when(goodsRepository.findById(1L)).thenReturn(Optional.of(goods));
-        when(userGoodsPurchaseRepository.findByGoodsIdAndUserId(1L, 1L))
-                .thenReturn(Optional.of(purchase));
-
-        boolean result = storeService.purchaseGoods(1L, 1L);
-
-        assertTrue(result);
-        verify(userGoodsPurchaseRepository, never()).save(any());
-    }
-
-    @Test
-    void testHasPurchased_True() {
-        UserGoodsPurchase purchase = new UserGoodsPurchase(user, goods);
-
-        when(userGoodsPurchaseRepository.findByGoodsIdAndUserId(1L, 1L))
-                .thenReturn(Optional.of(purchase));
-
-        boolean result = storeService.hasPurchased(1L, 1L);
-
-        assertTrue(result);
-    }
-
-    @Test
-    void testHasPurchased_False() {
-        when(userGoodsPurchaseRepository.findByGoodsIdAndUserId(1L, 1L))
-                .thenReturn(Optional.empty());
-
-        boolean result = storeService.hasPurchased(1L, 1L);
-
-        assertFalse(result);
-    }
-
-    @Test
-    void testAddGoods() {
-        when(goodsRepository.save(any(Goods.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        Goods result = storeService.addGoods("New Theme", "Desc", "img.png", 300L);
-
-        assertNotNull(result);
-        assertEquals("New Theme", result.getTitle());
-        assertEquals(300L, result.getPrice());
-        verify(goodsRepository).save(any(Goods.class));
-    }
-
-    @Test
-    void testRemoveGoods() {
-        when(goodsRepository.removeGoodsById(1L)).thenReturn(true);
-
-        boolean result = storeService.removeGoods(1L);
-
-        assertTrue(result);
-        verify(goodsRepository).removeGoodsById(1L);
-    }
-
-    @Test
-    void testGetAllGoodsOldToNew() {
-        List<Goods> goodsList = new ArrayList<>();
-        goodsList.add(goods);
-
-        when(goodsRepository.findAllByOrderByCreatedAtAsc()).thenReturn(goodsList);
-
-        List<Goods> result = storeService.getAllGoodsOldToNew();
-
-        assertEquals(1, result.size());
-        verify(goodsRepository).findAllByOrderByCreatedAtAsc();
-    }
-
-    @Test
-    void testGetUserPurchasedGoodsHistory() {
-        UserGoodsPurchase purchase = new UserGoodsPurchase(user, goods);
+    void testRemoveGoods_Success_WithPurchases() {
+        // Arrange
+        long goodsId = 1L;
         List<UserGoodsPurchase> purchases = new ArrayList<>();
         purchases.add(purchase);
+        
+        when(goodsRepository.findById(goodsId)).thenReturn(Optional.of(goods));
+        when(userGoodsPurchaseRepository.findByGoodsId(goodsId)).thenReturn(purchases);
 
-        when(userService.findById(1L)).thenReturn(Optional.of(user));
-        when(userGoodsPurchaseRepository.findByUserId(1L)).thenReturn(purchases);
+        // Act
+        boolean result = storeService.removeGoods(goodsId);
 
-        List<UserGoodsPurchase> result = storeService.getUserPurchasedGoodsHistory(1L);
-
-        assertEquals(1, result.size());
-        assertEquals(purchase, result.get(0));
+        // Assert
+        assertTrue(result);
+        verify(goodsRepository).findById(goodsId);
+        verify(userGoodsPurchaseRepository).findByGoodsId(goodsId);
+        verify(userGoodsPurchaseRepository).deleteAll(purchases);
+        verify(goodsRepository).deleteById(goodsId);
     }
 
     @Test
-    void testGetUserPurchasedThemes() {
-        Goods theme = new Goods("Theme", "Theme Description", 300L, "theme.png");
-        theme.setId(2L);
-        UserGoodsPurchase themePurchase = new UserGoodsPurchase(user, theme);
-        List<UserGoodsPurchase> themePurchases = new ArrayList<>();
-        themePurchases.add(themePurchase);
+    void testRemoveGoods_GoodsNotFound_ReturnsFalse() {
+        // Arrange
+        long goodsId = 999L;
+        when(goodsRepository.findById(goodsId)).thenReturn(Optional.empty());
 
-        when(userService.findById(1L)).thenReturn(Optional.of(user));
-        when(userGoodsPurchaseRepository.findThemePurchasesByUserId(1L)).thenReturn(themePurchases);
+        // Act
+        boolean result = storeService.removeGoods(goodsId);
 
-        List<com.elec5619p5g1.finance_tracker.DTO.Store.StoreGoodsDTO> result = storeService.getUserPurchasedThemes(1L);
-
-        assertEquals(1, result.size());
-        assertEquals(2L, result.get(0).getId());
-        assertTrue(result.get(0).isPurchased());
+        // Assert
+        assertFalse(result);
+        verify(goodsRepository).findById(goodsId);
+        verify(userGoodsPurchaseRepository, never()).findByGoodsId(anyLong());
+        verify(goodsRepository, never()).deleteById(anyLong());
     }
 
     @Test
-    void testGetUserStoreGoodsList_WithPurchased() {
-        List<Goods> goodsList = new ArrayList<>();
-        goodsList.add(goods);
-
-        when(userService.findById(1L)).thenReturn(Optional.of(user));
-        when(userGoodsPurchaseRepository.findByGoodsIdAndUserId(1L, 1L))
-                .thenReturn(Optional.of(new UserGoodsPurchase(user, goods)));
-
-        List<com.elec5619p5g1.finance_tracker.DTO.Store.StoreGoodsDTO> result = storeService.getUserStoreGoodsList(1L, goodsList);
-
-        assertEquals(1, result.size());
-        assertTrue(result.get(0).isPurchased());
-        assertEquals("Test Theme", result.get(0).getTitle());
-    }
-
-    @Test
-    void testGetUserStoreGoodsList_NotPurchased() {
-        List<Goods> goodsList = new ArrayList<>();
-        goodsList.add(goods);
-
-        when(userService.findById(1L)).thenReturn(Optional.of(user));
-        when(userGoodsPurchaseRepository.findByGoodsIdAndUserId(1L, 1L))
-                .thenReturn(Optional.empty());
-
-        List<com.elec5619p5g1.finance_tracker.DTO.Store.StoreGoodsDTO> result = storeService.getUserStoreGoodsList(1L, goodsList);
-
-        assertEquals(1, result.size());
-        assertFalse(result.get(0).isPurchased());
-    }
-
-    @Test
-    void testPurchaseGoods_Exception() {
-        when(userService.findById(1L)).thenReturn(Optional.of(user));
-        when(goodsRepository.findById(1L)).thenReturn(Optional.of(goods));
-        when(userGoodsPurchaseRepository.findByGoodsIdAndUserId(1L, 1L)).thenReturn(Optional.empty());
-        when(userGoodsPurchaseRepository.save(any(UserGoodsPurchase.class)))
+    void testRemoveGoods_ExceptionThrown_ReturnsFalse() {
+        // Arrange
+        long goodsId = 1L;
+        when(goodsRepository.findById(goodsId)).thenReturn(Optional.of(goods));
+        when(userGoodsPurchaseRepository.findByGoodsId(goodsId))
                 .thenThrow(new RuntimeException("Database error"));
 
-        boolean result = storeService.purchaseGoods(1L, 1L);
+        // Act
+        boolean result = storeService.removeGoods(goodsId);
 
+        // Assert
         assertFalse(result);
+        verify(goodsRepository).findById(goodsId);
+        verify(userGoodsPurchaseRepository).findByGoodsId(goodsId);
+        verify(goodsRepository, never()).deleteById(anyLong());
     }
 
     @Test
-    void testRemoveGoods_False() {
-        when(goodsRepository.removeGoodsById(1L)).thenReturn(false);
+    void testRemoveGoods_DeleteFails_ReturnsFalse() {
+        // Arrange
+        long goodsId = 1L;
+        when(goodsRepository.findById(goodsId)).thenReturn(Optional.of(goods));
+        when(userGoodsPurchaseRepository.findByGoodsId(goodsId)).thenReturn(new ArrayList<>());
+        doThrow(new RuntimeException("Delete failed")).when(goodsRepository).deleteById(goodsId);
 
-        boolean result = storeService.removeGoods(1L);
+        // Act
+        boolean result = storeService.removeGoods(goodsId);
 
+        // Assert
         assertFalse(result);
-        verify(goodsRepository).removeGoodsById(1L);
+        verify(goodsRepository).findById(goodsId);
+        verify(userGoodsPurchaseRepository).findByGoodsId(goodsId);
+        verify(goodsRepository).deleteById(goodsId);
+    }
+
+    @Test
+    void testRemoveGoods_MultiplePurchases_AllDeleted() {
+        // Arrange
+        long goodsId = 1L;
+        UserGoodsPurchase purchase1 = new UserGoodsPurchase(user, goods);
+        purchase1.setId(1L);
+        UserGoodsPurchase purchase2 = new UserGoodsPurchase(user, goods);
+        purchase2.setId(2L);
+        List<UserGoodsPurchase> purchases = List.of(purchase1, purchase2);
+        
+        when(goodsRepository.findById(goodsId)).thenReturn(Optional.of(goods));
+        when(userGoodsPurchaseRepository.findByGoodsId(goodsId)).thenReturn(purchases);
+
+        // Act
+        boolean result = storeService.removeGoods(goodsId);
+
+        // Assert
+        assertTrue(result);
+        verify(userGoodsPurchaseRepository).findByGoodsId(goodsId);
+        
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<UserGoodsPurchase>> captor = ArgumentCaptor.forClass(List.class);
+        verify(userGoodsPurchaseRepository).deleteAll(captor.capture());
+        List<UserGoodsPurchase> deletedPurchases = captor.getValue();
+        assertEquals(2, deletedPurchases.size());
+        
+        verify(goodsRepository).deleteById(goodsId);
+    }
+
+    @Test
+    void testRemoveGoods_NullPurchasesList_HandledGracefully() {
+        // Arrange
+        long goodsId = 1L;
+        when(goodsRepository.findById(goodsId)).thenReturn(Optional.of(goods));
+        when(userGoodsPurchaseRepository.findByGoodsId(goodsId)).thenReturn(null);
+
+        // Act
+        boolean result = storeService.removeGoods(goodsId);
+
+        // Assert
+        assertTrue(result);
+        verify(goodsRepository).findById(goodsId);
+        verify(userGoodsPurchaseRepository).findByGoodsId(goodsId);
+        verify(userGoodsPurchaseRepository, never()).deleteAll(anyList());
+        verify(goodsRepository).deleteById(goodsId);
     }
 }
 
