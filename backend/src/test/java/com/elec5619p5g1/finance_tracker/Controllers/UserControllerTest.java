@@ -15,7 +15,12 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
+import org.mockito.MockedStatic;
+
+import static org.mockito.Mockito.mockStatic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(UserController.class)
@@ -65,5 +70,63 @@ class UserControllerTest {
         .andExpect(jsonPath("$.length()").value(1))
         .andExpect(jsonPath("$[0].name").value("Food"))
         .andExpect(jsonPath("$[0].transactionType").value("EXPENSE"));
+  }
+
+  @Test
+  void testUpdateEmail_Success() throws Exception {
+    try (MockedStatic<SecurityUtils> mockedSecurityUtils = mockStatic(SecurityUtils.class)) {
+      mockedSecurityUtils.when(SecurityUtils::getCurrentUserId).thenReturn(1L);
+
+      com.elec5619p5g1.finance_tracker.Entity.User user = new com.elec5619p5g1.finance_tracker.Entity.User();
+      user.setEmail("newemail@test.com");
+      
+      Mockito.when(userService.updateUserEmail(1L, "newemail@test.com")).thenReturn(user);
+
+      mvc.perform(put("/api/users/email")
+          .contentType(MediaType.APPLICATION_JSON)
+          .content("{\"email\":\"newemail@test.com\"}"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.email").value("newemail@test.com"));
+    }
+  }
+
+  @Test
+  void testUpdateEmail_EmptyEmail() throws Exception {
+    try (MockedStatic<SecurityUtils> mockedSecurityUtils = mockStatic(SecurityUtils.class)) {
+      mockedSecurityUtils.when(SecurityUtils::getCurrentUserId).thenReturn(1L);
+
+      mvc.perform(put("/api/users/email")
+          .contentType(MediaType.APPLICATION_JSON)
+          .content("{\"email\":\"\"}"))
+          .andExpect(status().isBadRequest());
+    }
+  }
+
+  @Test
+  void testChangePassword_Success() throws Exception {
+    try (MockedStatic<SecurityUtils> mockedSecurityUtils = mockStatic(SecurityUtils.class)) {
+      mockedSecurityUtils.when(SecurityUtils::getCurrentUserId).thenReturn(1L);
+
+      com.elec5619p5g1.finance_tracker.Entity.User user = new com.elec5619p5g1.finance_tracker.Entity.User();
+      Mockito.when(userService.changeUserPassword(1L, "oldpass", "newpass123")).thenReturn(user);
+
+      mvc.perform(put("/api/users/password")
+          .contentType(MediaType.APPLICATION_JSON)
+          .content("{\"currentPassword\":\"oldpass\",\"newPassword\":\"newpass123\"}"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.message").value("Password changed successfully"));
+    }
+  }
+
+  @Test
+  void testChangePassword_EmptyCurrentPassword() throws Exception {
+    try (MockedStatic<SecurityUtils> mockedSecurityUtils = mockStatic(SecurityUtils.class)) {
+      mockedSecurityUtils.when(SecurityUtils::getCurrentUserId).thenReturn(1L);
+
+      mvc.perform(put("/api/users/password")
+          .contentType(MediaType.APPLICATION_JSON)
+          .content("{\"currentPassword\":\"\",\"newPassword\":\"newpass123\"}"))
+          .andExpect(status().isBadRequest());
+    }
   }
 }

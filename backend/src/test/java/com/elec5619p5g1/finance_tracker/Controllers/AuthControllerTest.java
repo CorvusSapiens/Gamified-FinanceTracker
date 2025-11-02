@@ -22,6 +22,8 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -120,5 +122,134 @@ class AuthControllerTest {
         .contentType(MediaType.APPLICATION_JSON)
         .content(om.writeValueAsString(req)))
         .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void login_invalidPassword_returns401() throws Exception {
+    User u = user(1L, "alice", "a@example.com");
+    Mockito.when(userService.findByEmail("a@example.com")).thenReturn(Optional.of(u));
+    Mockito.when(userService.userPasswordMatches(u, "wrong")).thenReturn(false);
+
+    var req = new LoginRequest();
+    req.setEmail("a@example.com");
+    req.setPassword("wrong");
+
+    mvc.perform(post("/api/auth/login")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(om.writeValueAsString(req)))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void register_conflictEmail_returns400() throws Exception {
+    Mockito.when(userService.findByUsername("bob")).thenReturn(Optional.empty());
+    Mockito.when(userService.findByEmail("b@example.com")).thenReturn(Optional.of(new User()));
+
+    var req = new RegisterRequest();
+    req.setUsername("bob");
+    req.setEmail("b@example.com");
+    req.setPassword("passbob");
+
+    mvc.perform(post("/api/auth/register")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(om.writeValueAsString(req)))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void register_adminUser_createsAdmin() throws Exception {
+    Mockito.when(userService.findByUsername("admin")).thenReturn(Optional.empty());
+    Mockito.when(userService.findByEmail("admin@example.com")).thenReturn(Optional.empty());
+
+    User created = user(3L, "admin", "admin@example.com");
+    created.setRole(com.elec5619p5g1.finance_tracker.Enum.Role.ADMIN);
+    Mockito.when(userService.createAdminUser("admin", "admin@example.com", "adminpass")).thenReturn(created);
+
+    var req = new RegisterRequest();
+    req.setUsername("admin");
+    req.setEmail("admin@example.com");
+    req.setPassword("adminpass");
+    req.setAdmin(true);
+
+    mvc.perform(post("/api/auth/register")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(om.writeValueAsString(req)))
+        .andExpect(status().isCreated())
+        .andExpect(jsonPath("$.username").value("admin"));
+
+    verify(categoryService, never()).impartUserDefaultCategories(any());
+    verify(accountService, never()).create(anyLong(), anyString(), any(), any(), anyBoolean(), any());
+    verify(ledgerService, never()).createNewLedger(anyLong(), anyString(), anyString());
+  }
+
+  @Test
+  void refreshToken_success_returnsNewAccessToken() throws Exception {
+    User u = user(1L, "alice", "a@example.com");
+    Mockito.when(jwtUtil.isTokenValid("valid-refresh-token")).thenReturn(true);
+    Mockito.when(jwtUtil.extractUsername("valid-refresh-token")).thenReturn("alice");
+    Mockito.when(userService.findByUsername("alice")).thenReturn(Optional.of(u));
+    Mockito.when(jwtUtil.generateToken(u)).thenReturn("new-access-token");
+
+    mvc.perform(post("/api/auth/refresh")
+        .header("Authorization", "Bearer valid-refresh-token"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.accessToken").value("new-access-token"))
+        .andExpect(jsonPath("$.tokenType").value("Bearer"));
+  }
+
+  @Test
+  void refreshToken_invalidToken_returns401() throws Exception {
+    Mockito.when(jwtUtil.isTokenValid("invalid-token")).thenReturn(false);
+
+    mvc.perform(post("/api/auth/refresh")
+        .header("Authorization", "Bearer invalid-token"))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void refreshToken_userNotFound_returns401() throws Exception {
+    Mockito.when(jwtUtil.isTokenValid("valid-token")).thenReturn(true);
+    Mockito.when(jwtUtil.extractUsername("valid-token")).thenReturn("nonexistent");
+    Mockito.when(userService.findByUsername("nonexistent")).thenReturn(Optional.empty());
+
+    mvc.perform(post("/api/auth/refresh")
+        .header("Authorization", "Bearer valid-token"))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void validateToken_validToken_returnsTrue() throws Exception {
+    Mockito.when(jwtUtil.isTokenValid("valid-token")).thenReturn(true);
+    Mockito.when(jwtUtil.extractUsername("valid-token")).thenReturn("alice");
+    Mockito.when(jwtUtil.extractUserId("valid-token")).thenReturn(1L);
+    Mockito.when(jwtUtil.extractRole("valid-token")).thenReturn("USER");
+
+    mvc.perform(post("/api/auth/validate")
+        .header("Authorization", "Bearer valid-token"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.valid").value(true))
+        .andExpect(jsonPath("$.username").value("alice"))
+        .andExpect(jsonPath("$.userId").value(1L))
+        .andExpect(jsonPath("$.role").value("USER"));
+  }
+
+  @Test
+  void validateToken_invalidToken_returnsFalse() throws Exception {
+    Mockito.when(jwtUtil.isTokenValid("invalid-token")).thenReturn(false);
+
+    mvc.perform(post("/api/auth/validate")
+        .header("Authorization", "Bearer invalid-token"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.valid").value(false));
+  }
+
+  @Test
+  void validateToken_withException_returnsFalse() throws Exception {
+    Mockito.when(jwtUtil.isTokenValid("error-token")).thenThrow(new RuntimeException("Token error"));
+
+    mvc.perform(post("/api/auth/validate")
+        .header("Authorization", "Bearer error-token"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.valid").value(false));
   }
 }

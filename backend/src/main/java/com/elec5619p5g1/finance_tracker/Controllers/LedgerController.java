@@ -1,7 +1,31 @@
 package com.elec5619p5g1.finance_tracker.Controllers;
 
+import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.elec5619p5g1.finance_tracker.DTO.DialogFormDataError;
-import com.elec5619p5g1.finance_tracker.DTO.Ledgers.*;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.CheckInvitingUserAvailabilityResponse;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.CreateLedgerRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.CreateLedgerResponse;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.LedgerCollaboratorInvitationUpdateRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.LedgersCollaboratorsItem;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.LedgersInvitationListDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.LedgersListDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Ledgers.PreCreateLedgerContextDTO;
 import com.elec5619p5g1.finance_tracker.Entity.Ledger;
 import com.elec5619p5g1.finance_tracker.Entity.User;
 import com.elec5619p5g1.finance_tracker.Entity.UserLedgerPermission;
@@ -14,18 +38,9 @@ import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
 import com.elec5619p5g1.finance_tracker.Services.LedgerService;
 import com.elec5619p5g1.finance_tracker.Services.UserService;
 import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.parameters.P;
-import org.springframework.web.bind.annotation.*;
-
-import java.math.BigDecimal;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
 
 @RestController
 @Slf4j
@@ -319,7 +334,7 @@ public class LedgerController {
     public ResponseEntity<?> updateInvitation(@PathVariable("ledgerId") long ledgerId, @PathVariable("username") String username, @RequestBody LedgerCollaboratorInvitationUpdateRequest request) {
         long userId = SecurityUtils.getCurrentUserId();
         try {
-            if (request.getOperation().equals("REVOKE") || request.getOperation() == "RETRY") {
+            if (request.getOperation().equals("REVOKE") || request.getOperation().equals("RETRY")) {
                 LedgersCollaboratorsItem item = ledgerService.updateLedgerCollaboratorInvitation(ledgerId, userId, username, request.getOperation());
                 return ResponseEntity.ok(item);
             } else if (request.getOperation().equals("SET")) {
