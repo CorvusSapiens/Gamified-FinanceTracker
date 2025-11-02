@@ -262,14 +262,35 @@ const EnhancedBarChartCard = ({
           return existing ? { ...existing, day } : { day, spent: 0, ratio: 0 };
         });
       } else if (timeDimension === "month") {
-        // Month view: show days of the month (1, 2, 3, ..., 31)
+        // Month view: group by weeks (7 days per group), show as w1, w2, w3, etc.
         if (!startDate) return [];
         
         const daysInMonth = new Date(startDate.getFullYear(), startDate.getMonth() + 1, 0).getDate();
-        return Array.from({ length: daysInMonth }, (_, i) => {
-          const day = i + 1;
-          const existing = dailyData.find(d => 'day' in d && d.day === day);
-          return existing ? { ...existing, day: day.toString() } : { day: day.toString(), spent: 0, ratio: 0 };
+        const weeklyBudget = budget * 7; // Weekly budget (dailyBudget * 7)
+        const numWeeks = Math.ceil(daysInMonth / 7);
+        
+        // Group days into weeks
+        return Array.from({ length: numWeeks }, (_, weekIndex) => {
+          const weekStartDay = weekIndex * 7 + 1;
+          const weekEndDay = Math.min((weekIndex + 1) * 7, daysInMonth);
+          
+          // Sum up spent for this week
+          let weekSpent = 0;
+          for (let day = weekStartDay; day <= weekEndDay; day++) {
+            const dailyEntry = dailyData.find(d => 'day' in d && typeof d.day === 'number' && d.day === day);
+            if (dailyEntry) {
+              weekSpent += dailyEntry.spent;
+            }
+          }
+          
+          // Calculate ratio based on weekly budget
+          const ratio = weeklyBudget > 0 ? weekSpent / weeklyBudget : 0;
+          
+          return {
+            day: `w${weekIndex + 1}`,
+            spent: weekSpent,
+            ratio: ratio
+          };
         });
       }
     }
