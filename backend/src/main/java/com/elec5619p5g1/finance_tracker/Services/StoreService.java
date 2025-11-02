@@ -111,8 +111,27 @@ public class StoreService {
         return goodsRepository.save(goods);
     }
 
+    @Transactional
     public boolean removeGoods(long goodsId) {
-        return goodsRepository.removeGoodsById(goodsId);
+        try {
+            // Check if goods exists
+            if (goodsRepository.findById(goodsId).isEmpty()) {
+                return false;
+            }
+            
+            // Delete all related UserGoodsPurchase records first to avoid foreign key constraints
+            List<UserGoodsPurchase> purchases = userGoodsPurchaseRepository.findByGoodsId((long) goodsId);
+            if (purchases != null && !purchases.isEmpty()) {
+                userGoodsPurchaseRepository.deleteAll(purchases);
+            }
+            
+            // Then delete the goods
+            goodsRepository.deleteById((long) goodsId);
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     public boolean hasPurchased(long userId, long goodsId) {
