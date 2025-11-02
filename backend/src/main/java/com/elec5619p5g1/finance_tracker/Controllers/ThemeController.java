@@ -1,16 +1,20 @@
 package com.elec5619p5g1.finance_tracker.Controllers;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.elec5619p5g1.finance_tracker.DTO.Store.StoreGoodsDTO;
 import com.elec5619p5g1.finance_tracker.DTO.Theme.UserThemeDTO;
-import com.elec5619p5g1.finance_tracker.Entity.Theme;
 import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
 import com.elec5619p5g1.finance_tracker.Services.StoreService;
 import com.elec5619p5g1.finance_tracker.Services.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/settings/theme")

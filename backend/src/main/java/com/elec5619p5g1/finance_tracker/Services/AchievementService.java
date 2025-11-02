@@ -1,11 +1,17 @@
 package com.elec5619p5g1.finance_tracker.Services;
 
-import com.elec5619p5g1.finance_tracker.Entity.*;
-import com.elec5619p5g1.finance_tracker.Repository.*;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+
+import com.elec5619p5g1.finance_tracker.Entity.Achievement;
+import com.elec5619p5g1.finance_tracker.Entity.AchievementHistory;
+import com.elec5619p5g1.finance_tracker.Entity.User;
+import com.elec5619p5g1.finance_tracker.Repository.AchievementHistoryRepository;
+import com.elec5619p5g1.finance_tracker.Repository.AchievementRepository;
+import com.elec5619p5g1.finance_tracker.Repository.UserRepository;
+
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @Service

@@ -17,7 +17,21 @@ interface Achievement {
   id: number;
   name: string;
   description: string;
+  rewardPoints?: number;
 }
+
+interface AchievementWithStatus extends Achievement {
+  isUnlocked: boolean;
+  timesUnlocked: number;
+  unlockCondition: string;
+}
+
+// Mapping achievement names to unlock conditions (in English)
+const ACHIEVEMENT_UNLOCK_CONDITIONS: Record<string, string> = {
+  "First Transaction": "Have at least one transaction",
+  "Big Spender": "Spend over 1000 in a single transaction",
+  "Small Steps": "Reach 10 or more total transactions"
+};
 
 
 
@@ -27,7 +41,7 @@ const Achievements = () => {
   const [imgHeight, setImgHeight] = useState<number>(0);
   const [imgWidth, setImgWidth] = useState<number>(0);
   const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
-  const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [achievements, setAchievements] = useState<AchievementWithStatus[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -46,8 +60,29 @@ const Achievements = () => {
   useEffect(() => {
       const fetchAchievements = async () => {
       try {
-          const data = await userAPI.getUnlockedAchievements();
-          setAchievements(data);
+          // Get all achievements
+          const allAchievements = await userAPI.getAllAchievements();
+          // Get unlocked achievements
+          const unlockedAchievements = await userAPI.getUnlockedAchievements();
+          
+          // Create a set of unlocked achievement names for quick lookup
+          const unlockedNames = new Set(unlockedAchievements.map((a: Achievement) => a.name));
+          
+          // Map all achievements with their unlock status
+          const achievementsWithStatus: AchievementWithStatus[] = allAchievements.map((achievement: Achievement) => {
+            const isUnlocked = unlockedNames.has(achievement.name);
+            // Check unlock status (for timesUnlocked, currently each achievement can only be unlocked once)
+            const timesUnlocked = isUnlocked ? 1 : 0;
+            
+            return {
+              ...achievement,
+              isUnlocked,
+              timesUnlocked,
+              unlockCondition: ACHIEVEMENT_UNLOCK_CONDITIONS[achievement.name] || "Complete requirements"
+            };
+          });
+          
+          setAchievements(achievementsWithStatus);
       } catch (error) {
           console.error("Failed to fetch achievements:", error);
       } finally {
@@ -70,13 +105,15 @@ const Achievements = () => {
             <AchievementCard
               key={a.id}
               title={a.name}
-              description={a.description}
+              unlockCondition={a.unlockCondition}
+              timesUnlocked={a.timesUnlocked}
+              isUnlocked={a.isUnlocked}
             />
           ))}
         </Flex>
       ) : (
         <Text color="gray.500" mt={4} textAlign="center">
-          You haven’t unlocked any achievements yet. Start logging transactions to earn rewards!
+          No achievements available.
         </Text>
       )}
     </Stack>

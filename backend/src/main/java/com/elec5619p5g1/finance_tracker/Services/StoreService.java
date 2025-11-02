@@ -1,18 +1,19 @@
 package com.elec5619p5g1.finance_tracker.Services;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.elec5619p5g1.finance_tracker.DTO.Store.StoreGoodsDTO;
 import com.elec5619p5g1.finance_tracker.Entity.Goods;
 import com.elec5619p5g1.finance_tracker.Entity.User;
 import com.elec5619p5g1.finance_tracker.Entity.UserGoodsPurchase;
 import com.elec5619p5g1.finance_tracker.Repository.GoodsRepository;
 import com.elec5619p5g1.finance_tracker.Repository.UserGoodsPurchaseRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor

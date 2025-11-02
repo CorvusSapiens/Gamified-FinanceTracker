@@ -1,14 +1,18 @@
 package com.elec5619p5g1.finance_tracker.Controllers;
 
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.elec5619p5g1.finance_tracker.Entity.Achievement;
-import com.elec5619p5g1.finance_tracker.Repository.AchievementRepository;
 import com.elec5619p5g1.finance_tracker.Repository.AchievementHistoryRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import com.elec5619p5g1.finance_tracker.Repository.AchievementRepository;
 import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @RestController

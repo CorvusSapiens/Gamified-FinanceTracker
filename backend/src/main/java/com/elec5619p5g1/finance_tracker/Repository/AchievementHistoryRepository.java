@@ -1,12 +1,12 @@
 package com.elec5619p5g1.finance_tracker.Repository;
 
-import com.elec5619p5g1.finance_tracker.Entity.Achievement;
-import com.elec5619p5g1.finance_tracker.Entity.AchievementHistory;
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-import java.util.List;
-import java.util.Optional;
+import com.elec5619p5g1.finance_tracker.Entity.Achievement;
+import com.elec5619p5g1.finance_tracker.Entity.AchievementHistory;
 
 public interface AchievementHistoryRepository extends JpaRepository<AchievementHistory, Long> {
     boolean existsByUserIdAndAchievementName(Long userId, String achievementName);
