@@ -3,11 +3,11 @@ from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 from typing import List
-from datetime import date
+from datetime import date, timedelta
 import os
 
-from models import Transaction, Category
-from ai import generate_consumption_insight
+from models import Transaction, Category, PeriodType
+from ai.insight import generate_historical_consumption_insight
 from db import get_transactions_for_user, get_categories_for_user
 
 app = FastAPI(title="Finance Tracker AI Analysis")
@@ -37,12 +37,12 @@ def analyze_user_consumption(
     Queries transactions and categories from database and generates AI insights
     """
     try:
-        # Query transactions and categories from database
-        transactions = get_transactions_for_user(user_id, start_date, end_date)
+        # Query current period transactions and categories from database
+        current_transactions = get_transactions_for_user(user_id, start_date, end_date)
         categories = get_categories_for_user(user_id)
 
-        # Check if there are any transactions
-        if not transactions or len(transactions) == 0:
+        # Check if there are any current transactions
+        if not current_transactions or len(current_transactions) == 0:
             # Return fallback message if no transactions
             return {
                 "ai_insights": "You don't have any transactions yet. Start your first record!",
@@ -53,17 +53,40 @@ def analyze_user_consumption(
                 }
             }
 
-        # Generate AI insights directly from transactions and categories
-        insights_text = generate_consumption_insight(transactions, categories)
+        # Calculate historical period: 90 days before the start_date
+        historical_end_date = start_date - timedelta(days=1)
+        historical_start_date = historical_end_date - timedelta(days=90)
+        
+        # Query historical transactions for pattern learning
+        historical_transactions = get_transactions_for_user(
+            user_id, 
+            historical_start_date, 
+            historical_end_date
+        )
+
+        # Generate AI insights using historical pattern analysis
+        insights_text = generate_historical_consumption_insight(
+            user_id=user_id,
+            current_transactions=current_transactions,
+            historical_transactions=historical_transactions,
+            categories=categories,
+            period_type=PeriodType.WEEKLY
+        )
 
         # Return AI insights
         return {
             "ai_insights": insights_text,
-            "transaction_count": len(transactions),
+            "transaction_count": len(current_transactions),
+            "historical_transaction_count": len(historical_transactions),
             "date_range": {
                 "start_date": start_date.isoformat(),
                 "end_date": end_date.isoformat()
-            }
+            },
+            "historical_date_range": {
+                "start_date": historical_start_date.isoformat(),
+                "end_date": historical_end_date.isoformat()
+            },
+            "analysis_mode": "historical"
         }
     except Exception as e:
         # Return error response

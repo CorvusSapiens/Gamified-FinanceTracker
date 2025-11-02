@@ -1,7 +1,6 @@
 import { 
   Card, 
   Flex, 
-  Heading, 
   Box,
   Spinner,
   Button,
@@ -12,9 +11,9 @@ import {
 } from "@chakra-ui/react";
 import { useState } from "react";
 import { useCurrentLedger } from "@/service/currentLedgerContext";
-import { userAPI } from "@/service/api";
+import { useUser } from "@/service/userContext";
 import { formatLocalDate } from "@/components/transactionLog/transactionLog";
-import { FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { FaChevronDown } from "react-icons/fa";
 import catIcon from "@/assets/sidebar/cat.svg";
 import { API_CONFIG } from "@/config/api";
 
@@ -30,6 +29,7 @@ const AIAnalysisCard = ({
   endDate 
 }: AIAnalysisCardProps) => {
   const { currentLedgerId } = useCurrentLedger();
+  const { user } = useUser();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [aiInsight, setAiInsight] = useState<string>("");
@@ -56,12 +56,17 @@ const AIAnalysisCard = ({
       return;
     }
 
+    if (!user?.userId) {
+      setError("User not authenticated");
+      return;
+    }
+
     try {
       setIsLoading(true);
       setError(null);
       
-      // Call the Python AI analysis API
-      const response = await fetch(`${API_CONFIG.MODEL_BASE_URL}/api/v1/analyze/consumption?user_id=1&start_date=${finalStartDate}&end_date=${finalEndDate}`);
+      // Call the Python AI analysis API with user ID from context
+      const response = await fetch(`${API_CONFIG.MODEL_BASE_URL}/api/v1/analyze/consumption?user_id=${user.userId}&start_date=${finalStartDate}&end_date=${finalEndDate}`);
       
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -78,10 +83,16 @@ const AIAnalysisCard = ({
   };
 
   const handleToggle = () => {
-    if (!isExpanded && !aiInsight) {
+    if (!isExpanded) {
+      // If not expanded, expand and fetch analysis
+      setIsExpanded(true);
+      if (!aiInsight) {
+        fetchAIAnalysis();
+      }
+    } else {
+      // If expanded, regenerate analysis
       fetchAIAnalysis();
     }
-    setIsExpanded(!isExpanded);
   };
 
   const bgColor = color === "grey" ? "#F2F2F2" : "#FFF";
@@ -113,9 +124,8 @@ const AIAnalysisCard = ({
               size="sm"
               onClick={handleToggle}
               disabled={isLoading}
-              rightIcon={isExpanded ? <FaChevronUp /> : <FaChevronDown />}
             >
-              {isExpanded ? "Hide" : "Analyze"}
+              {isExpanded ? "Regenerate" : <>Analyze <FaChevronDown /></>}
             </Button>
           </Flex>
           <Text color="gray.500" fontSize="sm">

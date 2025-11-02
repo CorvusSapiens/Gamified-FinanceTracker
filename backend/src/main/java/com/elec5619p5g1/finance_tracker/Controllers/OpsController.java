@@ -1,22 +1,27 @@
 package com.elec5619p5g1.finance_tracker.Controllers;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.elec5619p5g1.finance_tracker.DTO.DialogFormDataError;
 import com.elec5619p5g1.finance_tracker.DTO.Ops.NewStoreGoodsRequest;
 import com.elec5619p5g1.finance_tracker.DTO.Store.StoreGoodsDTO;
 import com.elec5619p5g1.finance_tracker.Entity.Goods;
 import com.elec5619p5g1.finance_tracker.Services.FileService;
 import com.elec5619p5g1.finance_tracker.Services.StoreService;
+import com.elec5619p5g1.finance_tracker.seed.SeedDataGenerator;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.net.http.HttpResponse;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ops")
@@ -25,6 +30,7 @@ import java.util.Map;
 public class OpsController {
     private final StoreService storeService;
     private final FileService fileService;
+    private final SeedDataGenerator seedDataGenerator;
 
     @PostMapping("/newGoods")
     public ResponseEntity<?> uploadNewGoods(@RequestPart("info") NewStoreGoodsRequest request, @RequestPart("img") MultipartFile img) {
@@ -56,6 +62,33 @@ public class OpsController {
         } catch (Exception e) {
             log.error("{},\n {}", e.getMessage(), e.getStackTrace());
             return ResponseEntity.internalServerError().body(e.getMessage());
+        }
+    }
+
+    @PostMapping("/seed-data")
+    public ResponseEntity<?> generateSeedData() {
+        try {
+            seedDataGenerator.generateSeedData();
+            return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Seed data generated successfully",
+                "demoUser", Map.of(
+                    "username", "demo",
+                    "password", "demo123"
+                )
+            ));
+        } catch (IllegalStateException e) {
+            log.warn("Seed data generation skipped: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of(
+                "success", false,
+                "message", e.getMessage()
+            ));
+        } catch (Exception e) {
+            log.error("Error generating seed data", e);
+            return ResponseEntity.internalServerError().body(Map.of(
+                "success", false,
+                "message", "Failed to generate seed data: " + e.getMessage()
+            ));
         }
     }
 }
