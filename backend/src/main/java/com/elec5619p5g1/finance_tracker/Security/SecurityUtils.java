@@ -17,7 +17,7 @@ public class SecurityUtils {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             logger.debug("Authentication object:{}", authentication);
-            if (authentication == null && !authentication.isAuthenticated()) {
+            if (authentication == null || !authentication.isAuthenticated()) {
                 throw new RuntimeException("User not authenticated");
             }
 

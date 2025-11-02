@@ -1,7 +1,26 @@
 package com.elec5619p5g1.finance_tracker.Controllers;
 
+import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.elec5619p5g1.finance_tracker.DTO.DialogFormDataError;
-import com.elec5619p5g1.finance_tracker.DTO.Transaction.*;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateRecurrentTransactionDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionOptionsDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.CreateTransactionRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionLogDTO;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionLogRequest;
+import com.elec5619p5g1.finance_tracker.DTO.Transaction.TransactionSummary;
 import com.elec5619p5g1.finance_tracker.Entity.Account;
 import com.elec5619p5g1.finance_tracker.Entity.Category;
 import com.elec5619p5g1.finance_tracker.Entity.Ledger;
@@ -9,22 +28,16 @@ import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import com.elec5619p5g1.finance_tracker.Enum.RecurrenceIntervalUnit;
 import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
 import com.elec5619p5g1.finance_tracker.Security.SecurityUtils;
-import com.elec5619p5g1.finance_tracker.Services.*;
+import com.elec5619p5g1.finance_tracker.Services.AccountService;
+import com.elec5619p5g1.finance_tracker.Services.CategoryService;
+import com.elec5619p5g1.finance_tracker.Services.LedgerService;
+import com.elec5619p5g1.finance_tracker.Services.RecurringTransactionService;
+import com.elec5619p5g1.finance_tracker.Services.TransactionService;
+import com.elec5619p5g1.finance_tracker.Services.UserService;
 import com.elec5619p5g1.finance_tracker.Utility.DataUtils;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.awt.*;
-import java.math.BigDecimal;
-import java.time.DayOfWeek;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
-import java.util.Arrays;
-import java.util.List;
 
 @Slf4j
 @RestController
@@ -265,7 +278,8 @@ public class TransactionController {
 
         long userId = SecurityUtils.getCurrentUserId();
 
-        List<TransactionSummary> summary = transactionService.getExpenseSummaryByDateRange(userId, start, end, ledgerId);
+        long ledgerIdValue = ledgerId != null ? ledgerId : 0L;
+        List<TransactionSummary> summary = transactionService.getExpenseSummaryByDateRange(userId, start, end, ledgerIdValue);
 
         return ResponseEntity.ok(summary);
     }
