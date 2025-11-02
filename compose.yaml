@@ -21,6 +21,7 @@ services:
       CORS_DOMAINS: ${CORS_DOMAINS}
       FILE_UPLOAD_PATH: /var/www/5619temp/uploads/
       FILE_VISIT_PATH: /resources/
+      TZ: Australia/Sydney
     depends_on:
       mysql:
         condition: service_healthy
