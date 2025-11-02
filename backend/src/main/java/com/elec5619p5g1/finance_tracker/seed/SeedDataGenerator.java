@@ -11,14 +11,25 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 
-import com.elec5619p5g1.finance_tracker.Entity.*;
-import com.elec5619p5g1.finance_tracker.Repository.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.elec5619p5g1.finance_tracker.Entity.Account;
+import com.elec5619p5g1.finance_tracker.Entity.Category;
+import com.elec5619p5g1.finance_tracker.Entity.CategoryBudget;
+import com.elec5619p5g1.finance_tracker.Entity.Goods;
+import com.elec5619p5g1.finance_tracker.Entity.Ledger;
+import com.elec5619p5g1.finance_tracker.Entity.Theme;
+import com.elec5619p5g1.finance_tracker.Entity.Transaction;
+import com.elec5619p5g1.finance_tracker.Entity.User;
 import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
+import com.elec5619p5g1.finance_tracker.Repository.CategoryBudgetRepository;
+import com.elec5619p5g1.finance_tracker.Repository.GoodsRepository;
+import com.elec5619p5g1.finance_tracker.Repository.ThemeRepository;
+import com.elec5619p5g1.finance_tracker.Repository.TransactionRepository;
+import com.elec5619p5g1.finance_tracker.Repository.UserRepository;
 import com.elec5619p5g1.finance_tracker.Services.AccountService;
 import com.elec5619p5g1.finance_tracker.Services.CategoryService;
 import com.elec5619p5g1.finance_tracker.Services.LedgerService;
@@ -104,9 +115,17 @@ public class SeedDataGenerator {
             ledgerService.save(mainLedger);
             log.info("Created ledger: {}", mainLedger.getName());
 
-            // Generate transactions for the past 2 weeks
+            // Generate transactions for the past 2 weeks, ensuring cover the current week
             LocalDate endDate = LocalDate.now();
             LocalDate startDate = endDate.minusDays(13); // 14 days total (including today)
+            
+            LocalDate today = LocalDate.now();
+            int dayOfWeek = today.getDayOfWeek().getValue(); // 1=Monday, 7=Sunday
+            int daysToMonday = dayOfWeek - 1; // 0 for Monday, 6 for Sunday
+            LocalDate currentWeekMonday = today.minusDays(daysToMonday);
+            if (startDate.isAfter(currentWeekMonday)) {
+                startDate = currentWeekMonday; // Start from current week's Monday
+            }
 
             generateTransactions(
                     demoUser,
@@ -185,7 +204,10 @@ public class SeedDataGenerator {
 
             // Generate income (less frequent - maybe 1-2 times per week)
             if (random.nextDouble() < 0.15) { // 15% chance of income on any given day
-                generateIncomeTransaction(user, ledger, accounts, incomeCategories, currentDate, random, accountBalances);
+                Transaction incomeTransaction = generateIncomeTransaction(user, ledger, accounts, incomeCategories, currentDate, random, accountBalances);
+                if (incomeTransaction != null) {
+                    transactions.add(incomeTransaction);
+                }
             }
 
             // Generate expenses (more frequent - 1-4 per day)
@@ -223,7 +245,7 @@ public class SeedDataGenerator {
         }
     }
 
-    private void generateIncomeTransaction(
+    private Transaction generateIncomeTransaction(
             User user,
             Ledger ledger,
             List<Account> accounts,
@@ -232,7 +254,7 @@ public class SeedDataGenerator {
             Random random,
             Map<Account, BigDecimal> accountBalances) {
 
-        if (incomeCategories.isEmpty()) return;
+        if (incomeCategories.isEmpty()) return null;
 
         Category category = incomeCategories.get(random.nextInt(incomeCategories.size()));
         Account account = accounts.get(0); // Usually goes to savings or checking
@@ -267,7 +289,7 @@ public class SeedDataGenerator {
             }
         }
 
-        createTransaction(user, ledger, account, category, TransactionType.INCOME, name, amount, date, accountBalances);
+        return createTransaction(user, ledger, account, category, TransactionType.INCOME, name, amount, date, accountBalances);
     }
 
     private Transaction generateExpenseTransaction(
