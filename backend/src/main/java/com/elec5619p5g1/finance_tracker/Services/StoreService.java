@@ -100,6 +100,7 @@ public class StoreService {
             userService.setUserTokenBalance(userId, user.getTokenBalance() - goods.getPrice());
             return true;
         } catch (Exception e) {
+            e.printStackTrace(); // Log the exception for debugging
             return false;
         }
     }

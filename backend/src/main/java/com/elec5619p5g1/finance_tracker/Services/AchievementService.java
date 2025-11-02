@@ -32,7 +32,7 @@ public class AchievementService {
             history.setAchievement(achievement);
             achievementHistoryRepository.save(history);
 
-            long reward = achievement.getRewardPoints();
+            long reward = Optional.ofNullable(achievement.getRewardPoints()).orElse(0L);
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User not found"));
             long currentPoints = Optional.ofNullable(user.getTokenBalance()).orElse(0L);
@@ -55,7 +55,7 @@ public class AchievementService {
             history.setAchievement(achievement);
             achievementHistoryRepository.save(history);
 
-            long reward = achievement.getRewardPoints();
+            long reward = Optional.ofNullable(achievement.getRewardPoints()).orElse(0L);
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User not found"));
             long currentPoints = Optional.ofNullable(user.getTokenBalance()).orElse(0L);
@@ -78,7 +78,7 @@ public class AchievementService {
             history.setAchievement(achievement);
             achievementHistoryRepository.save(history);
 
-            long reward = achievement.getRewardPoints();
+            long reward = Optional.ofNullable(achievement.getRewardPoints()).orElse(0L);
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User not found"));
             long currentPoints = Optional.ofNullable(user.getTokenBalance()).orElse(0L);

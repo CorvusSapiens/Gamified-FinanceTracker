@@ -47,12 +47,16 @@ public class StoreController {
 
         try {
             boolean purchased = storeService.purchaseGoods(userId, goodsId);
+            if (!purchased) {
+                return ResponseEntity.badRequest().body("Failed to purchase: insufficient tokens or other error");
+            }
             long newTokenBalance = userService.getUserTokenBalance(userId);
             StorePurchaseDTO dto = new StorePurchaseDTO(goodsId, newTokenBalance, purchased);
 
             return ResponseEntity.ok(dto);
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().build();
+            e.printStackTrace(); // Log the exception for debugging
+            return ResponseEntity.internalServerError().body("Internal server error: " + e.getMessage());
         }
     }
 }
