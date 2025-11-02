@@ -8,9 +8,10 @@ services:
       - "${SERVER_PORT:-5619}:8080"
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-finance_tracker}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-finance_tracker}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-elec5619p5g1}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-financetrackeristhebestprojectforelec5619}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-}
@@ -42,8 +43,11 @@ services:
       dockerfile: Dockerfile
       target: ${FRONTEND_TARGET:-development}
       args:
-        - VITE_API_URL=${VITE_API_URL:-http://localhost:8080}
-        - VITE_MODEL_URL=${VITE_MODEL_URL:-http://localhost:8000}
+        - VITE_API_URL=${VITE_API_URL:-http://localhost:5619}
+        - VITE_MODEL_URL=${VITE_MODEL_URL:-http://localhost:5623}
+    environment:
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:5619}
+      - VITE_MODEL_URL=${VITE_MODEL_URL:-http://localhost:5623}
     container_name: finance-tracker-frontend
     ports:
       - "${FRONTEND_PORT:-5620}:${FRONTEND_CONTAINER_PORT:-5173}"
@@ -136,6 +140,38 @@ services:
       retries: 5
       start_period: 30s
     restart: unless-stopped
+
+  seed:
+    image: curlimages/curl:latest
+    container_name: finance-tracker-seed
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      - SEED_ENABLED=${APP_SEED_ENABLED:-true}
+    command: >
+      sh -c "
+        if [ \"$$SEED_ENABLED\" = \"true\" ]; then
+          echo 'Waiting for backend API to be ready...' &&
+          sleep 5 &&
+          echo 'Calling seed data endpoint...' &&
+          http_code=$$(curl -s -o /tmp/seed_response.json -w '%{http_code}' -X POST http://backend:8080/api/ops/seed-data -H 'Content-Type: application/json') &&
+          echo '' &&
+          cat /tmp/seed_response.json &&
+          echo '' &&
+          if [ \"$$http_code\" = \"200\" ]; then
+            echo '✓ Seed data generation completed successfully!'
+            echo 'Demo user credentials: username=demo, password=demo123'
+          elif [ \"$$http_code\" = \"400\" ]; then
+            echo 'ℹ Seed data already exists (demo user may already be created)'
+          else
+            echo '⚠ Warning: Seed data generation returned HTTP '$$http_code
+          fi
+        else
+          echo 'Seed data generation is disabled (APP_SEED_ENABLED=false)'
+        fi
+      "
+    restart: "no"
 
 volumes:
   5619_mysql_data:

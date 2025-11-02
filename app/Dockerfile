@@ -15,8 +15,6 @@ COPY . .
 
 EXPOSE 8000
 
-# 健康检查端点（需要在 main.py 中添加）
-# 如果没有 /health 端点，healthcheck 会失败
+# health check endpoint (needs to be added in main.py)
 
-# 启动命令
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

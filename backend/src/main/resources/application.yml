@@ -48,3 +48,9 @@ file:
     path: ${FILE_VISIT_PATH:/resources/}
 
 CORS_DOMAINS_URL: ${CORS_DOMAINS:http://localhost:5173}
+
+app:
+  seed:
+    enabled: ${APP_SEED_ENABLED:false}
+    demo-user:
+      username: ${APP_SEED_USERNAME:demo}

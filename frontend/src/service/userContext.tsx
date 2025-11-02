@@ -9,6 +9,7 @@ interface User {
     lastName: string
     email?: string
     avatar?: string
+    userId?: number
     // theme?: UserTheme
 }
 
@@ -35,7 +36,16 @@ export function UserProvider({ children }: { children: ReactNode }) {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
             });
             const userData = response.data;
-            setUser(userData);
+            // Map the response data to User interface
+            // The backend returns: valid, username, userId, role
+            setUser({
+                username: userData.username || '',
+                firstName: userData.firstName || '',
+                lastName: userData.lastName || '',
+                email: userData.email,
+                avatar: userData.avatar,
+                userId: userData.userId || userData.user_id, // Support both camelCase and snake_case
+            });
         } catch (err) {
             setError('Network Error')
             console.error('Failed to fetch user info', err)

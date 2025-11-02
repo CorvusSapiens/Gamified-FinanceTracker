@@ -1,10 +1,10 @@
-FROM node:22-alpine AS builder
+FROM node:20-alpine AS base
 
 WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm ci
+RUN npm ci --prefer-offline --no-audit
 
 COPY . .
 
@@ -13,6 +13,14 @@ ARG VITE_MODEL_URL
 
 ENV VITE_API_URL=${VITE_API_URL}
 ENV VITE_MODEL_URL=${VITE_MODEL_URL}
+
+FROM base AS development
+
+EXPOSE 5173
+
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
+
+FROM base AS builder
 
 RUN npm run build
 
