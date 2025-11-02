@@ -97,7 +97,6 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         try {
             const data = await userAPI.getLedgerList();
             setLedgers(data.ledgersList);
-            // 只有在还没有选中 ledger 时才设置第一个
             setSelectedLedger((prev) => {
                 if (prev === null && data.ledgersList.length > 0) {
                     return data.ledgersList[0].id;
@@ -113,7 +112,6 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         fetchLedgers();
     }, [fetchLedgers]);
 
-    // 订阅 ledger 创建事件，自动刷新列表
     useEffect(() => {
         const handleLedgerCreated = () => {
             fetchLedgers();

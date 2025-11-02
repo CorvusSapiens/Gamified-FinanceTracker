@@ -45,6 +45,9 @@ const Goods = ({ detail, className, isMockMode, isOpsMode, ...props }: { detail:
                         ...prev!,
                         purchased: data.purchased
                     }})
+                    // Dispatch event to notify Settings page to refresh log button themes and Store to refresh list
+                    window.dispatchEvent(new Event('goodsPurchased'));
+                    window.dispatchEvent(new Event('storeRefresh'));
                 }
             } catch (error) {
                 console.error(error);

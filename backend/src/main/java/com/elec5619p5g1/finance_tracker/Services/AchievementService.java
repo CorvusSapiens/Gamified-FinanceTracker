@@ -1,11 +1,17 @@
 package com.elec5619p5g1.finance_tracker.Services;
 
-import com.elec5619p5g1.finance_tracker.Entity.*;
-import com.elec5619p5g1.finance_tracker.Repository.*;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+
+import com.elec5619p5g1.finance_tracker.Entity.Achievement;
+import com.elec5619p5g1.finance_tracker.Entity.AchievementHistory;
+import com.elec5619p5g1.finance_tracker.Entity.User;
+import com.elec5619p5g1.finance_tracker.Repository.AchievementHistoryRepository;
+import com.elec5619p5g1.finance_tracker.Repository.AchievementRepository;
+import com.elec5619p5g1.finance_tracker.Repository.UserRepository;
+
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @Service
@@ -26,7 +32,7 @@ public class AchievementService {
             history.setAchievement(achievement);
             achievementHistoryRepository.save(history);
 
-            long reward = achievement.getRewardPoints();
+            long reward = Optional.ofNullable(achievement.getRewardPoints()).orElse(0L);
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User not found"));
             long currentPoints = Optional.ofNullable(user.getTokenBalance()).orElse(0L);
@@ -49,7 +55,7 @@ public class AchievementService {
             history.setAchievement(achievement);
             achievementHistoryRepository.save(history);
 
-            long reward = achievement.getRewardPoints();
+            long reward = Optional.ofNullable(achievement.getRewardPoints()).orElse(0L);
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User not found"));
             long currentPoints = Optional.ofNullable(user.getTokenBalance()).orElse(0L);
@@ -72,7 +78,7 @@ public class AchievementService {
             history.setAchievement(achievement);
             achievementHistoryRepository.save(history);
 
-            long reward = achievement.getRewardPoints();
+            long reward = Optional.ofNullable(achievement.getRewardPoints()).orElse(0L);
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User not found"));
             long currentPoints = Optional.ofNullable(user.getTokenBalance()).orElse(0L);

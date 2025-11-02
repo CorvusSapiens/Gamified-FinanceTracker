@@ -27,6 +27,7 @@ import { userAPI } from "@/service/api";
 import { API_CONFIG } from "@/config/api"
 import { ThemesContext } from "@/components/pageLayout";
 import showAchievementToast from "@/components/achievement/achivementToast";
+import CatIcon from "@/assets/sidebar/cat.svg";
 
 type GoodsDetail = {
     id?: number,
@@ -47,6 +48,12 @@ type UserTheme = {
 const DEFAULT_THEME: GoodsDetail = {
   id: 0,
   title: "Default",
+};
+
+const DEFAULT_LOG_BUTTON_THEME: GoodsDetail = {
+  id: -1,
+  title: "Default",
+  imgurl: CatIcon, // Use cat.svg as default
 };
 
 const Settings = () => {
@@ -77,12 +84,51 @@ const Settings = () => {
     const [userThemes, setUserThemes] = useState<GoodsDetail[]>([]);
     const [userSelectedTheme, setUserSelectedTheme] = useState<UserTheme | null>(null);
     const {setTheme, setHasTheme} = useContext(ThemesContext)!;
+    
+    // Log button theme states (for cat.svg replacement)
+    const [logButtonThemes, setLogButtonThemes] = useState<GoodsDetail[]>([]);
+    const [selectedLogButtonTheme, setSelectedLogButtonTheme] = useState<GoodsDetail | null>(null);
+    
     const fetchAllTheme = async () => {
         const themes = await userAPI.getAllThemes();
         const userSelectedTheme = await userAPI.getTheme();
         const merged = [DEFAULT_THEME, ...themes];
         setUserThemes(merged);
         setUserSelectedTheme(userSelectedTheme);
+    }
+    
+    const fetchLogButtonThemes = async () => {
+        try {
+            const storeData = await userAPI.getAllGoods();
+            // Filter only purchased goods for log button themes
+            const purchasedGoods = storeData.storeGoods.filter((good: GoodsDetail & { purchased?: boolean }) => good.purchased);
+            // Add default option at the beginning
+            const themesWithDefault = [DEFAULT_LOG_BUTTON_THEME, ...purchasedGoods];
+            setLogButtonThemes(themesWithDefault);
+            
+            // Load selected log button theme from localStorage
+            const savedLogButtonThemeId = localStorage.getItem('selectedLogButtonThemeId');
+            if (savedLogButtonThemeId) {
+                const savedThemeId = Number(savedLogButtonThemeId);
+                // Check if it's the default theme
+                if (savedThemeId === -1) {
+                    setSelectedLogButtonTheme(DEFAULT_LOG_BUTTON_THEME);
+                } else {
+                    const savedTheme = purchasedGoods.find((good: GoodsDetail & { purchased?: boolean }) => good.id === savedThemeId);
+                    if (savedTheme) {
+                        setSelectedLogButtonTheme(savedTheme);
+                    } else {
+                        // If saved theme not found, use default
+                        setSelectedLogButtonTheme(DEFAULT_LOG_BUTTON_THEME);
+                    }
+                }
+            } else {
+                // If no saved theme, use default
+                setSelectedLogButtonTheme(DEFAULT_LOG_BUTTON_THEME);
+            }
+        } catch (error) {
+            console.error('Failed to fetch log button themes:', error);
+        }
     }
 
     useEffect(() => {
@@ -109,8 +155,20 @@ const Settings = () => {
         if (user) {
             setEmail(user.email || "");
             fetchAllTheme();
+            fetchLogButtonThemes();
         }
     }, [user]);
+    
+    // Refresh log button themes when goods are purchased
+    useEffect(() => {
+        const handleGoodsPurchased = () => {
+            fetchLogButtonThemes();
+        };
+        window.addEventListener('goodsPurchased', handleGoodsPurchased);
+        return () => {
+            window.removeEventListener('goodsPurchased', handleGoodsPurchased);
+        };
+    }, []);
 
     const handleEmailUpdate = async () => {
         if (!email.trim()) {
@@ -251,6 +309,21 @@ const Settings = () => {
         } catch (e) {
             setUserSelectedTheme(userSelectedTheme);
             console.error(e);
+        }
+    };
+    
+    const handleLogButtonThemeChange = (themeId: number) => {
+        const selectedTheme = logButtonThemes.find(theme => theme.id === themeId);
+        if (selectedTheme) {
+            setSelectedLogButtonTheme(selectedTheme);
+            // Save to localStorage, -1 means default
+            if (themeId === -1) {
+                localStorage.removeItem('selectedLogButtonThemeId');
+            } else {
+                localStorage.setItem('selectedLogButtonThemeId', String(themeId));
+            }
+            // Dispatch custom event to notify other components
+            window.dispatchEvent(new Event('logButtonThemeChanged'));
         }
     };
 
@@ -467,60 +540,137 @@ const Settings = () => {
                 </Tabs.Content>
 
                 <Tabs.Content value="theme" pl={0} py={6}>
-                    <Card.Root borderRadius="2xl">
-                        <Card.Header>
-                            <Card.Title>Personalized Dressing</Card.Title>
-                            <Card.Description>Choose your personalized dressing</Card.Description>
-                        </Card.Header>
-                        <Card.Body>
-                            <RadioCard.Root 
-                                value={String(userSelectedTheme? userSelectedTheme.id : 0)}
-                                onValueChange={(val: any) => {
-                                    if (val != null) handleThemeChange(val.value);
-                                }}
-                            >
-                                <RadioCard.Label>Select theme</RadioCard.Label>
+                    <Stack spaceY={6}>
+                        {/* Global Theme Section */}
+                        <Card.Root borderRadius="2xl">
+                            <Card.Header>
+                                <Card.Title>全局主题 (Global Theme)</Card.Title>
+                                <Card.Description>Choose your global theme for the entire application</Card.Description>
+                            </Card.Header>
+                            <Card.Body>
+                                <RadioCard.Root 
+                                    value={String(userSelectedTheme? userSelectedTheme.id : 0)}
+                                    onValueChange={(val: any) => {
+                                        if (val != null) handleThemeChange(val.value);
+                                    }}
+                                >
+                                    <RadioCard.Label>Select global theme</RadioCard.Label>
+                            
+                                    <Grid templateColumns="repeat(auto-fit, minmax(200px, max-content))" gap="4" justifyContent="start">
+                                        {userThemes.map((theme) => (
+                                        <RadioCard.Item key={theme.id} value={String(theme.id)} asChild>
+                                            <Box
+                                            w="220px"
+                                            p="3"
+                                            borderRadius="lg"
+                                            position="relative"
+                                            overflow="hidden"
+                                            as="label" 
+                                            >
+                                            <RadioCard.ItemHiddenInput />
+                            
+                                            <RadioCard.ItemControl position="absolute" top="0" right="0">
+                                            <RadioCard.ItemIndicator />
+                                            </RadioCard.ItemControl>
+                            
+                                            <RadioCard.ItemContent>
+                                                <VStack gap="2" w="100%">
+                                                    {theme.imgurl ? (
+                                                        <Image
+                                                            src={API_CONFIG.BASE_URL + theme.imgurl}
+                                                            w="100%"
+                                                            maxHeight="130px"
+                                                            fit="contain"
+                                                            borderRadius="md"/>) : (
+                                                        <Box w="100%" h="130px"/>
+                                                    )}
+                                                    <RadioCard.ItemText fontWeight="semibold" justifyContent={"center"}>
+                                                    {theme.title}
+                                                    </RadioCard.ItemText>
+                                                </VStack>
+                                            </RadioCard.ItemContent>
+                                            </Box>
+                                        </RadioCard.Item>
+                                        ))}
+                                    </Grid>
+                                </RadioCard.Root>
+                            </Card.Body>
+                        </Card.Root>
                         
-                                <Grid templateColumns="repeat(auto-fit, minmax(200px, max-content))" gap="4" justifyContent="start">
-                                    {userThemes.map((theme) => (
-                                    <RadioCard.Item key={theme.id} value={String(theme.id)} asChild>
-                                        <Box
-                                        w="220px"
-                                        p="3"
-                                        borderRadius="lg"
-                                        position="relative"
-                                        overflow="hidden"
-                                        as="label" 
-                                        >
-                                        <RadioCard.ItemHiddenInput />
-                        
-                                        <RadioCard.ItemControl position="absolute" top="0" right="0">
-                                        <RadioCard.ItemIndicator />
-                                        </RadioCard.ItemControl>
-                        
-                                        <RadioCard.ItemContent>
-                                            <VStack gap="2" w="100%">
-                                                {theme.imgurl ? (
-                                                    <Image
-                                                        src={API_CONFIG.BASE_URL + theme.imgurl}
-                                                        w="100%"
-                                                        maxHeight="130px"
-                                                        fit="contain"
-                                                        borderRadius="md"/>) : (
-                                                    <Box w="100%" h="130px"/>
-                                                )}
-                                                <RadioCard.ItemText fontWeight="semibold" justifyContent={"center"}>
-                                                {theme.title}
-                                                </RadioCard.ItemText>
-                                            </VStack>
-                                        </RadioCard.ItemContent>
-                                        </Box>
-                                    </RadioCard.Item>
-                                    ))}
-                                </Grid>
-                            </RadioCard.Root>
-                        </Card.Body>
-                    </Card.Root>
+                        {/* Log Button Theme Section */}
+                        <Card.Root borderRadius="2xl">
+                            <Card.Header>
+                                <Card.Title>Transaction Button Theme</Card.Title>
+                                <Card.Description>Choose theme for the transaction button (replaces the cat icon)</Card.Description>
+                            </Card.Header>
+                            <Card.Body>
+                                {logButtonThemes.length > 0 ? (
+                                    <RadioCard.Root 
+                                        value={String(selectedLogButtonTheme?.id || -1)}
+                                        onValueChange={(val: any) => {
+                                            if (val != null) handleLogButtonThemeChange(Number(val.value));
+                                        }}
+                                    >
+                                        <RadioCard.Label>Select transaction button theme</RadioCard.Label>
+                                
+                                        <Grid templateColumns="repeat(auto-fit, minmax(200px, max-content))" gap="4" justifyContent="start">
+                                            {logButtonThemes.map((theme) => (
+                                            <RadioCard.Item key={theme.id} value={String(theme.id)} asChild>
+                                                <Box
+                                                w="220px"
+                                                p="3"
+                                                borderRadius="lg"
+                                                position="relative"
+                                                overflow="hidden"
+                                                as="label"
+                                                cursor="pointer"
+                                                >
+                                                <RadioCard.ItemHiddenInput />
+                                
+                                                <RadioCard.ItemControl position="absolute" top="0" right="0">
+                                                <RadioCard.ItemIndicator />
+                                                </RadioCard.ItemControl>
+                                
+                                                <RadioCard.ItemContent>
+                                                    <VStack gap="2" w="100%">
+                                                        {theme.imgurl ? (
+                                                            // Check if it's the default theme (using local asset) or a purchased theme (using API URL)
+                                                            theme.id === -1 ? (
+                                                                <Image
+                                                                    src={theme.imgurl}
+                                                                    w="100%"
+                                                                    maxHeight="130px"
+                                                                    fit="contain"
+                                                                    borderRadius="md"/>
+                                                            ) : (
+                                                                <Image
+                                                                    src={API_CONFIG.BASE_URL + theme.imgurl}
+                                                                    w="100%"
+                                                                    maxHeight="130px"
+                                                                    fit="contain"
+                                                                    borderRadius="md"/>
+                                                            )
+                                                        ) : (
+                                                            <Box w="100%" h="130px"/>
+                                                        )}
+                                                        <RadioCard.ItemText fontWeight="semibold" justifyContent={"center"}>
+                                                        {theme.title}
+                                                        </RadioCard.ItemText>
+                                                    </VStack>
+                                                </RadioCard.ItemContent>
+                                                </Box>
+                                            </RadioCard.Item>
+                                            ))}
+                                        </Grid>
+                                    </RadioCard.Root>
+                                ) : (
+                                    <Text fontSize="sm" color="gray.600">
+                                        No purchased themes available. Visit the Store to purchase themes for your transaction button.
+                                    </Text>
+                                )}
+                            </Card.Body>
+                        </Card.Root>
+                    </Stack>
                 </Tabs.Content>
 
                 <Tabs.Content value="account" pl={0} py={6}>
