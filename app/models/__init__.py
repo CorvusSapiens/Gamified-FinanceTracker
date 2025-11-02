@@ -1,42 +1,40 @@
 # models/__init__.py
 """
-Data models module
+Simplified data models module
 
-Provides definitions for all data models, including:
-- Base models and enums
-- Transaction related models
-- Analysis related models
+Core models for AI consumption analysis:
+- Base enums and types
+- Transaction and category models
+- Analysis result models
 """
 
-# Base models and enums
+# Base enums and types
 from .base import (
-    TransactionType, PeriodType, DeviationType, SignificanceLevel,
-    BaseEntity, TimestampedModel
+    TransactionType, PeriodType, DeviationType, SignificanceLevel
 )
 
-# Transaction related models
+# Transaction models
 from .transaction import (
-    Category, Ledger, Transaction
+    Category, Transaction
 )
 
-# Analysis related models
+# Analysis models
 from .analysis import (
     CategorySpendSummary, TransactionAnomaly, ConsumptionAnalysisResult,
-    CategoryPattern, SpendingTrend, AnomalyThreshold, ConsumptionPattern,
-    DeviationAnalysis, PatternComparison, PatternLearningConfig
+    CategoryPattern, ConsumptionPattern, DeviationAnalysis, PatternComparison,
+    PatternLearningConfig
 )
 
-# Export all models for easy importing
+# Export core models for easy importing
 __all__ = [
-    # Base
+    # Base types
     "TransactionType", "PeriodType", "DeviationType", "SignificanceLevel",
-    "BaseEntity", "TimestampedModel",
-    
+
     # Transaction
-    "Category", "Ledger", "Transaction",
-    
+    "Category", "Transaction",
+
     # Analysis
     "CategorySpendSummary", "TransactionAnomaly", "ConsumptionAnalysisResult",
-    "CategoryPattern", "SpendingTrend", "AnomalyThreshold", "ConsumptionPattern",
-    "DeviationAnalysis", "PatternComparison", "PatternLearningConfig"
+    "CategoryPattern", "ConsumptionPattern", "DeviationAnalysis", "PatternComparison",
+    "PatternLearningConfig"
 ]

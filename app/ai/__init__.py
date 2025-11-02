@@ -1,14 +1,23 @@
-# ai/__init__.py
-from .insight import generate_ai_insights
+"""
+AI module for consumption analysis
+Provides AI-powered insights and analysis
+"""
+
+from .prompts import (
+    build_simple_analysis_prompt, get_ai_instructions
+)
 from .client import client
-from .prompts import build_analysis_prompt, get_ai_instructions
-from .structured_output import create_structured_summary, format_structured_output
+from .insight import generate_ai_insights, generate_consumption_insight
 
 __all__ = [
-    "generate_ai_insights",
-    "client", 
-    "build_analysis_prompt",
+    # Prompt functions
+    "build_simple_analysis_prompt",
     "get_ai_instructions",
-    "create_structured_summary",
-    "format_structured_output"
+
+    # AI functions
+    "generate_ai_insights",
+    "generate_consumption_insight",
+
+    # Client
+    "client"
 ]
