@@ -6,6 +6,8 @@ services:
     container_name: finance-tracker-backend
     ports:
       - "${SERVER_PORT:-5619}:8080"
+    volumes:
+      - upload-data:/var/www/5619temp/uploads
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-finance_tracker}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
@@ -17,7 +19,8 @@ services:
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       JWT_SECRET: financetrackerTestJWTSecret2025!123456
       CORS_DOMAINS: ${CORS_DOMAINS}
-
+      FILE_UPLOAD_PATH: /var/www/5619temp/uploads/
+      FILE_VISIT_PATH: /resources/
     depends_on:
       mysql:
         condition: service_healthy
@@ -176,6 +179,7 @@ services:
 volumes:
   5619_mysql_data:
   5619_redis_data:
+  upload-data:
 
 networks:
   default:

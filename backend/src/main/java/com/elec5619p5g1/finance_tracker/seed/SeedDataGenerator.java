@@ -11,21 +11,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 
+import com.elec5619p5g1.finance_tracker.Entity.*;
+import com.elec5619p5g1.finance_tracker.Repository.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.elec5619p5g1.finance_tracker.Entity.Account;
-import com.elec5619p5g1.finance_tracker.Entity.Category;
-import com.elec5619p5g1.finance_tracker.Entity.CategoryBudget;
-import com.elec5619p5g1.finance_tracker.Entity.Ledger;
-import com.elec5619p5g1.finance_tracker.Entity.Transaction;
-import com.elec5619p5g1.finance_tracker.Entity.User;
 import com.elec5619p5g1.finance_tracker.Enum.CurrencyType;
 import com.elec5619p5g1.finance_tracker.Enum.TransactionType;
-import com.elec5619p5g1.finance_tracker.Repository.CategoryBudgetRepository;
-import com.elec5619p5g1.finance_tracker.Repository.TransactionRepository;
-import com.elec5619p5g1.finance_tracker.Repository.UserRepository;
 import com.elec5619p5g1.finance_tracker.Services.AccountService;
 import com.elec5619p5g1.finance_tracker.Services.CategoryService;
 import com.elec5619p5g1.finance_tracker.Services.LedgerService;
@@ -45,6 +38,8 @@ public class SeedDataGenerator {
     private final TransactionRepository transactionRepository;
     private final CategoryBudgetRepository categoryBudgetRepository;
     private final UserRepository userRepository;
+    private final ThemeRepository themeRepository;
+    private final GoodsRepository goodsRepository;
 
     @Value("${app.seed.demo-user.username:demo}")
     private String demoUsername;
@@ -125,6 +120,11 @@ public class SeedDataGenerator {
 
             // Set category budgets
             setCategoryBudgets(mainLedger, expenseCategories);
+
+            Goods demoGoods = createDemoGoods();
+            Theme theme = createDemoUITheme(demoGoods);
+            demoGoods.setTheme(theme);
+            goodsRepository.save(demoGoods);
 
             log.info("Seed data generation completed successfully!");
             log.info("Demo user credentials: username={}, password=demo123", demoUsername);
@@ -405,6 +405,23 @@ public class SeedDataGenerator {
         }
 
         log.info("Set category budgets for {} categories", expenseCategories.size());
+    }
+
+    private Goods createDemoGoods() {
+        Goods goods = new Goods();
+        goods.setTitle("Chiikawa");
+        goods.setDescription("Chiikawa Theme UI");
+        goods.setPrice(0);
+        goods.setPreviewImgSrc("/images/ChiiTheme.png");
+        return goodsRepository.save(goods);
+    }
+
+    private Theme createDemoUITheme(Goods goods) {
+        Theme theme = new Theme();
+        theme.setName("Demo UI");
+        theme.setGoods(goods);
+        themeRepository.save(theme);
+        return theme;
     }
 }
 
