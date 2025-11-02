@@ -544,7 +544,7 @@ const Settings = () => {
                         {/* Global Theme Section */}
                         <Card.Root borderRadius="2xl">
                             <Card.Header>
-                                <Card.Title>全局主题 (Global Theme)</Card.Title>
+                                <Card.Title>Global Theme</Card.Title>
                                 <Card.Description>Choose your global theme for the entire application</Card.Description>
                             </Card.Header>
                             <Card.Body>
@@ -601,7 +601,7 @@ const Settings = () => {
                         <Card.Root borderRadius="2xl">
                             <Card.Header>
                                 <Card.Title>Transaction Button Theme</Card.Title>
-                                <Card.Description>Choose theme for the transaction button (replaces the cat icon)</Card.Description>
+                                <Card.Description>Choose theme for the transaction button (except the pen)</Card.Description>
                             </Card.Header>
                             <Card.Body>
                                 {logButtonThemes.length > 0 ? (
