@@ -5,6 +5,8 @@ import {
     Button, 
     Field, 
     Input, 
+    InputGroup,
+    IconButton,
     Text, 
     Flex,
     Tabs,
@@ -14,6 +16,7 @@ import {
     Grid,
     VStack
 } from "@chakra-ui/react";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
@@ -48,7 +51,7 @@ const DEFAULT_THEME: GoodsDetail = {
 
 const Settings = () => {
     const { headerHost, middleHost, rightHost, setRightVisible, setShowSwitchClick } = useOutletContext<LayoutOutletContext>();
-    const { user } = useUser();
+    const { user, refreshUserInfo } = useUser();
     const navigate = useNavigate();
 
     // Email management states
@@ -62,6 +65,9 @@ const Settings = () => {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [isPasswordLoading, setIsPasswordLoading] = useState(false);
     const [passwordMessage, setPasswordMessage] = useState("");
+    const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+    const [showNewPassword, setShowNewPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     // Data export states
     const [isExporting, setIsExporting] = useState(false);
@@ -116,9 +122,10 @@ const Settings = () => {
         setEmailMessage("");
 
         try {
-            // Note: This would need a backend API endpoint
-            // await userAPI.updateEmail(email);
+            await userAPI.updateEmail(email.trim());
             setEmailMessage("Email updated successfully");
+            // Refresh user info to update the email in context
+            await refreshUserInfo();
         } catch (error: any) {
             setEmailMessage(error.response?.data?.error || "Failed to update email");
         } finally {
@@ -146,8 +153,7 @@ const Settings = () => {
         setPasswordMessage("");
 
         try {
-            // Note: This would need a backend API endpoint
-            // await userAPI.changePassword(currentPassword, newPassword);
+            await userAPI.changePassword(currentPassword, newPassword);
             setPasswordMessage("Password changed successfully");
             setCurrentPassword("");
             setNewPassword("");
@@ -339,32 +345,65 @@ const Settings = () => {
                             <Stack spaceY={4}>
                                 <Field.Root>
                                     <Field.Label>Current Password</Field.Label>
-                                    <Input 
-                                        type="password"
-                                        value={currentPassword}
-                                        onChange={(e) => setCurrentPassword(e.target.value)}
-                                        placeholder="Enter current password"
-                                    />
+                                    <InputGroup endElement={
+                                        <IconButton
+                                            aria-label={showCurrentPassword ? "Hide password" : "Show password"}
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                                        >
+                                            {showCurrentPassword ? <FaEyeSlash /> : <FaEye />}
+                                        </IconButton>
+                                    }>
+                                        <Input 
+                                            type={showCurrentPassword ? "text" : "password"}
+                                            value={currentPassword}
+                                            onChange={(e) => setCurrentPassword(e.target.value)}
+                                            placeholder="Enter current password"
+                                        />
+                                    </InputGroup>
                                 </Field.Root>
                                 
                                 <Field.Root>
                                     <Field.Label>New Password</Field.Label>
-                                    <Input 
-                                        type="password"
-                                        value={newPassword}
-                                        onChange={(e) => setNewPassword(e.target.value)}
-                                        placeholder="Enter new password"
-                                    />
+                                    <InputGroup endElement={
+                                        <IconButton
+                                            aria-label={showNewPassword ? "Hide password" : "Show password"}
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => setShowNewPassword(!showNewPassword)}
+                                        >
+                                            {showNewPassword ? <FaEyeSlash /> : <FaEye />}
+                                        </IconButton>
+                                    }>
+                                        <Input 
+                                            type={showNewPassword ? "text" : "password"}
+                                            value={newPassword}
+                                            onChange={(e) => setNewPassword(e.target.value)}
+                                            placeholder="Enter new password"
+                                        />
+                                    </InputGroup>
                                 </Field.Root>
                                 
                                 <Field.Root>
                                     <Field.Label>Confirm New Password</Field.Label>
-                                    <Input 
-                                        type="password"
-                                        value={confirmPassword}
-                                        onChange={(e) => setConfirmPassword(e.target.value)}
-                                        placeholder="Confirm new password"
-                                    />
+                                    <InputGroup endElement={
+                                        <IconButton
+                                            aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                        >
+                                            {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+                                        </IconButton>
+                                    }>
+                                        <Input 
+                                            type={showConfirmPassword ? "text" : "password"}
+                                            value={confirmPassword}
+                                            onChange={(e) => setConfirmPassword(e.target.value)}
+                                            placeholder="Confirm new password"
+                                        />
+                                    </InputGroup>
                                 </Field.Root>
                                 
                                 <Button 

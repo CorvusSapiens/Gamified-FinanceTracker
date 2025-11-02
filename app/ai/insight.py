@@ -1,9 +1,8 @@
-from typing import List, Optional
+from typing import List
 from decimal import Decimal
-from models import Transaction, Category, ConsumptionAnalysisResult, PeriodType
-from analysis.enhanced_analysis import EnhancedAnalysisEngine, analyze_weekly_consumption_with_history
+from models import Transaction, Category, ConsumptionAnalysisResult
 from .client import client
-from .prompts import build_simple_analysis_prompt, build_historical_comparison_prompt, get_ai_instructions
+from .prompts import build_simple_analysis_prompt, get_ai_instructions
 
 
 # ---------------------------
@@ -37,7 +36,7 @@ def generate_ai_insights(analysis: ConsumptionAnalysisResult) -> str:
 def generate_consumption_insight(transactions: List[Transaction], categories: List[Category]) -> str:
     """
     Generate consumption insight directly from transactions and categories
-    Main function for frontend usage (simple version)
+    Main function for frontend usage
     """
     # Step 1: Simple consumption data analysis
     analysis = _analyze_consumption_simple(transactions, categories)
@@ -58,53 +57,6 @@ def generate_consumption_insight(transactions: List[Transaction], categories: Li
         
     except Exception as e:
         return f"AI analysis failed: {str(e)}"
-
-
-def generate_historical_consumption_insight(
-    user_id: int,
-    current_transactions: List[Transaction],
-    historical_transactions: List[Transaction],
-    categories: List[Category],
-    period_type: PeriodType = PeriodType.WEEKLY
-) -> str:
-    """
-    Generate consumption insight based on historical patterns
-    Main function for intelligent historical analysis
-    
-    Args:
-        user_id: User ID
-        current_transactions: Current period transactions
-        historical_transactions: Historical transactions for learning
-        categories: Category data
-        period_type: Analysis period type
-        
-    Returns:
-        str: AI-generated text evaluation based on historical patterns
-    """
-    try:
-        # Step 1: Enhanced analysis with historical context
-        comparison = analyze_weekly_consumption_with_history(
-            user_id=user_id,
-            current_week_transactions=current_transactions,
-            historical_transactions=historical_transactions,
-            categories=categories
-        )
-        
-        # Step 2: Build historical comparison prompt
-        prompt = build_historical_comparison_prompt(comparison)
-        
-        # Step 3: Call AI to generate evaluation
-        response = client.responses.create(
-            model="gpt-5-mini",
-            instructions=get_ai_instructions(),
-            input=prompt,
-            reasoning={"effort": "medium"},
-        )
-        
-        return response.output_text or "AI did not return a valid response."
-        
-    except Exception as e:
-        return f"Historical analysis failed: {str(e)}"
 
 
 def _analyze_consumption_simple(transactions: List[Transaction], categories: List[Category]) -> dict:

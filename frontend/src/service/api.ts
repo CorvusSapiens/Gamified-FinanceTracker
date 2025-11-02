@@ -272,7 +272,20 @@ export const userAPI = {
   getSelfAvatar: async () => {
     const response = await apiClient.get('/user/avatar');
     return response.data;
-  }, 
+  },
+
+  updateEmail: async (email: string) => {
+    const response = await apiClient.put('/users/email', { email });
+    return response.data;
+  },
+
+  changePassword: async (currentPassword: string, newPassword: string) => {
+    const response = await apiClient.put('/users/password', {
+      currentPassword,
+      newPassword
+    });
+    return response.data;
+  },
 };
 
 export const opsAPI = {
