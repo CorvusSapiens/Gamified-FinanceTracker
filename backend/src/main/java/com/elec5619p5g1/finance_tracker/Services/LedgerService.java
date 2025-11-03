@@ -123,6 +123,7 @@ public class LedgerService {
         for (UserLedgerPermission permission : userLedgerPermissions) {
             if(permission.getUser().getId() == owner.getId()) continue;
             if(!permission.getInvitationStatus().equals(LedgerInvitationStatus.ACTIVE) && owner.getId() != userId) continue;
+            if(permission.getUser().getId() == userId) continue;
             if(permission.getInvitationStatus().equals(LedgerInvitationStatus.REVOKED)) continue;
 
             collaborators.add(new LedgersCollaboratorsItem(permission.getUser().getAvatarUrl(), permission.getUser().getUsername(), permission.getPermissionType().name(), permission.getInvitationStatus().name(), canEditCollaborators));

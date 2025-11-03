@@ -67,6 +67,12 @@ const LedgersCollaborators = ({ mockdata }: { mockdata?: LedgerCollaborator[] })
         if (!mockdata) fetchCurrentLedgerCollaborators();
     }, [selectedLedger])
 
+    // useEffect(()=>{
+    //     if(currentLedgerCollaborators) {
+    //         setDataReady(true);
+    //     }
+    // },[currentLedgerCollaborators]);
+
     useEffect(() => {
         if (!mockdata && currentLedgerCollaborators) {
             setCollaborators(currentLedgerCollaborators);
@@ -77,7 +83,7 @@ const LedgersCollaborators = ({ mockdata }: { mockdata?: LedgerCollaborator[] })
             setActiveCollaborators(mockdata!.filter(item => item.invitationStatus === "ACTIVE" || item.invitationStatus === ""));
             setDataReady(true);
         }
-    }, [mockdata, selectedLedger])
+    }, [mockdata, currentLedgerCollaborators])
 
     const callRevokeConfirmDialog = (username?: string) => {
         setSelectedUsername(username);
@@ -125,7 +131,7 @@ const LedgersCollaborators = ({ mockdata }: { mockdata?: LedgerCollaborator[] })
                                                 </Avatar.Root>
                                             ))}
                                             {
-                                                (activeCollaborators!.length > 5) && (
+                                                (activeCollaborators != undefined && activeCollaborators?.length > 5) && (
                                                     <Avatar.Root>
                                                         <Avatar.Fallback name={`+${activeCollaborators!.length - 5}`} />
                                                     </Avatar.Root>
